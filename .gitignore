@@ -1,3 +1,4 @@
+.gitignore
 .env
 node_modules/
 .package-lock.json
@@ -5,4 +6,4 @@ package-lock.json
 log.txt
 *.log
 build/
-data/
+data/*
