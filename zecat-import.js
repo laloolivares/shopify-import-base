@@ -13,8 +13,12 @@ const { error } = require('console');
 const currentDate = new Date();
 const formattedDate = currentDate.toISOString().split('T')[0];
 const datafilePath = `./data/zecat/${formattedDate}/`;
-const datafileName = process.env.ZECAT_ENDPOINT.replaceAll('/','-') +'exported-data.json';
+const datafileName = process.env.ZECAT_ENDPOINT.replaceAll('/', '-') + 'exported-data.json';
+var slugify = require('voca/slugify');
+
 let writer;
+let products_list = [];
+
 
 //
 
@@ -58,12 +62,54 @@ if (!datafileExists) {
       })
     }
   ).then(() => {
+
+
     fsExtra.readJSON(datafilePath + datafileName)
       .then((jsonData) => {
         const products = jsonData.generic_products;
         products.forEach((p) => {
           console.log(JSON.stringify(p) + '\n');
+          const _product = {};
+          _product.product = {};
+          _product.product.metafields = [];
+          _product.product.variants = [];
+          _product.media = [];
+          // base product
+          _product.product.title = p.name;
+          _product.product.sku = 'zct-' + p.external_id;
+          _product.product.handle = slugify(p.sku + '-' + p.name);
+          _product.product.descriptionHtml = p.description;
+          _product.product.vendor = "ZECAT";
+          _product.product.status = "ACTIVE";
+          // media
+          const images = p.images;
+          if(images.lenght > 0) {
+            images.forEach((i, idx) => {
+              const _image = {};
+              _image.mediaContentType = 'IMAGE';
+              _image.alt = (typeof i.variant !== 'undefined' &&  i.variant !== null) ? p.name + ' / ' + i.variant : p.name + ' / ' + idx;
+              _image.originalSource = i.image_url;
+              _product.media.push(_image);
+            })
+          }
+
+          // variants
+
+          // tags
+
+          const _tags = p.families;
+          _product.product.tags = '';
+          for(const _t of _tags) {
+            _product.product_tags = _t.show == true ? _t.description + ',' : '';
+          }
+
+
+          // origin
+          _product.metafields.push({ namespace: "custom", key: "origen", value: "Proveedor local" });
+          // 
+          products_list.push(_product);
         })
+        console.log(JSON.stringify(products_list));
       }).
       catch((err) => {
         console.log(JSON.stringify(err));
