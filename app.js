@@ -1,86 +1,84 @@
+// SKU = external_id, SKU variantes = external_id + element_code_1 + element_code_2 + element_code_3 
+// Location Id : 77996949686
+
 const axios = require('axios');
 const bottleneck = require('bottleneck');
 require('dotenv').config();
 const crypto = require('crypto');
 const { DateTime } = require('luxon');
 const fs = require('fs');
-const StreamArray = require('stream-json/streamers/StreamArray');
+const fsExtra = require('fs-extra');
 const tmp = require('tmp');
 const { error } = require('console');
 const currentDate = new Date();
 const formattedDate = currentDate.toISOString().split('T')[0];
-const datafilePath = `./data/promoimport/${formattedDate}/`;
-const datafileName = 'exported-data.json';
-let writer;
+const formattedDate4Log = currentDate.toISOString().replace(':', '_');
+const datafilePath = `./data/zecat/${formattedDate}/`;
+const datafileName = process.env.ZECAT_ENDPOINT.replaceAll('/', '-') + 'exported-data.json';
+const processedDatafileName = process.env.ZECAT_ENDPOINT.replaceAll('/', '-') + 'proccessed-data.json';
+var slugify = require('voca/slugify');
+const { type } = require('os');
+const { createAdminApiClient } = require('@shopify/admin-api-client');
+const winston = require("winston");
+const { default: Bottleneck } = require('bottleneck');
+
+const logger = winston.createLogger({
+    format: winston.format.combine(
+        winston.format.timestamp(),
+        winston.format.json()
+    ),
+    transports: [
+        new winston.transports.File({ filename: `./data/zecat/import-log-${formattedDate4Log}.log` })
+    ]
+});
 
 //
 
-let datafileExists = fs.existsSync(datafilePath + datafileName);
-
-if (!datafileExists) {
-
-    fs.mkdirSync(datafilePath, { recursive: true });
-
-    axios.interceptors.request.use(request => {
-        console.log('Starting Request', JSON.stringify(request, null, 2));
-        return request;
-    })
-
-    axios.interceptors.response.use(
-        (response) => response,
-        (error) => {
-            console.log('Axios response error\n');
-            const status = error?.response?.status;
-            console.log('Status : ' + status + '\n');
-            return Promise.reject(error.message || error);
+const getPublicationsQuery = `query publications ($quantity: Int) {
+      publications(first: $quantity) {
+        edges {
+          node {
+            id
+            autoPublish
+          }
         }
-    );
+      }
+    }`;
 
-    const response = axios.get(process.env.PROMOIMPORT_API_BASE_URL, {
-        params: {
-            'type': 'json',
-            'token': process.env.PROMOIMPORT_API_TOKEN
-        },
-        headers: {
-            accept: 'application/json'
-        },
-        transformResponse: res => res,
-        responseType: 'stream'
-    })
+const channelQuery = `query channel ($id: ID!) {
+      channel(id: $id) {
+        id  
+        handle
+        name
+      }
+    }`;
 
-    response.then(
-        res => {
-            writer = fs.createWriteStream(datafilePath + datafileName);
-            res.data.pipe(writer);
-            return new Promise((resolve, reject) => {
-                writer.on('finish', resolve);
-                writer.on('error', reject);
-            })
+const client = createAdminApiClient({
+    storeDomain: process.env.SHOPIFY_STORE_DOMAIN,
+    apiVersion: process.env.SHOPIFY_API_VERSION,
+    accessToken: process.env.SHOPIFY_STORE_TOKEN,
+    logger: (logContent) => {
+        logger.info(JSON.stringify(logContent))
+    },
+    isTesting: true
+});
+
+try {
+    client.request(getPublicationsQuery, {
+        variables: {
+            quantity: 10,
         }
-    ).then(() => {
-        const jsonStream = fs.createReadStream(datafilePath + datafileName).pipe(StreamArray.withParser());
-
-        jsonStream.on('data', ({ key, value }) => {
-            console.log(key +' ---- ' + JSON.stringify(value) + '\n');
-        })
-
-        jsonStream.on('end', () => {
-            console.log('Finished processing JSON');
-        });
-
-        jsonStream.on('error', () => {
-            console.log('Error reading JSON stream');
-            process.exit();
-
-        });
-
-    }).catch(err => {
-        console.log('Error downloading Promoimport product data: \n' + err);
-        process.exit();
+    }).then((res) => {
+        const { data, errors, extensions } = res;
+        console.log(JSON.stringify(data.publications));
     })
-} else {
-    console.log('File already exists');
+    client.request(channelQuery, {
+        variables: {
+            id: "gid://shopify/Publication/165946359901"
+        }
+    }).then((res) => {
+        console.log(JSON.stringify(res));
+    })
+} catch (err) {
+    console.log(JSON.stringify(err))
 }
-
-
-
