@@ -24,6 +24,12 @@ const { default: Bottleneck } = require('bottleneck');
 const { json } = require('stream/consumers');
 const { isString } = require('voca');
 
+const Database = require('better-sqlite3');
+const db = new Database(`./data/databases/shared.sqlite3`, {
+    fileMustExist: true,
+    readonly: true
+});
+
 const logger = winston.createLogger({
     format: winston.format.combine(
         winston.format.timestamp(),
@@ -157,7 +163,7 @@ if (!datafileExists) {
                 // _product.data.sku = 'ssr-' + p.external_id;
                 _product.data.handle = slugify(p.sku + '-' + product_name).toLowerCase();
                 _product.data.descriptionHtml = stripNonPrintableAndNormalize(p.descripcion.replace(/\r?\n|\r/g, '<br>'), true);
-                _product.data.vendor = "NOVAPROMO";
+                _product.data.vendor = "PROMOIMPORT";
                 _product.data.status = "ACTIVE";
                 // variants
                 let _options_names = new Array();
@@ -187,7 +193,7 @@ if (!datafileExists) {
                         let _variant = {};
                         _variant.price = parseFloat(p.precio);
                         _variant.compareAtPrice = null;
-                        _variant.sku = slugify('prim-' + p.sku + (v.value ? '-' + v.value : '') + '-' + (idx + 1)).toLowerCase();
+                        _variant.sku = slugify('pi-' + p.sku + ((variants.length == 1 || idx == 0) ? '' : (idx + 1).toString().padStart(2, '0'))).toUpperCase();
                         _variant.optionValues = new Array();
                         _variant.inventoryQuantities = new Array();
                         _variant.inventoryPolicy = 'DENY';
@@ -249,21 +255,40 @@ if (!datafileExists) {
                 _tagsArray = new Array();
                 _tagsString = '';
                 if (_tags.length === 0) {
-                    _tagsString = 'Sin categorizar'
-                } else {
-                    _tags.forEach((_t, _i) => {
-                        // if (_t.show) {
-                        _tagsArray.push(_t.value.trim());
-                        // }
-                    });
-                    _tagsString = _tagsArray.join(',');
+                    console.log('no hay tags');
                 }
-                _product.data.tags = _tagsString;
+                if (_tags.length !== 0) {
+                    console.log('hay tags');
+                    _tags.forEach((_tag, i) => {
+                        if (_tag.value.trim() !== '') {
+                            const mc = getMappedCategory('promoimport', _tag.value.trim());
+                            if (mc !== 'not_found') {
+                                _tagsArray.push(mc);
+                            }
+                        } else {
+                            console.log('skipped');
+                        }
+                    });
+                    _tagsArray = [... new Set(_tagsArray)];
+                    _tagsString = _tagsArray.join(';');
+                }
+                _product.data.tags = _tagsString.replace(/,/g, '\u201a').replace(/;/g, ',');
+                _product.data.tags = _product.data.tags == "" ? 'Otros' : _product.data.tags;
                 // console.log(`categories: ${_product.data.tags}`);
                 // origin
                 _product.data.metafields.push({ namespace: "custom", key: "origen", value: "Proveedor local" });
                 // provider
                 _product.data.metafields.push({ namespace: "custom", key: "proveedor", value: "PROMOIMPORT" });
+
+                // Parent Category
+                _product.data.metafields.push({ namespace: "custom", key: "product_type", value: JSON.stringify(["Merchandising en stock"]) });
+                // Categories
+                if (_tagsArray.length > 0) {
+                    _product.data.metafields.push({ namespace: 'custom', 'key': 'product_category', value: JSON.stringify(_tagsArray) });
+                }
+                if (_product.data.tags == 'Otros') {
+                    _product.data.metafields.push({ namespace: 'custom', 'key': 'product_category', value: JSON.stringify(['Otros']) });
+                }
                 products_list.push(_product);
             })
         })
@@ -272,6 +297,7 @@ if (!datafileExists) {
             if (!fs.existsSync(datafilePath + processedDatafileName)) {
                 writer = fs.writeFileSync(datafilePath + processedDatafileName, JSON.stringify(products_list));
             }
+
 
             // shopify client configuration
             const client = createAdminApiClient({
@@ -334,7 +360,7 @@ upsertProduct = (product_data, client) => {
                 logger.error("Error on client\n" + JSON.stringify(errors));
                 return Promise.reject("Client error importing product " + product_data.handle);
             }
-            if ((typeof data.productSet !== 'undefined') && (typeof data.productSet.userErrors !== 'undefined') && (data.productSet.userErrors.length > 0)) {
+            if ((hasPropertyRecursive(data, 'userErrors')) && (data.productSet.userErrors.length > 0)) {
                 logger.error("Error on product creation:" + product_data.handle + " \n" + JSON.stringify(data.productSet.userErrors));
                 return Promise.reject("User error importing product " + product_data.handle);
             }
@@ -344,22 +370,6 @@ upsertProduct = (product_data, client) => {
     } catch (err) {
         logger.error(`Error upserting ${product_data.handle}`);
         return new Promise((resolve, reject) => reject(`Error upserting ${product_data.handle}`));
-    }
-}
-
-getProductsData = async (page_number, products_list) => {
-    // // console.log(`Retreiving page ${page_number}`);
-    try {
-        const response = await axios.get(process.env.STOCKSUR_API_BASE_URL + process.env.STOCKSUR_ENDPOINT + `?auth_token=${process.env.STOCKSUR_API_TOKEN}&page_number=${page_number}`, {
-            // transformResponse: res => res,
-            responseType: 'json'
-        }).then((res) => {
-            products_list[page_number] = res.data.products;
-            return;
-        })
-    } catch (err) {
-        logger.error(`Error retrieving page ${page_number}`)
-        return new Promise((resolve, reject) => reject(`Error retrieving page ${page_number}`));
     }
 }
 
@@ -407,4 +417,68 @@ function normalizeInternationalURL(inputUrl) {
         console.error("Invalid URL:", err.message);
         return null;
     }
+}
+
+
+/**
+ * 
+ * Recursive object has property / safe version
+ * 
+ * Safe cross-version "hasOwn" check.
+ * Uses Object.hasOwn if available, otherwise falls back to hasOwnProperty.call.
+ * @param {Object} obj - The object to check.
+ * @param {string} prop - The property name to check for.
+ * @returns {boolean} - True if the property exists directly on the object.
+ */
+function safeHasOwn(obj, prop) {
+    if (typeof Object.hasOwn === 'function') {
+        return Object.hasOwn(obj, prop); // Modern ES2022+
+    }
+    return Object.prototype.hasOwnProperty.call(obj, prop); // Legacy fallback
+}
+
+/**
+ * Recursively checks if a property exists in an object or nested objects/arrays.
+ * @param {Object|Array} obj - The object or array to search.
+ * @param {string} propName - The property name to look for.
+ * @returns {boolean} - True if the property exists, false otherwise.
+ */
+function hasPropertyRecursive(obj, propName) {
+    if (obj === null || typeof obj !== 'object') return false;
+    if (typeof propName !== 'string' || !propName.trim()) {
+        throw new Error("Property name must be a non-empty string.");
+    }
+
+    // Check current level
+    if (safeHasOwn(obj, propName)) {
+        return true;
+    }
+
+    // Recursively check nested objects/arrays
+    for (const key in obj) {
+        if (safeHasOwn(obj, key)) {
+            const value = obj[key];
+            if (typeof value === 'object' && value !== null) {
+                if (hasPropertyRecursive(value, propName)) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+/**
+
+*/
+
+getMappedCategory = (provider, category_name) => {
+    const query = db.prepare('SELECT mapped_name FROM category_mapping WHERE provider = ? AND category_name = ?');
+    const results = query.get(provider, category_name);
+    console.log(JSON.stringify(results));
+    if (results == undefined) {
+        return 'not_found';
+    }
+    return results.mapped_name;
 }

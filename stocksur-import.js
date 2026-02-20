@@ -26,6 +26,12 @@ const { default: Bottleneck } = require('bottleneck');
 const { json } = require('stream/consumers');
 const { isString } = require('voca');
 
+const Database = require('better-sqlite3');
+const db = new Database(`./data/databases/shared.sqlite3`, {
+  fileMustExist: true,
+  readonly: true
+});
+
 const logger = winston.createLogger({
   format: winston.format.combine(
     winston.format.timestamp(),
@@ -41,7 +47,7 @@ const logger = winston.createLogger({
 
 const limiter = new Bottleneck({
   maxConcurrent: 1,
-  minTime: 6000
+  minTime: 3000
 });
 
 limiter.on('failed', async (error, jobInfo) => {
@@ -184,7 +190,7 @@ if (!datafileExists) {
         // _product.data.sku = 'ssr-' + p.external_id;
         _product.data.handle = slugify(p.code + '-' + product_name).toLowerCase();
         _product.data.descriptionHtml = stripNonPrintableAndNormalize(p.description.replace(/\r?\n|\r/g, '<br>'), true);
-        _product.data.vendor = "NOVAPROMO";
+        _product.data.vendor = "STOCKSUR";
         _product.data.status = "ACTIVE";
         // variants
         let _options_names = new Array();
@@ -200,7 +206,7 @@ if (!datafileExists) {
             let _variant = {};
             _variant.price = parseFloat(v.list_price);
             _variant.compareAtPrice = null;
-            _variant.sku = slugify('ssr-' + p.code + (v.color ? '-' + v.color : '') + '-' + (idx + 1)).toLowerCase();
+            _variant.sku = slugify('ssr-' + p.code + ((variants.length == 1 || idx == 0) ? '' : ('-' + (idx + 1)))).toLowerCase();
             _variant.optionValues = new Array();
             _variant.inventoryQuantities = new Array();
             _variant.inventoryPolicy = 'DENY';
@@ -275,19 +281,40 @@ if (!datafileExists) {
         _tagsArray = new Array();
         _tagsString = '';
         if (_tags.length === 0) {
-          _tagsString = 'Sin categorizar'
-        } else {
-          _tags.forEach((_tag, i) => {
-            _tagsArray.push(_tag.trim());
-          });
-          _tagsString = _tagsArray.join(',');
+          console.log('no hay tags');
         }
-        _product.data.tags = _tagsString;
+        if (_tags.length !== 0) {
+          console.log('hay tags');
+          _tags.forEach((_tag, i) => {
+            console.log(_tag);
+            if (_tag.trim() !== '') {
+              const mc = getMappedCategory('stocksur', _tag.trim());
+              if (mc !== 'not_found') {
+                _tagsArray.push(mc);
+              }
+            } else {
+              console.log('skipped');
+            }
+          });
+          _tagsArray = [... new Set(_tagsArray)];
+          _tagsString = _tagsArray.join(';');
+        }
+        _product.data.tags = _tagsString.replace(/,/g, '\u201a').replace(/;/g, ',');
+        _product.data.tags = _product.data.tags == "" ? 'Otros' : _product.data.tags;
         // console.log(`categories: ${_product.data.tags}`);
         // origin
         _product.data.metafields.push({ namespace: "custom", key: "origen", value: "Proveedor local" });
         // provider
         _product.data.metafields.push({ namespace: "custom", key: "proveedor", value: "STOCKSUR" });
+                // Parent Category
+        _product.data.metafields.push({ namespace: "custom", key: "product_type", value: JSON.stringify(["Merchandising en stock"]) });
+        // Categories
+        if (_tagsArray.length > 0) {
+          _product.data.metafields.push({ namespace: 'custom', 'key': 'product_category', value: JSON.stringify(_tagsArray) });
+        }
+        if (_product.data.tags == 'Otros') {
+          _product.data.metafields.push({ namespace: 'custom', 'key': 'product_category', value: JSON.stringify(['Otros']) });
+        }
         products_list.push(_product);
       })
     })
@@ -297,6 +324,8 @@ if (!datafileExists) {
         writer = fs.writeFileSync(datafilePath + processedDatafileName, JSON.stringify(products_list));
       }
       // shopify client configuration
+
+
       const client = createAdminApiClient({
         storeDomain: process.env.SHOPIFY_STORE_DOMAIN,
         apiVersion: process.env.SHOPIFY_API_VERSION,
@@ -308,6 +337,7 @@ if (!datafileExists) {
       });
       products_list.forEach((product, index) => {
         // console.log(`${index} --- ${product.data.handle}`);
+        if(index < 208) return;
         const jobId = crypto.randomUUID() + '_' + product.data.handle;
         const product_data = product.data;
         limiter.schedule({
@@ -355,18 +385,18 @@ upsertProduct = (product_data, client) => {
       const { data, errors, extensions } = res;
       if (typeof errors !== 'undefined' && errors.length > 0) {
         logger.error("Error on client\n" + JSON.stringify(errors));
-        return Promise.reject(new Error("Client error importing product " + product_data.handle));
+        return Promise.reject("Client error importing product " + product_data.handle);
       }
-      if ((typeof data.productSet !== 'undefined') && (typeof data.productSet.userErrors !== 'undefined') && (data.productSet.userErrors.length > 0)) {
+      if (hasPropertyRecursive(data, 'userErrors') && (data.productSet.userErrors.length > 0)) {
         logger.error("Error on product creation:" + product_data.handle + " \n" + JSON.stringify(data.productSet.userErrors));
-        return Promise.reject(new Error("User error importing product " + product_data.handle));
+        return Promise.reject("User error importing product " + product_data.handle);
       }
       logger.info(JSON.stringify(data.productSet));
-      return Promise.resolve(new Error(`Product ${product_data.handle} upserted`));
+      return Promise.resolve(`Product ${product_data.handle} upserted`);
     });
   } catch (err) {
     logger.error(`Error upserting ${product_data.handle}`);
-    return new Promise((resolve, reject) => reject(new Error(`Error upserting ${product_data.handle}`)));
+    return new Promise((resolve, reject) => reject(`Error upserting ${product_data.handle}`));
   }
 }
 
@@ -411,4 +441,70 @@ stripNonPrintableAndNormalize = (text, stripSurrogatesAndFormats) => {
   text = text.replace(/\p{Zs}/gu, ' ');
 
   return text;
+}
+
+/**
+ * 
+ * 
+ * 
+ */
+
+
+getMappedCategory = (provider, category_name) => {
+  const query = db.prepare('SELECT mapped_name FROM category_mapping WHERE provider = ? AND category_name = ?');
+  const results = query.get(provider, category_name);
+  console.log(JSON.stringify(results));
+  if (results == undefined) {
+    return 'not_found';
+  }
+  return results.mapped_name;
+}
+
+/**
+ * 
+ * Recursive object has property / safe version
+ * 
+ * Safe cross-version "hasOwn" check.
+ * Uses Object.hasOwn if available, otherwise falls back to hasOwnProperty.call.
+ * @param {Object} obj - The object to check.
+ * @param {string} prop - The property name to check for.
+ * @returns {boolean} - True if the property exists directly on the object.
+ */
+function safeHasOwn(obj, prop) {
+  if (typeof Object.hasOwn === 'function') {
+    return Object.hasOwn(obj, prop); // Modern ES2022+
+  }
+  return Object.prototype.hasOwnProperty.call(obj, prop); // Legacy fallback
+}
+
+/**
+ * Recursively checks if a property exists in an object or nested objects/arrays.
+ * @param {Object|Array} obj - The object or array to search.
+ * @param {string} propName - The property name to look for.
+ * @returns {boolean} - True if the property exists, false otherwise.
+ */
+function hasPropertyRecursive(obj, propName) {
+  if (obj === null || typeof obj !== 'object') return false;
+  if (typeof propName !== 'string' || !propName.trim()) {
+    throw new Error("Property name must be a non-empty string.");
+  }
+
+  // Check current level
+  if (safeHasOwn(obj, propName)) {
+    return true;
+  }
+
+  // Recursively check nested objects/arrays
+  for (const key in obj) {
+    if (safeHasOwn(obj, key)) {
+      const value = obj[key];
+      if (typeof value === 'object' && value !== null) {
+        if (hasPropertyRecursive(value, propName)) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
 }

@@ -21,6 +21,11 @@ const { type } = require('os');
 const { createAdminApiClient } = require('@shopify/admin-api-client');
 const winston = require("winston");
 const { default: Bottleneck } = require('bottleneck');
+const Database = require('better-sqlite3');
+const db = new Database(`./data/databases/shared.sqlite3`, {
+  fileMustExist: true,
+  verbose: console.log
+});
 
 const logger = winston.createLogger({
   format: winston.format.combine(
@@ -36,7 +41,7 @@ const logger = winston.createLogger({
 
 const limiter = new Bottleneck({
   maxConcurrent: 1,
-  minTime: 6000
+  minTime: 3000
 });
 
 
@@ -165,17 +170,18 @@ if (!datafileExists) {
         // _product.data.sku = 'zct-' + p.external_id;
         _product.data.handle = slugify(p.external_id + '-' + p.name);
         _product.data.descriptionHtml = p.description;
-        _product.data.vendor = "NOVAPROMO";
+        _product.data.vendor = "ZECAT";
         _product.data.status = "ACTIVE";
         // media
         const images = p.images;
+
         let _featured_image = null;
         if (images.length > 0) {
           images.forEach((i, idx) => {
             let _image = {};
             _image.contentType = 'IMAGE';
             _image.alt = (typeof i.variant !== 'undefined' && i.variant !== null) ? p.name + ' / ' + i.variant.replace('/ .', '').trim() : p.name + ' (imagen ' + (idx + 1) + ')';
-            _image.originalSource = `${process.env.IMAGE_PROXY}?url=${urlencode(i.image_url)}`;
+            _image.originalSource = `${process.env.IMAGE_PROXY}?url=${encodeURI(i.image_url)}`;
             // _image.filename = slugify(`${p.external_id}-${p.name}-${idx + 1}`) + '.webp';
             if (!i.main) {
               _product.data.files.push(_image);
@@ -188,7 +194,6 @@ if (!datafileExists) {
             _product.data.files.unshift(_featured_image);
           }
         }
-
         // variants
         let _options_names = new Array();
         let _options_values = new Array();
@@ -283,17 +288,28 @@ if (!datafileExists) {
 
         // tags
         let _tags = p.families;
+
         let _tagsString = '';
         let _tagsArray = new Array();
         _tags.forEach((_t, _i) => {
+          console.log(`TAG: ${JSON.stringify(_t)}`);
           if (_t.show) {
-            _tagsArray.push(_t.description.trim());
+            if (_t.description.trim() !== '') {
+              const mc = getMappedCategory('zecat', _t.description.trim());
+              if (mc !== 'not_found') {
+                _tagsArray.push(mc);
+              }
+            }
+            else {
+              console.log('skipped');
+            }
           }
         })
-        if (_tagsArray.length === 0) _tagsString = default_tag;
-        if (_tagsArray.length > 0) _tagsString = _tagsArray.join(',');
+        _tagsArray = [... new Set(_tagsArray)];
+        _tagsString = _tagsArray.join(';');
 
-        _product.data.tags = _tagsString;
+        _product.data.tags = _tagsString.replace(/,/g, '\u201a').replace(/;/g, ',');
+        _product.data.tags = _product.data.tags == "" ? 'Otros' : _product.data.tags;
 
         // origin
         _product.data.metafields.push({ namespace: "custom", key: "origen", value: "Proveedor local" });
@@ -313,6 +329,15 @@ if (!datafileExists) {
         if (_application_techniques.length > 0) {
           _product.data.metafields.push({ namespace: 'custom', 'key': 'tecnica_de_aplicacion', value: JSON.stringify(_application_techniques) })
         }
+        // Parent Category
+        _product.data.metafields.push({ namespace: "custom", key: "product_type", value: JSON.stringify(["Merchandising en stock"]) });
+        // Categories
+        if (_tagsArray.length > 0) {
+          _product.data.metafields.push({ namespace: 'custom', 'key': 'product_category', value: JSON.stringify(_tagsArray) });
+        }
+        if (_product.data.tags == 'Otros') {
+          _product.data.metafields.push({ namespace: 'custom', 'key': 'product_category', value: JSON.stringify(['Otros']) });
+        }
         products_list.push(_product);
       })
     })
@@ -321,7 +346,6 @@ if (!datafileExists) {
       if (!fs.existsSync(datafilePath + processedDatafileName)) {
         writer = fs.writeFileSync(datafilePath + processedDatafileName, JSON.stringify(products_list));
       }
-
 
       // shopify client configuration
       const client = createAdminApiClient({
@@ -336,6 +360,9 @@ if (!datafileExists) {
 
 
       products_list.forEach((product, index) => {
+        if(index < 263) {
+          return;
+        }
         const jobId = crypto.randomUUID() + '_' + product.data.handle;
         const product_data = product.data;
 
@@ -371,10 +398,6 @@ createProduct = (product_data, client) => {
 
 upsertProduct = (product_data, client) => {
   logger.debug(`Start upsert of ${product_data.handle}`);
-  if (product_data.productOptions.length === 0) {
-    logger.error(`${product_data.handle} has no options, skipping....`);
-    return;
-  }
   try {
     client.request(upsertProductSetOperation, {
       variables: {
@@ -389,7 +412,7 @@ upsertProduct = (product_data, client) => {
         logger.error("Error on client\n" + JSON.stringify(errors));
         return Promise.reject("Client error importing product " + product_data.handle);
       }
-      if ((typeof data.productSet !== 'undefined') && (typeof data.productSet.userErrors !== 'undefined') && (data.productSet.userErrors.length > 0)) {
+      if (hasPropertyRecursive(data, 'userErrors') && (data.productSet.userErrors.length > 0)) {
         logger.error("Error on product creation:" + product_data.handle + " \n" + JSON.stringify(data.productSet.userErrors));
         return Promise.reject("User error importing product " + product_data.handle);
       }
@@ -398,9 +421,10 @@ upsertProduct = (product_data, client) => {
     });
   } catch (err) {
     logger.error(`Error upserting ${product_data.handle}`);
-    return Promise.reject(`Error upserting ${product_data.handle}`);
+    return new Promise((resolve, reject) => reject(`Error upserting ${product_data.handle}`));
   }
 }
+
 
 // Source - https://stackoverflow.com/a/71459391
 // Posted by mwag, modified by community. See post 'Timeline' for change history
@@ -429,21 +453,60 @@ stripNonPrintableAndNormalize = (text, stripSurrogatesAndFormats) => {
   return text;
 }
 
+getMappedCategory = (provider, category_name) => {
+  const query = db.prepare('SELECT mapped_name FROM category_mapping WHERE provider = ? AND category_name = ?');
+  const results = query.get(provider, category_name);
+  if (results == undefined) {
+    return 'not_found';
+  }
+  return results.mapped_name;
+}
 
-// Source - https://stackoverflow.com/a/32882427
-// Posted by Adam Fischer, modified by community. See post 'Timeline' for change history
-// Retrieved 2026-02-11, License - CC BY-SA 4.0
+/**
+ * 
+ * Recursive object has property / safe version
+ * 
+ * Safe cross-version "hasOwn" check.
+ * Uses Object.hasOwn if available, otherwise falls back to hasOwnProperty.call.
+ * @param {Object} obj - The object to check.
+ * @param {string} prop - The property name to check for.
+ * @returns {boolean} - True if the property exists directly on the object.
+ */
+function safeHasOwn(obj, prop) {
+  if (typeof Object.hasOwn === 'function') {
+    return Object.hasOwn(obj, prop); // Modern ES2022+
+  }
+  return Object.prototype.hasOwnProperty.call(obj, prop); // Legacy fallback
+}
 
-function urlencode(str) {
-  str = (str + '').toString();
+/**
+ * Recursively checks if a property exists in an object or nested objects/arrays.
+ * @param {Object|Array} obj - The object or array to search.
+ * @param {string} propName - The property name to look for.
+ * @returns {boolean} - True if the property exists, false otherwise.
+ */
+function hasPropertyRecursive(obj, propName) {
+  if (obj === null || typeof obj !== 'object') return false;
+  if (typeof propName !== 'string' || !propName.trim()) {
+    throw new Error("Property name must be a non-empty string.");
+  }
 
-  // Tilde should be allowed unescaped in future versions of PHP (as reflected below), but if you want to reflect current
-  // PHP behavior, you would need to add ".replace(/~/g, '%7E');" to the following.
-  return encodeURIComponent(str)
-    .replace('!', '%21')
-    .replace('\'', '%27')
-    .replace('(', '%28')
-    .replace(')', '%29')
-    .replace('*', '%2A')
-    .replace('%20', '+');
+  // Check current level
+  if (safeHasOwn(obj, propName)) {
+    return true;
+  }
+
+  // Recursively check nested objects/arrays
+  for (const key in obj) {
+    if (safeHasOwn(obj, key)) {
+      const value = obj[key];
+      if (typeof value === 'object' && value !== null) {
+        if (hasPropertyRecursive(value, propName)) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
 }
