@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<% unmapped.forEach((u) => { %>
+  <p class="flash warn"><b><%= u.provider %></b>: <%= u.categories %> categorías del proveedor (<%= u.products %> productos) aún no tienen etiqueta.
+    <a href="/categories?provider=<%= encodeURIComponent(u.provider) %>">Asignar etiquetas</a></p>
+<% }) %>
+<h2>Última ejecución por proveedor</h2>
+<div class="cards">
+  <% providers.forEach((p) => { const r = p.last; const s = runStatus(r); %>
+  <div class="card">
+    <h3><%= p.provider %></h3>
+    <% if (r) { %>
+      <p><span class="badge <%= s.cls %>"><%= s.label %></span> <small><%= tMode(r.mode) %></small></p>
+      <p><small><%= fmtDate(r.started_at) %> &middot; <%= duration(r.started_at, r.finished_at) %></small></p>
+      <p>
+        <%= r.created %> nuevos &middot; <%= r.updated %> actualizados &middot; <%= r.unchanged %> sin cambios<br>
+        <%= r.archived %> archivados &middot; <%= r.deleted %> eliminados &middot;
+        <span class="<%= r.failed ? 'bad' : '' %>"><%= r.failed %> con error</span>
+      </p>
+      <p><a href="/runs/<%= encodeURIComponent(r.run_id) %>">Ver detalle</a> &middot; <a href="/runs?provider=<%= encodeURIComponent(p.provider) %>">Historial</a></p>
+      <% if (r.note) { %><p class="note"><%= tNote(r.note) %></p><% } %>
+    <% } else { %><p>Aún no hay ejecuciones.</p><% } %>
+  </div>
+  <% }) %>
+  <% if (!providers.length) { %><p>Aún no se han registrado ejecuciones.</p><% } %>
+</div>
+
+<h2>Últimas 30 ejecuciones reales</h2>
+<canvas id="trend" height="90" data-runs="<%= JSON.stringify(trend.map((r) => ({ t: r.started_at, p: r.provider, c: r.created, u: r.updated, f: r.failed }))) %>"></canvas>
+
+<h2>Productos por estado</h2>
+<table>
+  <thead><tr><th>Proveedor</th><th>Estado</th><th>Cantidad</th></tr></thead>
+  <tbody>
+  <% counts.forEach((c) => { %>
+    <tr><td><%= c.provider %></td>
+      <td><a href="/products?provider=<%= encodeURIComponent(c.provider) %>&status=<%= c.status %>"><%= tStatus(c.status) %></a></td>
+      <td><%= c.n %></td></tr>
+  <% }) %>
+  </tbody>
+</table>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/static/overview.js"></script>
+<%- include('partials/foot') %>

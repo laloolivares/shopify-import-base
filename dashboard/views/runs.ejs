@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<h2>Ejecuciones</h2>
+<form method="get" class="filters">
+  <select name="provider">
+    <option value="">Todos los proveedores</option>
+    <% providers.forEach((p) => { %><option <%= p === provider ? 'selected' : '' %>><%= p %></option><% }) %>
+  </select>
+  <select name="mode">
+    <option value="">Todos los modos</option>
+    <% ['apply', 'dry-run'].forEach((m) => { %><option value="<%= m %>" <%= m === mode ? 'selected' : '' %>><%= tMode(m) %></option><% }) %>
+  </select>
+  <button type="submit">Filtrar</button>
+</form>
+<table>
+  <thead><tr><th>Inicio</th><th>Proveedor</th><th>Modo</th><th>Estado</th><th>Duración</th>
+    <th>Nuevos</th><th>Actual.</th><th>Sin cambios</th><th>Archiv.</th><th>Elimin.</th><th>Con error</th><th></th></tr></thead>
+  <tbody>
+  <% data.rows.forEach((r) => { const s = runStatus(r); %>
+    <tr>
+      <td><%= fmtDate(r.started_at) %></td><td><%= r.provider %></td><td><%= tMode(r.mode) %></td>
+      <td><span class="badge <%= s.cls %>"><%= s.label %></span></td>
+      <td><%= duration(r.started_at, r.finished_at) %></td>
+      <td><%= r.created %></td><td><%= r.updated %></td><td><%= r.unchanged %></td>
+      <td><%= r.archived %></td><td><%= r.deleted %></td>
+      <td class="<%= r.failed ? 'bad' : '' %>"><%= r.failed %></td>
+      <td><a href="/runs/<%= encodeURIComponent(r.run_id) %>">Ver detalle</a></td>
+    </tr>
+  <% }) %>
+  <% if (!data.rows.length) { %><tr><td colspan="12">No hay ejecuciones que coincidan.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('partials/pager', { data, query: { provider, mode } }) %>
+<%- include('partials/foot') %>

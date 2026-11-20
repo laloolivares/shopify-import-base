@@ -1,0 +1,85 @@
+# VPS setup for the Shopify sync
+
+Target: Ubuntu 24.04, 1 vCPU, 1 GB RAM (+1 GB swap), 20 GB disk. Scheduler: systemd timers.
+Before going live, validate `--apply --limit 3` against the dev store.
+
+## 1. Server
+```bash
+adduser --disabled-password --gecos "" sync
+# SSH keys only; firewall: SSH only
+ufw allow OpenSSH && ufw enable
+apt update && apt install -y git sqlite3 util-linux build-essential python3 unattended-upgrades
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt install -y nodejs
+fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+timedatectl set-timezone <your/Timezone>
+```
+
+## 2. Code and secrets
+```bash
+git clone <repo-url> /opt/shopify-sync && chown -R sync:sync /opt/shopify-sync
+sudo -u sync bash -c 'cd /opt/shopify-sync && npm ci --omit=dev'
+# .env with PRODUCTION values (never reuse the dev-store file here)
+sudo -u sync nano /opt/shopify-sync/.env && chmod 600 /opt/shopify-sync/.env
+mkdir -p /var/log/shopify-sync /var/backups/shopify-sync
+chown sync:sync /var/log/shopify-sync /var/backups/shopify-sync
+cp /opt/shopify-sync/deploy/logrotate.conf /etc/logrotate.d/shopify-sync
+```
+Optional `/etc/shopify-sync.env` (read by the units): `ALERT_WEBHOOK_URL=...` (POSTed `{"text": ...}` when a run fails), `BACKUP_RCLONE_REMOTE=remote:bucket/path` (off-server copy of backups).
+
+## 3. First run (by hand, inside tmux)
+A full first import can take hours under Shopify throttling.
+```bash
+sudo -u sync tmux new -s sync
+APP_DIR=/opt/shopify-sync /opt/shopify-sync/deploy/sync-run.sh zecat --dry-run --limit 3   # check
+APP_DIR=/opt/shopify-sync /opt/shopify-sync/deploy/sync-run.sh zecat                       # real run
+```
+`sync-run.sh` adds `--apply --quiet`; pass `--dry-run` to override `--apply`. Extra flags (`--limit`, `--only`, `--refresh`, `--grace-runs`) are passed through. Logs: `/var/log/shopify-sync/<provider>.log`; per-run JSONL in `data/<provider>/runs/`.
+
+## 4. Schedule
+```bash
+cp /opt/shopify-sync/deploy/systemd/* /etc/systemd/system/
+systemctl daemon-reload
+for p in zecat promoimport stocksur globalpromoitems; do systemctl enable --now shopify-sync-$p.timer; done
+systemctl enable --now shopify-sync-backup.timer
+systemctl list-timers 'shopify-sync*'
+```
+Times (server TZ): zecat 02:00, promoimport 02:30, stocksur 03:00, globalpromoitems 03:30, backup + cleanup 04:30. Skip `globalpromoitems` if you don't maintain its file: `systemctl disable --now shopify-sync-globalpromoitems.timer`.
+
+`globalpromoitems` has no API. Upload the feed before its run:
+`scp product_data.json sync@host:/opt/shopify-sync/data/globalpromoitems/`
+
+## 4b. Client dashboard (read-only)
+Web UI over `sync.sqlite3`: latest run per provider, run history, failed events, product status.
+```bash
+cd /opt/shopify-sync && sudo -u sync npm ci --omit=dev
+node dashboard/hash-password.js '<client password>'      # prints scrypt$... hash
+openssl rand -hex 32                                      # SESSION_SECRET
+# add to /etc/shopify-sync.env (chmod 600):
+#   DASHBOARD_USER=client
+#   DASHBOARD_PASSWORD_HASH='scrypt$...'      (quote it: it contains $)
+#   SESSION_SECRET=<hex>
+#   SHOPIFY_STORE_DOMAIN=<store>.myshopify.com   (for product links)
+cp deploy/systemd/shopify-dashboard.service /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now shopify-dashboard
+```
+It listens on 127.0.0.1:3000 only. Put Caddy (or nginx) in front for HTTPS: see `deploy/Caddyfile.example`. Open 80/443 in the firewall. The dashboard's only write is the category → label mapping (table `category_map`, page `/categories`); runs, events and products are read through a read-only connection. An 8h session cookie keeps the client logged in, and login is limited to 5 failures per 15 min per IP. Note: systemd sees `$` in `EnvironmentFile` values as plain text, but double-check the hash survives with `systemctl show shopify-dashboard -p Environment` if login fails.
+
+### Category → Shopify tag mapping
+Every sync turns each product's supplier categories into Shopify **tags** via the global mapping (unmapped categories add no tag; a product with no tags gets `Otros`). The client edits the mapping at `/categories`; Shopify smart collections use the rule *Product tag is equal to <label>*. Changes reach products on the next run (the tags are part of the content hash).
+```bash
+# one-off, after the first deploy: seed the mapping from the old importers' table (safe to re-run, never overwrites)
+sudo -u sync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3
+# lists the categories to map without touching Shopify:
+sudo -u sync ./deploy/sync-run.sh zecat --dry-run --limit 1
+```
+Heads-up: `productSet` **replaces** a product's tags, so tags added by hand in Shopify are removed on the next update of that product (same as the legacy importers).
+
+## 5. Operations
+- Status: `systemctl list-timers`, `journalctl -u 'shopify-sync@*' -n 100`, `tail /var/log/shopify-sync/zecat.log`.
+- Last runs: `sqlite3 /opt/shopify-sync/data/databases/sync.sqlite3 "select provider,mode,started_at,created,updated,failed,note from sync_run order by started_at desc limit 10"`.
+- Overlap: a run is skipped (logged, exit 0) if the same provider is still running.
+- Restore state: `systemctl stop 'shopify-sync-*.timer'`, `gunzip -c /var/backups/shopify-sync/sync-<date>.sqlite3.gz > /opt/shopify-sync/data/databases/sync.sqlite3`, delete `sync.sqlite3-wal` and `-shm`, start timers.
+- Update: `sudo -u sync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, then a `--dry-run --limit 3` before the next scheduled run.
+- Keep the defaults `--grace-runs 3` and `--min-feed-ratio 0.5` in production; they stop a bad feed day from archiving products.
+- Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It never touches `data/databases/` or `data/globalpromoitems/product_data.json`.

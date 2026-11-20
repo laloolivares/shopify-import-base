@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule shopify-sync-globalpromoitems
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=60
+Unit=shopify-sync@globalpromoitems.service
+
+[Install]
+WantedBy=timers.target

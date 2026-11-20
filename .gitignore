@@ -1,5 +1,5 @@
 .gitignore
-.env
+.env*
 node_modules/
 .package-lock.json
 package-lock.json
@@ -7,6 +7,8 @@ log.txt
 *.log
 build/
 data/*
+2025/
 .asdf
 *.php
 *.txt
+2025/*

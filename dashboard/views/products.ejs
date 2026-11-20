@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<h2>Productos</h2>
+<form method="get" class="filters">
+  <select name="provider">
+    <option value="">Todos los proveedores</option>
+    <% providers.forEach((p) => { %><option <%= p === provider ? 'selected' : '' %>><%= p %></option><% }) %>
+  </select>
+  <select name="status">
+    <option value="">Todos los estados</option>
+    <% ['pending', 'synced', 'failed', 'archived', 'deleted'].forEach((st) => { %><option value="<%= st %>" <%= st === status ? 'selected' : '' %>><%= tStatus(st) %></option><% }) %>
+  </select>
+  <input name="search" value="<%= search %>" placeholder="Handle o ID del proveedor">
+  <button type="submit">Filtrar</button>
+</form>
+<table>
+  <thead><tr><th>Proveedor</th><th>ID proveedor</th><th>Handle</th><th>Estado</th><th>Ausente (ejecuciones)</th><th>Última sincronización</th><th>Último error</th></tr></thead>
+  <tbody>
+  <% data.rows.forEach((p) => { const url = adminUrl(p.shopify_product_gid); %>
+    <tr class="<%= p.status === 'failed' ? 'rowbad' : '' %>">
+      <td><%= p.provider %></td><td><%= p.provider_product_id %></td>
+      <td><% if (url) { %><a href="<%= url %>" target="_blank" rel="noopener"><%= p.handle %></a><% } else { %><%= p.handle %><% } %></td>
+      <td><%= tStatus(p.status) %></td><td><%= p.missing_count %></td><td><%= fmtDate(p.last_synced_at) %></td>
+      <td class="err"><%= p.last_error || '' %></td>
+    </tr>
+  <% }) %>
+  <% if (!data.rows.length) { %><tr><td colspan="7">No hay productos que coincidan.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('partials/pager', { data, query: { provider, status, search } }) %>
+<%- include('partials/foot') %>

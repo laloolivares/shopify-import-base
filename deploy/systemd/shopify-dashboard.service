@@ -1,0 +1,25 @@
+[Unit]
+Description=Shopify sync dashboard (read-only)
+After=network-online.target
+
+[Service]
+Type=simple
+User=sync
+WorkingDirectory=/opt/shopify-sync
+Environment=NODE_ENV=production
+Environment=DASHBOARD_HOST=127.0.0.1
+Environment=DASHBOARD_PORT=3000
+# Must define DASHBOARD_USER, DASHBOARD_PASSWORD_HASH, SESSION_SECRET (and SHOPIFY_STORE_DOMAIN for admin links)
+EnvironmentFile=/etc/shopify-sync.env
+ExecStart=/usr/bin/node dashboard/server.js
+Restart=on-failure
+RestartSec=5
+# Hardening. Note: no ReadOnlyPaths on data/ - a WAL-mode SQLite reader still needs to
+# touch the -shm file. The DB connection itself is opened readonly in dashboard/db.js.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

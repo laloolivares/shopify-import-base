@@ -1,0 +1,34 @@
+<%- include('partials/head') %>
+<% const s = runStatus(run); %>
+<h2><%= run.provider %> &middot; <%= tMode(run.mode) %> <span class="badge <%= s.cls %>"><%= s.label %></span></h2>
+<p><small><%= fmtDate(run.started_at) %> &rarr; <%= fmtDate(run.finished_at) %> (<%= duration(run.started_at, run.finished_at) %>) &middot; <code><%= run.run_id %></code></small></p>
+<% if (run.note) { %><p class="note"><%= tNote(run.note) %></p><% } %>
+<div class="totals">
+  <div><b><%= run.created %></b> nuevos</div><div><b><%= run.updated %></b> actualizados</div>
+  <div><b><%= run.unchanged %></b> sin cambios</div><div><b><%= run.archived %></b> archivados</div>
+  <div><b><%= run.deleted %></b> eliminados</div><div class="<%= run.failed ? 'bad' : '' %>"><b><%= run.failed %></b> con error</div>
+</div>
+
+<h3>Eventos</h3>
+<form method="get" class="filters">
+  <label><input type="checkbox" name="all" value="1" <%= failedOnly ? '' : 'checked' %>> Mostrar todos los eventos (por defecto, solo los errores)</label>
+  <select name="action">
+    <option value="">Todas las acciones</option>
+    <% ev.actions.forEach((a) => { %><option value="<%= a %>" <%= a === action ? 'selected' : '' %>><%= tAction(a) %></option><% }) %>
+  </select>
+  <button type="submit">Filtrar</button>
+</form>
+<table>
+  <thead><tr><th>Hora</th><th>Producto</th><th>Acción</th><th>¿Correcto?</th><th>Error</th></tr></thead>
+  <tbody>
+  <% ev.rows.forEach((e) => { %>
+    <tr class="<%= e.ok ? '' : 'rowbad' %>">
+      <td><%= fmtDate(e.ts) %></td><td><%= e.provider_product_id %></td><td><%= tAction(e.action) %></td>
+      <td><%= e.ok ? 'sí' : 'no' %></td><td class="err"><%= e.error || '' %></td>
+    </tr>
+  <% }) %>
+  <% if (!ev.rows.length) { %><tr><td colspan="5">No hay eventos que coincidan.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('partials/pager', { data: ev, query: { all: failedOnly ? '' : '1', action } }) %>
+<%- include('partials/foot') %>

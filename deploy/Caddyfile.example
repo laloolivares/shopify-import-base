@@ -1,0 +1,4 @@
+# /etc/caddy/Caddyfile - automatic HTTPS (point the DNS record at the VPS first)
+dashboard.example.com {
+	reverse_proxy 127.0.0.1:3000
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup and clean shopify-sync data
+
+[Service]
+Type=oneshot
+User=sync
+Environment=APP_DIR=/opt/shopify-sync
+EnvironmentFile=-/etc/shopify-sync.env
+ExecStart=/opt/shopify-sync/deploy/backup-state.sh
+ExecStart=/opt/shopify-sync/deploy/cleanup-data.sh

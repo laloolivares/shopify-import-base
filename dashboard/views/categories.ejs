@@ -1,0 +1,75 @@
+<%- include('partials/head') %>
+<h2>Asignación de categorías</h2>
+<p class="hint">
+  Cada categoría del proveedor se convierte en una <b>etiqueta</b>. En cada sincronización, un producto recibe las etiquetas de todas sus
+  categorías como <b>tags</b> de Shopify (los productos sin ninguna categoría asignada reciben <code>Otros</code>). Usa estas etiquetas en la condición
+  <i>La etiqueta del producto es igual a</i> de tus colecciones automáticas de Shopify. Los cambios se aplican a los productos en la próxima sincronización.
+</p>
+
+<% if (flash && flash.ok) { %><p class="flash ok"><%= flash.ok %></p><% } %>
+<% if (flash && flash.error) { %><p class="flash bad"><%= flash.error %></p><% } %>
+
+<nav class="tabs">
+  <% providers.forEach((p) => { const u = (unmapped.find((x) => x.provider === p) || {}); %>
+    <a class="<%= p === provider ? 'active' : '' %>" href="/categories?provider=<%= encodeURIComponent(p) %>"><%= p %>
+      <% if (u.categories) { %><span class="badge warn"><%= u.categories %> por asignar</span><% } %></a>
+  <% }) %>
+</nav>
+
+<% if (!provider) { %>
+  <p>Aún no hay categorías. Aparecerán después de la primera sincronización (basta con una simulación).</p>
+<% } else { %>
+<form method="get" class="filters">
+  <input type="hidden" name="provider" value="<%= provider %>">
+  <select name="show">
+    <% [['unmapped', 'Por asignar'], ['mapped', 'Asignadas'], ['ignored', 'Ignoradas'], ['all', 'Todas']].forEach((o) => { %>
+      <option value="<%= o[0] %>" <%= o[0] === show ? 'selected' : '' %>><%= o[1] %></option>
+    <% }) %>
+  </select>
+  <input name="search" value="<%= search %>" placeholder="Buscar categoría">
+  <button type="submit">Filtrar</button>
+</form>
+
+<datalist id="labels">
+  <% labels.forEach((l) => { %><option value="<%= l.label %>"><% }) %>
+</datalist>
+
+<table>
+  <thead><tr><th>Categoría del proveedor</th><th>Productos</th><th>Etiqueta (tag de Shopify)</th><th></th></tr></thead>
+  <tbody>
+  <% data.rows.forEach((r) => { %>
+    <tr class="<%= r.handled ? '' : 'rowwarn' %> <%= r.product_count === 0 ? 'stale' : '' %>">
+      <td><%= r.category_name %><% if (r.product_count === 0) { %> <small>(no está en el feed actual)</small><% } %></td>
+      <td><%= r.product_count %></td>
+      <td colspan="2">
+        <form method="post" action="/categories/save" class="inline">
+          <input type="hidden" name="csrf" value="<%= csrf %>">
+          <input type="hidden" name="provider" value="<%= provider %>">
+          <input type="hidden" name="category_name" value="<%= r.category_name %>">
+          <input type="hidden" name="show" value="<%= show %>">
+          <input type="hidden" name="search" value="<%= search %>">
+          <input type="hidden" name="page" value="<%= data.page %>">
+          <input name="label" list="labels" maxlength="<%= maxLabel %>" value="<%= r.label || '' %>"
+                 placeholder="<%= r.ignored ? 'Ignorada (sin etiqueta)' : 'Sin asignar' %>">
+          <button type="submit" name="action" value="save">Guardar</button>
+          <% if (!r.ignored) { %><button type="submit" name="action" value="ignore" class="secondary" title="No crear una etiqueta para esta categoría">Ignorar</button><% } %>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+  <% if (!data.rows.length) { %><tr><td colspan="4"><%= show === 'unmapped' ? '¡Todo está asignado! 🎉' : 'No hay categorías que coincidan.' %></td></tr><% } %>
+  </tbody>
+</table>
+<%- include('partials/pager', { data, query: { provider, show, search } }) %>
+
+<h3>Etiquetas en uso</h3>
+<p class="hint">Las etiquetas se comparten entre todos los proveedores. Para quitar una asignación, deja la etiqueta vacía y presiona Guardar.</p>
+<table>
+  <thead><tr><th>Etiqueta / tag</th><th>Categorías</th><th>Productos</th></tr></thead>
+  <tbody>
+  <% labels.forEach((l) => { %><tr><td><%= l.label %></td><td><%= l.categories %></td><td><%= l.products %></td></tr><% }) %>
+  <% if (!labels.length) { %><tr><td colspan="3">Aún no hay etiquetas.</td></tr><% } %>
+  </tbody>
+</table>
+<% } %>
+<%- include('partials/foot') %>

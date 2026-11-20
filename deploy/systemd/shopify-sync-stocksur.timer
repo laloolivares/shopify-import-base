@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule shopify-sync-stocksur
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+RandomizedDelaySec=60
+Unit=shopify-sync@stocksur.service
+
+[Install]
+WantedBy=timers.target

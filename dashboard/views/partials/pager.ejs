@@ -1,0 +1,11 @@
+<%
+  const build = (p) => {
+    const qs = new URLSearchParams(Object.assign({}, query, { page: p }));
+    return '?' + qs.toString();
+  };
+%>
+<div class="pager">
+  <% if (data.page > 1) { %><a href="<%= build(data.page - 1) %>">&laquo; Anterior</a><% } %>
+  <span>Página <%= data.page %> de <%= data.pages %> (<%= data.total %> registros)</span>
+  <% if (data.page < data.pages) { %><a href="<%= build(data.page + 1) %>">Siguiente &raquo;</a><% } %>
+</div>
