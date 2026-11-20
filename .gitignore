@@ -11,4 +11,4 @@ data/*
 .asdf
 *.php
 *.txt
-2025/*
+.DS_Store
