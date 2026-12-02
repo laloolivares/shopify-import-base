@@ -7,6 +7,7 @@ const { tmpDir, PNG, buildZip, fakeShopify, okFetch } = require('./helpers');
 
 const work = tmpDir('fi-flow-');
 process.env.UPLOADS_DIR = path.join(work, 'uploads');
+process.env.ROLLBACK_MEDIA_DIR = path.join(work, 'rollback-media');
 process.env.SHOPIFY_LOCATION_ID = '77';
 process.chdir(work); // run logs go to ./data/<provider>/runs
 const STATE = path.join(work, 'sync.sqlite3');
@@ -15,6 +16,7 @@ const { openState } = require('../sync/state');
 const { runSync } = require('../sync/engine');
 const { createAdapter } = require('../sync/providers/fileimport');
 const jobs = require('../sync/file-import/jobs');
+const { createMediaBackup, rollbackMediaDir } = require('../sync/file-import/media-backup');
 const { runRollback } = require('../sync/file-import/rollback');
 
 const csv = (rows) => Buffer.from(['sku;nombre;precio;stock;descripcion;categorias;imagenes', ...rows].join('\n'));
@@ -31,9 +33,10 @@ async function upload(db, rows, zipPath) {
 }
 
 /** Runs a job like sync-fileimport.js does (preview or apply). */
-async function runJob(db, job, { apply }) {
+async function runJob(db, job, { apply, backupFetch = null }) {
   const { rows, imagesDir, imageNames } = jobs.loadJobRows(job.id);
-  const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames, fetchImpl: okFetch });
+  const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames, fetchImpl: okFetch,
+    backupMedia: backupFetch ? createMediaBackup({ jobId: job.id, fetchImpl: backupFetch }) : null });
   return runSync(adapter, {
     apply, quiet: true, statePath: STATE, client: shop,
     onRunStart: (runId) => { if (apply) jobs.updateJob(db, job.id, { run_id: runId, status: 'running' }); },
@@ -150,6 +153,29 @@ test('updating images snapshots the current media so rollback restores them', as
   await runRollback({ state, client: shop, jobId: b.id });
   assert.match(q1().media[0].url, /old\.jpg$/);
   state.close();
+});
+
+test('replaced images are copied first, because Shopify deletes the old files; rollback re-uploads the copy', async () => {
+  const state = openState(STATE);
+  const db = state.db;
+  const a = await upload(db, ['Q2;Vaso;1000;10;;;https://x.cl/old2.jpg'], null);
+  await runJob(db, a, { apply: true });
+  const png = async () => ({ ok: true, status: 200, arrayBuffer: async () => PNG });
+  const b = await upload(db, ['Q2;Vaso;1000;10;;;https://x.cl/new2.jpg'], null);
+  await runJob(db, b, { apply: true, backupFetch: png });
+  const saved = JSON.parse(db.prepare('SELECT prev_media_json FROM import_job_item WHERE job_id = ?').get(b.id).prev_media_json)[0];
+  assert.match(saved.sha256, /^[0-9a-f]{64}$/);
+  assert.ok(fs.existsSync(path.join(rollbackMediaDir(b.id), `${saved.sha256}.${saved.ext}`)));
+  await runRollback({ state, client: shop, jobId: b.id, fetchImpl: okFetch });
+  assert.match(bySku('Q2').media[0].url, /old2\.png$/, 'restored (original file name kept) from our copy via a staged upload, not the dead CDN url');
+  state.close();
+});
+
+test('a failed image download does not block the update; rollback then reports the images as unavailable', async () => {
+  const media = await createMediaBackup({ jobId: 'cccccccccccccccc', fetchImpl: async () => ({ ok: false, status: 404 }) })([{ url: 'https://cdn.shopify.com/a.png', alt: 'x' }]);
+  assert.deepStrictEqual(media, [{ url: 'https://cdn.shopify.com/a.png', alt: 'x' }]);
+  const notImage = await createMediaBackup({ jobId: 'cccccccccccccccc', fetchImpl: async () => ({ ok: true, arrayBuffer: async () => Buffer.from('<html>') }) })([{ url: 'https://cdn.shopify.com/a.png', alt: '' }]);
+  assert.strictEqual(notImage[0].sha256, undefined);
 });
 
 test('rollback failures are per product and leave the job retryable', async () => {

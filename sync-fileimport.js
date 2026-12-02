@@ -10,6 +10,7 @@ const { createShopifyClient } = require('./sync/client');
 const { createAdapter } = require('./sync/providers/fileimport');
 const { createRunLogger } = require('./sync/logger');
 const jobs = require('./sync/file-import/jobs');
+const { createMediaBackup } = require('./sync/file-import/media-backup');
 const { runRollback } = require('./sync/file-import/rollback');
 
 function parseArgs(argv) {
@@ -50,7 +51,7 @@ async function main() {
     }
 
     const { rows, imagesDir, imageNames } = jobs.loadJobRows(job.id);
-    const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames });
+    const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames, backupMedia: createMediaBackup({ jobId: job.id }) });
     const apply = opts.mode === 'apply';
     const result = await runSync(adapter, {
       apply, quiet: true, statePath: opts.state,

@@ -6,6 +6,8 @@ const crypto = require('crypto');
 const { PRODUCT_SET, PRODUCT_UPDATE_STATUS } = require('../queries');
 const { timestampForFile } = require('../utils');
 const jobs = require('./jobs');
+const { rollbackMediaDir } = require('./media-backup');
+const { createStagedUploader } = require('../staged-upload');
 
 const PROVIDER = 'fileimport';
 
@@ -14,14 +16,23 @@ async function archiveProduct(client, gid) {
   if (data.productUpdate.userErrors.length) throw new Error('userErrors: ' + JSON.stringify(data.productUpdate.userErrors));
 }
 
-async function restoreProduct(client, state, item) {
+async function restoreProduct(client, state, item, fetchImpl) {
   const prevInput = JSON.parse(item.prev_input_json);
   const input = { ...prevInput };
   const row = state.loadProvider(PROVIDER).get(item.provider_product_id);
   let imagesRestored = true;
   if (item.prev_media_json) {
-    // images were changed by the import: put the previous ones back (Shopify re-fetches its own CDN urls)
-    input.files = JSON.parse(item.prev_media_json).map((m) => ({ contentType: 'IMAGE', originalSource: m.url, alt: m.alt || '' }));
+    // images were changed by the import: put the previous ones back
+    // our own copy (re-uploaded) when we have it; the old CDN url only as a fallback, it usually no longer works
+    const media = JSON.parse(item.prev_media_json);
+    input.files = media.map((m) => ({ contentType: 'IMAGE', originalSource: m.sha256 ? `upload:${m.sha256}.${m.ext}` : m.url, alt: m.alt || '' }));
+    if (media.some((m) => m.sha256)) {
+      // keep the original file name (Shopify adds "_<uuid>" on re-uploads; strip it)
+      const names = new Map(media.filter((m) => m.sha256).map((m) => [`${m.sha256}.${m.ext}`,
+        decodeURIComponent(new URL(m.url).pathname.split('/').pop()).replace(/\.[^.]+$/, '').replace(/_[0-9a-f-]{36}$/, '') + `.${m.ext}`]));
+      input.files = await createStagedUploader({ dir: rollbackMediaDir(item.job_id), names, ...(fetchImpl ? { fetchImpl } : {}) }).resolveFiles(input.files, client);
+    }
+    if (media.some((m) => !m.sha256)) imagesRestored = false;
   } else {
     delete input.files; // leave media alone
     imagesRestored = !row || row.images_hash === item.prev_images_hash;
@@ -43,10 +54,10 @@ async function restoreProduct(client, state, item) {
 }
 
 /**
- * @param opts { state, client, jobId, log?(event, fields) }
+ * @param opts { state, client, jobId, log?(event, fields), fetchImpl? (image re-uploads; tests) }
  * @returns {{ runId, totals, remaining }}
  */
-async function runRollback({ state, client, jobId, log = () => {} }) {
+async function runRollback({ state, client, jobId, log = () => {}, fetchImpl }) {
   const db = state.db;
   const plan = jobs.planRollback(db, jobId);
   const runId = `${timestampForFile()}-${crypto.randomBytes(3).toString('hex')}`;
@@ -74,7 +85,7 @@ async function runRollback({ state, client, jobId, log = () => {} }) {
     }
     for (const it of plan.toRestore) {
       try {
-        const { imagesRestored } = await restoreProduct(client, state, it);
+        const { imagesRestored } = await restoreProduct(client, state, it, fetchImpl);
         done.run(imagesRestored ? null : 'Valores restaurados; las imágenes anteriores no estaban disponibles.', jobId, it.provider_product_id);
         totals.updated++;
         state.event(runId, it.provider_product_id, 'rollback_restore', true);

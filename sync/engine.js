@@ -140,6 +140,8 @@ async function runSync(adapter, opts = {}) {
               const { data: md } = await client.request(PRODUCT_MEDIA, { id: row.shopify_product_gid });
               prev.media = ((md.product && md.product.media.nodes) || [])
                 .filter((m) => m.image && m.image.url).map((m) => ({ url: m.image.url, alt: m.alt || '' }));
+              // Shopify drops the old files once the media is replaced: keep our own copy while the urls still work.
+              if (adapter.backupMedia && prev.media.length) prev.media = await adapter.backupMedia(prev.media);
             } catch (e) {
               log.warn('prev_media_unavailable', { providerId: item.providerId, handle: item.handle, message: e.message });
             }

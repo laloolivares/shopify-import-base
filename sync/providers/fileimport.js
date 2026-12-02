@@ -38,7 +38,7 @@ function transform(row) {
   };
 }
 
-function createAdapter({ rows, imagesDir = null, imageNames = new Map(), fetchImpl }) {
+function createAdapter({ rows, imagesDir = null, imageNames = new Map(), fetchImpl, backupMedia = null }) {
   const uploader = imagesDir ? createStagedUploader({ dir: imagesDir, names: imageNames, ...(fetchImpl ? { fetchImpl } : {}) }) : null;
   return {
     provider,
@@ -48,6 +48,7 @@ function createAdapter({ rows, imagesDir = null, imageNames = new Map(), fetchIm
       requireEnv('SHOPIFY_LOCATION_ID');
       return rows.map(transform);
     },
+    backupMedia,          // optional: keeps a copy of the images about to be replaced (see file-import/media-backup.js)
     prepareFiles: (files, client) => (uploader ? uploader.resolveFiles(files, client) : files),
   };
 }

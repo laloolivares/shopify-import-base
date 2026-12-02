@@ -171,6 +171,9 @@ function pruneOld(db, { keepDays = 14, rollbackDays = ROLLBACK_DAYS } = {}) {
   for (const j of db.prepare('SELECT id FROM import_job WHERE created_at < ?').all(cutoff(keepDays))) {
     fs.rmSync(jobDir(j.id), { recursive: true, force: true });
   }
+  for (const j of db.prepare('SELECT id FROM import_job WHERE created_at < ?').all(cutoff(rollbackDays))) {
+    fs.rmSync(require('./media-backup').rollbackMediaDir(j.id), { recursive: true, force: true });
+  }
   db.prepare('DELETE FROM import_job_item WHERE applied_at < ?').run(cutoff(rollbackDays));
 }
 

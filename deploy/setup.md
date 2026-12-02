@@ -91,7 +91,7 @@ The client uploads a file at `/imports` in the dashboard: **upload â†’ preview â
 - **Execution**: each step runs as a detached `node sync-fileimport.js --job <id> --dry-run|--apply|--rollback` started by the dashboard (same user and `/etc/shopify-sync.env`). Only one runs at a time; a job whose process dies is marked failed after ~2 min without heartbeat. Logs: `data/uploads/<job>/*.log`.
 - **Limits** (env): `FILE_IMPORT_MAX_ROWS` (5000), `FILE_IMPORT_UPLOAD_MB` (200), `FILE_IMPORT_ZIP_MAX_MB` (1024 unzipped), `FILE_IMPORT_VENDOR` (default brand), `ROLLBACK_DAYS` (30).
 - **Reverse proxy**: raise the upload limit. nginx: `client_max_body_size 220m;`. Caddy has no limit by default (add `request_body { max_size 220MB }` to cap it).
-- **Retention**: `cleanup-data.sh` removes uploaded files after `KEEP_DAYS` (14) and rollback data after `ROLLBACK_DAYS`. Uploads live in `data/uploads/`.
+- **Retention**: `cleanup-data.sh` removes uploaded files after `KEEP_DAYS` (14) and rollback data after `ROLLBACK_DAYS`. Uploads live in `data/uploads/`. Before an update replaces a product's images, a copy of the old ones is kept in `data/rollback-media/<job>/` (Shopify deletes the originals), so a rollback can put them back; it is pruned with the rollback data.
 - Manual run of a job (e.g. to debug): `node sync-fileimport.js --job <id> --dry-run --state data/databases/sync.sqlite3`.
 
 ## 5. Operations
