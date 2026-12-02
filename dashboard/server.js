@@ -6,6 +6,8 @@ const crypto = require('crypto');
 const db = require('./db');
 const auth = require('./auth');
 const mapping = require('./mapping');
+const importsRouter = require('./imports');
+const fileJobs = require('../sync/file-import/jobs');
 
 const { DASHBOARD_USER, DASHBOARD_PASSWORD_HASH, SESSION_SECRET, SHOPIFY_STORE_DOMAIN } = process.env;
 const PORT = parseInt(process.env.DASHBOARD_PORT, 10) || 3000;
@@ -59,10 +61,11 @@ app.locals.runStatus = (r) => {
 
 // Display-only translations (DB / filter values stay in English).
 const T = {
-  mode: { apply: 'Ejecución real', 'dry-run': 'Simulación' },
+  mode: { apply: 'Ejecución real', 'dry-run': 'Simulación', rollback: 'Reversión' },
   status: { pending: 'pendiente', synced: 'sincronizado', failed: 'con error', archived: 'archivado', deleted: 'eliminado' },
   action: { create: 'creación', created: 'creado', update: 'actualización', updated: 'actualizado', archive: 'archivado', archived: 'archivado',
-    delete: 'eliminación', deleted: 'eliminado', remove: 'baja', failed: 'fallido', missing: 'ausente' },
+    delete: 'eliminación', deleted: 'eliminado', remove: 'baja', failed: 'fallido', missing: 'ausente',
+    rollback_archive: 'reversión: archivado', rollback_restore: 'reversión: restaurado' },
 };
 app.locals.tMode = (m) => T.mode[m] || m;
 app.locals.tStatus = (v) => T.status[v] || v;
@@ -118,6 +121,8 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(importsRouter.createRouter()); // /imports (upload, preview, confirm, rollback)
+
 app.get('/', (req, res) => {
   res.render('overview', { providers: db.overview(), trend: db.trend(), counts: db.statusCounts(), unmapped: db.unmappedCounts() });
 });
@@ -172,5 +177,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   res.status(500).render('error', { message: missing ? 'Aún no hay datos de importación.' : 'Error interno' });
 });
 
-mapping.init(); // creates the schema if the sync has never run, so the read-only connection can open it
+mapping.init();
+fileJobs.failStaleJobs(mapping.handle()); // jobs whose process died while the dashboard was down
+// creates the schema if the sync has never run, so the read-only connection can open it
 app.listen(PORT, HOST, () => console.log(`dashboard on http://${HOST}:${PORT}`));

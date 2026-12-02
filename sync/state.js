@@ -69,6 +69,57 @@ function openState(file = path.join('data', 'databases', 'sync.sqlite3')) {
       last_seen_at TEXT NOT NULL,
       PRIMARY KEY (provider, category_name)
     );
+    -- File imports (CSV / Excel uploaded from the dashboard). See sync/file-import/jobs.js.
+    CREATE TABLE IF NOT EXISTS import_job (
+      id TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL,
+      filename TEXT NOT NULL,
+      -- uploaded | previewing | previewed | queued | running | done | failed | cancelled
+      -- | rolling_back | rolled_back | rollback_partial
+      status TEXT NOT NULL,
+      rows_total INTEGER DEFAULT 0, rows_valid INTEGER DEFAULT 0, rows_invalid INTEGER DEFAULT 0,
+      preview_created INTEGER, preview_updated INTEGER, preview_unchanged INTEGER, preview_unmapped INTEGER,
+      has_images_zip INTEGER NOT NULL DEFAULT 0,
+      warnings TEXT,            -- JSON array of strings (e.g. unreferenced ZIP images)
+      run_id TEXT,              -- sync_run of the apply
+      rollback_run_id TEXT,     -- sync_run of the rollback
+      error TEXT,
+      progress_done INTEGER DEFAULT 0, progress_total INTEGER DEFAULT 0,
+      heartbeat_at TEXT,
+      finished_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS import_row_error (
+      job_id TEXT NOT NULL,
+      row_number INTEGER NOT NULL,
+      column_name TEXT,
+      message TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_import_row_error_job ON import_row_error (job_id, row_number);
+    -- One row per product touched by an applied job: what is needed to undo it.
+    CREATE TABLE IF NOT EXISTS import_job_item (
+      job_id TEXT NOT NULL,
+      provider_product_id TEXT NOT NULL,
+      action TEXT NOT NULL,              -- create | update
+      shopify_gid TEXT,
+      applied_at TEXT NOT NULL,
+      prev_input_json TEXT,              -- last synced input (no files) before an update
+      prev_media_json TEXT,              -- [{url, alt}] current media before an update that changed images
+      prev_content_hash TEXT,
+      prev_images_hash TEXT,
+      prev_status TEXT,
+      rolled_back INTEGER NOT NULL DEFAULT 0,
+      rollback_error TEXT,
+      PRIMARY KEY (job_id, provider_product_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_import_item_product ON import_job_item (provider_product_id, applied_at);
+    -- Last input sent to Shopify per product (only for adapters with keepSnapshots).
+    CREATE TABLE IF NOT EXISTS product_last_input (
+      provider TEXT NOT NULL,
+      provider_product_id TEXT NOT NULL,
+      input_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (provider, provider_product_id)
+    );
     CREATE INDEX IF NOT EXISTS idx_sync_event_run ON sync_event (run_id, ok);
     CREATE INDEX IF NOT EXISTS idx_sync_run_provider ON sync_run (provider, started_at);
   `);
@@ -110,6 +161,16 @@ function openState(file = path.join('data', 'databases', 'sync.sqlite3')) {
       INSERT INTO category_seen (provider, category_name, product_count, first_seen_at, last_seen_at)
       VALUES (@provider, @category_name, @product_count, @now, @now)
       ON CONFLICT(provider, category_name) DO UPDATE SET product_count = excluded.product_count, last_seen_at = excluded.last_seen_at`),
+    // merge mode (partial sources such as file uploads): never lower an existing count
+    seenUpsertMerge: db.prepare(`
+      INSERT INTO category_seen (provider, category_name, product_count, first_seen_at, last_seen_at)
+      VALUES (@provider, @category_name, @product_count, @now, @now)
+      ON CONFLICT(provider, category_name) DO UPDATE SET
+        product_count = MAX(category_seen.product_count, excluded.product_count), last_seen_at = excluded.last_seen_at`),
+    getLast: db.prepare('SELECT input_json FROM product_last_input WHERE provider = ? AND provider_product_id = ?'),
+    saveLast: db.prepare(`
+      INSERT INTO product_last_input (provider, provider_product_id, input_json, updated_at) VALUES (?, ?, ?, ?)
+      ON CONFLICT(provider, provider_product_id) DO UPDATE SET input_json = excluded.input_json, updated_at = excluded.updated_at`),
   };
 
   const now = () => new Date().toISOString();
@@ -136,12 +197,20 @@ function openState(file = path.join('data', 'databases', 'sync.sqlite3')) {
     event: (runId, providerId, action, ok, error = null, cost = null) =>
       q.event.run(runId, providerId, action, ok ? 1 : 0, error ? String(error).slice(0, 2000) : null, cost, now()),
     loadCategoryMap: (provider) => new Map(q.catMap.all(provider).map((r) => [r.category_name, { label: r.label, ignored: !!r.ignored }])),
-    // counts: Map(categoryName -> number of products). Call only with a FULL feed.
-    recordCategoriesSeen: (provider, counts) => db.transaction(() => {
-      q.seenZero.run(provider);
+    // counts: Map(categoryName -> number of products).
+    // Default: call only with a FULL feed (absent categories are zeroed).
+    // { merge: true } for partial sources (file uploads): upsert only, keep the larger count.
+    recordCategoriesSeen: (provider, counts, { merge = false } = {}) => db.transaction(() => {
+      if (!merge) q.seenZero.run(provider);
+      const stmt = merge ? q.seenUpsertMerge : q.seenUpsert;
       const ts = now();
-      for (const [category_name, product_count] of counts) q.seenUpsert.run({ provider, category_name, product_count, now: ts });
+      for (const [category_name, product_count] of counts) stmt.run({ provider, category_name, product_count, now: ts });
     })(),
+    getLastInput: (provider, providerId) => {
+      const r = q.getLast.get(provider, providerId);
+      return r ? JSON.parse(r.input_json) : null;
+    },
+    saveLastInput: (provider, providerId, input) => q.saveLast.run(provider, providerId, JSON.stringify(input), now()),
     close: () => db.close(),
   };
 }

@@ -3,11 +3,16 @@
 // Adapter contract:  { provider: string, load(opts) => Promise<Array<{ providerId, handle, input }>> }
 // `input` is a complete ProductSetInput (title, handle, vendor, status, variants, productOptions,
 // files, metafields...). The engine decides per product whether to create, update, skip or archive.
+//
+// Optional adapter flags / hooks (used by file imports):
+//   additive: true            never archive/delete products that are missing from the source (partial sources)
+//   keepSnapshots: true       remember the last input per product and report the previous state via opts.onItem
+//   prepareFiles(files, client)  async; turns local-file placeholders into real URLs just before files are sent
 const crypto = require('crypto');
 const { createShopifyClient } = require('./client');
 const { openState } = require('./state');
 const { createRunLogger } = require('./logger');
-const { PRODUCT_SET, PRODUCT_UPDATE_STATUS, PRODUCT_DELETE } = require('./queries');
+const { PRODUCT_SET, PRODUCT_UPDATE_STATUS, PRODUCT_DELETE, PRODUCT_MEDIA } = require('./queries');
 const { sha256, timestampForFile } = require('./utils');
 const { applyCategories } = require('./categories');
 
@@ -27,6 +32,7 @@ async function runSync(adapter, opts = {}) {
   const {
     apply = false, refresh = false, graceRuns = 3, hardDelete = false,
     minFeedRatio = 0.5, limit = Infinity, only = null, quiet = false, verbose = false, statePath,
+    onRunStart = null, onProgress = null, onItem = null, // optional callbacks (file imports)
   } = opts;
   const provider = adapter.provider;
   const runId = `${timestampForFile()}-${crypto.randomBytes(3).toString('hex')}`;
@@ -34,8 +40,10 @@ async function runSync(adapter, opts = {}) {
   const state = openState(statePath);
   const totals = { created: 0, updated: 0, unchanged: 0, archived: 0, deleted: 0, failed: 0 };
   let note = null;
+  let unmapped = [];
 
   state.startRun(runId, provider, apply ? 'apply' : 'dry-run');
+  if (onRunStart) onRunStart(runId);
   log.info('run_start', { runId, mode: apply ? 'apply' : 'dry-run' });
 
   try {
@@ -57,7 +65,9 @@ async function runSync(adapter, opts = {}) {
     // Provider categories -> Shopify tags (global mapping edited in the dashboard).
     // Must happen before hashing so mapping changes propagate as product updates.
     const cats = applyCategories(feed, state.loadCategoryMap(provider));
-    if (!only) state.recordCategoriesSeen(provider, cats.seen); // full feed only; feeds the dashboard's mapping page
+    // Full feed only (merge for partial/additive sources); feeds the dashboard's mapping page.
+    if (!only) state.recordCategoriesSeen(provider, cats.seen, { merge: !!adapter.additive });
+    unmapped = [...cats.unmapped];
     if (cats.unmapped.size) {
       log.warn('unmapped_categories', { count: cats.unmapped.size, sample: [...cats.unmapped.keys()].slice(0, 10) });
     }
@@ -82,7 +92,7 @@ async function runSync(adapter, opts = {}) {
 
     // 3. removals ------------------------------------------------------------
     const liveRows = [...known.values()].filter((r) => r.status !== 'archived' && r.status !== 'deleted');
-    const feedFull = !only;
+    const feedFull = !only && !adapter.additive;
     const ratioOk = liveRows.length === 0 || (feed.length / liveRows.length) >= minFeedRatio;
     const missing = feedFull ? liveRows.filter((r) => !byId.has(r.provider_product_id)) : [];
     if (missing.length && !ratioOk) {
@@ -91,8 +101,9 @@ async function runSync(adapter, opts = {}) {
     }
 
     // 4. execute ---------------------------------------------------------------
-    const client = apply ? createShopifyClient() : null;
+    const client = apply ? (opts.client || createShopifyClient()) : null; // opts.client: injectable for tests
     let processed = 0;
+    const toProcess = Math.min(limit, plan.filter((p) => p.action !== 'unchanged').length);
 
     for (const p of plan) {
       const { item, row, action } = p;
@@ -116,6 +127,26 @@ async function runSync(adapter, opts = {}) {
         const sendFiles = action === 'create' || !row || row.images_hash !== p.imagesHash || row.status !== 'synced';
         if (!sendFiles) delete input.files;
 
+        // Before overwriting an existing product, remember how to undo it (file imports).
+        let prev = null;
+        if (adapter.keepSnapshots && action === 'update' && row && row.shopify_product_gid) {
+          prev = {
+            input: state.getLastInput(provider, item.providerId),
+            media: null,
+            contentHash: row.content_hash, imagesHash: row.images_hash, status: row.status,
+          };
+          if (sendFiles) {
+            try {
+              const { data: md } = await client.request(PRODUCT_MEDIA, { id: row.shopify_product_gid });
+              prev.media = ((md.product && md.product.media.nodes) || [])
+                .filter((m) => m.image && m.image.url).map((m) => ({ url: m.image.url, alt: m.alt || '' }));
+            } catch (e) {
+              log.warn('prev_media_unavailable', { providerId: item.providerId, handle: item.handle, message: e.message });
+            }
+          }
+        }
+        if (sendFiles && input.files && adapter.prepareFiles) input.files = await adapter.prepareFiles(input.files, client);
+
         const identifier = row && row.shopify_product_gid ? { id: row.shopify_product_gid } : { handle: item.handle };
         const t0 = Date.now();
         const { data, cost } = await client.request(PRODUCT_SET, { productSet: input, identifier });
@@ -132,6 +163,11 @@ async function runSync(adapter, opts = {}) {
           handle: product.handle || item.handle, gid: product.id, contentHash: p.contentHash,
           imagesHash: sendFiles ? p.imagesHash : row.images_hash,
         });
+        if (adapter.keepSnapshots) {
+          const { files, ...withoutFiles } = item.input;
+          state.saveLastInput(provider, item.providerId, withoutFiles);
+          if (onItem) onItem({ providerId: item.providerId, action, gid: product.id, prev });
+        }
         const failedMedia = (product.media ? product.media.nodes : []).filter((m) => m.status === 'FAILED').length;
         totals[action === 'create' ? 'created' : 'updated']++;
         state.event(runId, item.providerId, action, true, null, cost && cost.actualQueryCost);
@@ -143,6 +179,7 @@ async function runSync(adapter, opts = {}) {
         state.event(runId, item.providerId, action, false, err.message);
         log.error('failed', { providerId: item.providerId, handle: item.handle, action, message: err.message });
       }
+      if (onProgress) onProgress({ done: processed, total: toProcess });
     }
 
     // 5. removals (missing from feed) ------------------------------------------------
@@ -185,7 +222,7 @@ async function runSync(adapter, opts = {}) {
     }
 
     log.info('run_end', { runId, ...totals, logFile: log.file });
-    return { runId, totals, logFile: log.file, note };
+    return { runId, totals, logFile: log.file, note, unmapped };
   } catch (err) {
     log.error('run_aborted', { message: err.message });
     note = `aborted: ${err.message}`;

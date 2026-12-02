@@ -39,3 +39,12 @@ canvas { background:var(--card); border:1px solid var(--line); border-radius:8px
 form.inline { display:flex; gap:6px; align-items:center; }
 form.inline input[name=label] { min-width:260px; }
 button.secondary { background:transparent; }
+.dropzone { display:grid; gap:12px; max-width:640px; }
+.dropzone label { display:grid; gap:4px; }
+.dropzone small, .hint small { color:color-mix(in srgb, var(--fg) 65%, transparent); }
+.btn { display:inline-block; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); text-decoration:none; }
+.btn.primary, button.primary { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+button.danger { color:var(--bad); border-color:var(--bad); background:transparent; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.progress { height:8px; background:var(--line); border-radius:4px; overflow:hidden; max-width:420px; }
+.progress > div { height:100%; background:var(--ok); }

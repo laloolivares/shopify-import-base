@@ -7,7 +7,7 @@
   </select>
   <select name="mode">
     <option value="">Todos los modos</option>
-    <% ['apply', 'dry-run'].forEach((m) => { %><option value="<%= m %>" <%= m === mode ? 'selected' : '' %>><%= tMode(m) %></option><% }) %>
+    <% ['apply', 'dry-run', 'rollback'].forEach((m) => { %><option value="<%= m %>" <%= m === mode ? 'selected' : '' %>><%= tMode(m) %></option><% }) %>
   </select>
   <button type="submit">Filtrar</button>
 </form>

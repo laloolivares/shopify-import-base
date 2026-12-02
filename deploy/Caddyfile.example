@@ -1,4 +1,8 @@
 # /etc/caddy/Caddyfile - automatic HTTPS (point the DNS record at the VPS first)
 dashboard.example.com {
+	# file imports upload a CSV/Excel plus an optional images ZIP
+	request_body {
+		max_size 220MB
+	}
 	reverse_proxy 127.0.0.1:3000
 }

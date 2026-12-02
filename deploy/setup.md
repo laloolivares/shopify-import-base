@@ -63,7 +63,7 @@ openssl rand -hex 32                                      # SESSION_SECRET
 cp deploy/systemd/shopify-dashboard.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now shopify-dashboard
 ```
-It listens on 127.0.0.1:3000 only. Put Caddy (or nginx) in front for HTTPS: see `deploy/Caddyfile.example`. Open 80/443 in the firewall. The dashboard's only write is the category → label mapping (table `category_map`, page `/categories`); runs, events and products are read through a read-only connection. An 8h session cookie keeps the client logged in, and login is limited to 5 failures per 15 min per IP. Note: systemd sees `$` in `EnvironmentFile` values as plain text, but double-check the hash survives with `systemctl show shopify-dashboard -p Environment` if login fails.
+It listens on 127.0.0.1:3000 only. Put Caddy (or nginx) in front for HTTPS: see `deploy/Caddyfile.example`. Open 80/443 in the firewall. The dashboard writes only the category → label mapping (`/categories`) and the file-import jobs (`/imports`); runs, events and products are read through a read-only connection. An 8h session cookie keeps the client logged in, and login is limited to 5 failures per 15 min per IP. Note: systemd sees `$` in `EnvironmentFile` values as plain text, but double-check the hash survives with `systemctl show shopify-dashboard -p Environment` if login fails.
 
 ### Category → Shopify tag mapping
 Every sync turns each product's supplier categories into Shopify **tags** via the global mapping (unmapped categories add no tag; a product with no tags gets `Otros`). The client edits the mapping at `/categories`; Shopify smart collections use the rule *Product tag is equal to <label>*. Changes reach products on the next run (the tags are part of the content hash).
@@ -74,6 +74,18 @@ sudo -u sync node sync/import-legacy-categories.js --legacy data/databases/share
 sudo -u sync ./deploy/sync-run.sh zecat --dry-run --limit 1
 ```
 Heads-up: `productSet` **replaces** a product's tags, so tags added by hand in Shopify are removed on the next update of that product (same as the legacy importers).
+
+### Importar productos desde un archivo (CSV / Excel)
+The client uploads a file at `/imports` in the dashboard: **upload → preview → confirm → result → (optional) rollback**.
+- **Template** (downloadable from the page): `sku`*, `nombre`*, `precio`*, `stock`*, `descripcion`, `categorias` (`|` or `;`), `imagenes` (https URLs and/or file names from the ZIP, `|` or `;`), `marca`. One row = one product with the standard 9 print variants. Header spelling is flexible (accents/case, a few aliases). CSV: UTF-8 or Windows-1252, `;` or `,`.
+- **Images**: optional ZIP (JPG/PNG/GIF/WEBP, ≤ 20 MB each, ≤ 2,000 files, ≤ 1 GB unzipped). Images are uploaded to Shopify's own storage (`stagedUploadsCreate`); an unchanged image is never uploaded again.
+- **Additive**: a file only creates/updates the SKUs it lists; it never archives anything. **Changing a SKU creates a new product.** Products are tracked as provider `fileimport`; results appear in `/runs`.
+- **Rollback** (up to `ROLLBACK_DAYS`, default 30): created products are **archived**, updated products get their previous values and images back. A product is skipped if a later import touched it. Edits made directly in Shopify after the import are overwritten.
+- **Execution**: each step runs as a detached `node sync-fileimport.js --job <id> --dry-run|--apply|--rollback` started by the dashboard (same user and `/etc/shopify-sync.env`). Only one runs at a time; a job whose process dies is marked failed after ~2 min without heartbeat. Logs: `data/uploads/<job>/*.log`.
+- **Limits** (env): `FILE_IMPORT_MAX_ROWS` (5000), `FILE_IMPORT_UPLOAD_MB` (200), `FILE_IMPORT_ZIP_MAX_MB` (1024 unzipped), `FILE_IMPORT_VENDOR` (default brand), `ROLLBACK_DAYS` (30).
+- **Reverse proxy**: raise the upload limit. nginx: `client_max_body_size 220m;`. Caddy has no limit by default (add `request_body { max_size 220MB }` to cap it).
+- **Retention**: `cleanup-data.sh` removes uploaded files after `KEEP_DAYS` (14) and rollback data after `ROLLBACK_DAYS`. Uploads live in `data/uploads/`.
+- Manual run of a job (e.g. to debug): `node sync-fileimport.js --job <id> --dry-run --state data/databases/sync.sqlite3`.
 
 ## 5. Operations
 - Status: `systemctl list-timers`, `journalctl -u 'shopify-sync@*' -n 100`, `tail /var/log/shopify-sync/zecat.log`.

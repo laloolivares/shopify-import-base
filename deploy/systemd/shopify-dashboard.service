@@ -12,10 +12,13 @@ Environment=DASHBOARD_PORT=3000
 # Must define DASHBOARD_USER, DASHBOARD_PASSWORD_HASH, SESSION_SECRET (and SHOPIFY_STORE_DOMAIN for admin links)
 EnvironmentFile=/etc/shopify-sync.env
 ExecStart=/usr/bin/node dashboard/server.js
+# File imports run as detached child processes; a dashboard restart must not kill an import in progress.
+KillMode=process
 Restart=on-failure
 RestartSec=5
 # Hardening. Note: no ReadOnlyPaths on data/ - a WAL-mode SQLite reader still needs to
-# touch the -shm file. The DB connection itself is opened readonly in dashboard/db.js.
+# touch the -shm file. Runs/events/products are read through a readonly connection (dashboard/db.js);
+# the only writes are category mapping and file-import jobs (dashboard/mapping.js).
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true

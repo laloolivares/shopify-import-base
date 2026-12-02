@@ -40,4 +40,7 @@ function save({ provider, categoryName, label, ignore }) {
   return null;
 }
 
-module.exports = { init, save, MAX_LABEL };
+/** The dashboard's single write connection (category mapping + file-import jobs). */
+function handle() { init(); return state.db; }
+
+module.exports = { init, save, handle, DB_FILE, MAX_LABEL };

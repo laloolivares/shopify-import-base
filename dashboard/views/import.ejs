@@ -1,0 +1,80 @@
+<%- include('partials/head') %>
+<% const s = STATUS[job.status] || [job.status, '']; const csrfField = `<input type="hidden" name="csrf" value="${csrf}">`; %>
+<p><a href="/imports">&laquo; Todas las importaciones</a></p>
+<h2><%= job.filename %> <span class="badge <%= s[1] %>"><%= s[0] %></span></h2>
+<p><small>Subido el <%= fmtDate(job.created_at) %><% if (job.finished_at) { %> &middot; terminado el <%= fmtDate(job.finished_at) %><% } %>
+  <% if (job.has_images_zip) { %>&middot; con ZIP de imágenes<% } %></small></p>
+<%- include('partials/flash') %>
+<% if (job.error) { %><p class="flash bad"><%= job.error %></p><% } %>
+
+<div class="totals">
+  <div><b><%= job.rows_total %></b> filas en el archivo</div>
+  <div><b><%= job.rows_valid %></b> válidas</div>
+  <div class="<%= job.rows_invalid ? 'bad' : '' %>"><b><%= job.rows_invalid %></b> con error</div>
+  <% if (job.preview_created !== null) { %>
+    <div><b><%= job.preview_created %></b> se crearán</div>
+    <div><b><%= job.preview_updated %></b> se actualizarán</div>
+    <div><b><%= job.preview_unchanged %></b> sin cambios</div>
+  <% } %>
+</div>
+
+<% (job.warnings || []).forEach((w) => { %><p class="flash warn"><%= w %></p><% }) %>
+<% if (job.preview_unmapped) { %>
+  <p class="flash warn"><%= job.preview_unmapped %> categorías del archivo aún no tienen etiqueta; esos productos recibirán la etiqueta <code>Otros</code> hasta que las asignes en
+    <a href="/categories?provider=fileimport">Categorías</a>.</p>
+<% } %>
+
+<% if (job.status === 'uploaded') { %>
+  <form method="post" action="/imports/<%= job.id %>/preview" class="actions"><%- csrfField %><button class="primary" type="submit">Generar vista previa</button></form>
+<% } %>
+
+<% if (job.status === 'previewing') { %><p>Revisando el archivo… esta página se actualiza sola.</p><% } %>
+
+<% if (job.status === 'previewed') { %>
+  <% if (job.rows_valid > 0) { %>
+    <p>Al confirmar se crearán <b><%= job.preview_created %></b> y se actualizarán <b><%= job.preview_updated %></b> productos en Shopify.
+      <% if (job.rows_invalid) { %><b>Las <%= job.rows_invalid %> filas con error no se importarán.</b><% } %>
+      Los productos que no están en el archivo no se modifican.</p>
+  <% } else { %><p class="bad">No hay filas válidas para importar. Corrige el archivo y vuelve a subirlo.</p><% } %>
+  <div class="actions">
+    <% if (job.rows_valid > 0) { %>
+      <form method="post" action="/imports/<%= job.id %>/confirm"><%- csrfField %><button class="primary" type="submit">Confirmar importación</button></form>
+    <% } %>
+    <form method="post" action="/imports/<%= job.id %>/cancel"><%- csrfField %><button type="submit" class="secondary">Cancelar</button></form>
+  </div>
+<% } %>
+
+<% if (['queued', 'running'].includes(job.status)) { %>
+  <p><%= job.status === 'queued' ? 'En cola…' : 'Importando productos a Shopify…' %>
+    <% if (job.progress_total) { %><%= job.progress_done %> de <%= job.progress_total %><% } %> (la página se actualiza sola).</p>
+  <div class="progress"><div style="width: <%= job.progress_total ? Math.round(100 * job.progress_done / job.progress_total) : 0 %>%"></div></div>
+<% } %>
+
+<% if (job.run_id && ['done', 'failed', 'rolled_back', 'rollback_partial'].includes(job.status)) { %>
+  <p><a class="btn" href="/runs/<%= encodeURIComponent(job.run_id) %>">Ver resultado de la importación</a>
+    <small>(productos creados, actualizados y errores por producto)</small></p>
+<% } %>
+
+<% if (canRollback) { %>
+  <p><a class="btn" href="/imports/<%= job.id %>/rollback">Revertir esta importación</a>
+    <small>Disponible hasta el <%= fmtDate(rollbackUntil) %>.</small></p>
+<% } %>
+<% if (job.rollback_run_id) { %>
+  <p><a href="/runs/<%= encodeURIComponent(job.rollback_run_id) %>">Ver detalle de la reversión</a></p>
+<% } %>
+<% if (job.status === 'cancelled') { %><p>Importación cancelada. Los archivos subidos se eliminaron.</p><% } %>
+
+<% if (data.total > 0) { %>
+  <h3>Filas con error</h3>
+  <p><a href="/imports/<%= job.id %>/errors.csv">Descargar lista de errores (CSV)</a></p>
+  <table>
+    <thead><tr><th>Fila</th><th>Columna</th><th>Problema</th></tr></thead>
+    <tbody>
+    <% errors.forEach((e) => { %>
+      <tr class="rowbad"><td><%= e.row_number || '—' %></td><td><%= e.column_name || '' %></td><td class="err"><%= e.message %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <%- include('partials/pager', { data, query: {} }) %>
+<% } %>
+<%- include('partials/foot') %>

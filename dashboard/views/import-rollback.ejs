@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<p><a href="/imports/<%= job.id %>">&laquo; Volver a la importación</a></p>
+<h2>Revertir importación</h2>
+<p><b><%= job.filename %></b> &middot; <%= fmtDate(job.created_at) %></p>
+<%- include('partials/flash') %>
+
+<div class="totals">
+  <div><b><%= plan.toArchive.length %></b> productos creados se <b>archivarán</b></div>
+  <div><b><%= plan.toRestore.length %></b> productos actualizados volverán a sus <b>valores anteriores</b></div>
+  <div class="<%= plan.skipped.length ? 'bad' : '' %>"><b><%= plan.skipped.length %></b> se omitirán</div>
+</div>
+
+<ul class="hint">
+  <li>Los productos creados no se borran: quedan <b>archivados</b> en Shopify (puedes reactivarlos volviendo a importarlos).</li>
+  <li>Los productos actualizados recuperan título, descripción, precio, stock, etiquetas e imágenes anteriores.</li>
+  <li class="bad">Si alguien editó estos productos directamente en Shopify después de la importación, esos cambios se perderán.</li>
+  <li>Puedes revertir hasta el <%= fmtDate(rollbackUntil) %>.</li>
+</ul>
+
+<% if (plan.skipped.length) { %>
+  <h3>Productos que se omitirán</h3>
+  <table>
+    <thead><tr><th>SKU</th><th>Motivo</th></tr></thead>
+    <tbody>
+    <% plan.skipped.slice(0, 100).forEach((x) => { %><tr><td><%= x.item.provider_product_id %></td><td><%= x.reason %></td></tr><% }) %>
+    </tbody>
+  </table>
+  <% if (plan.skipped.length > 100) { %><p><small>… y <%= plan.skipped.length - 100 %> más.</small></p><% } %>
+<% } %>
+
+<% if (plan.toArchive.length + plan.toRestore.length > 0) { %>
+  <form method="post" action="/imports/<%= job.id %>/rollback" class="actions">
+    <input type="hidden" name="csrf" value="<%= csrf %>">
+    <button type="submit" class="danger">Revertir importación</button>
+    <a class="btn" href="/imports/<%= job.id %>">Cancelar</a>
+  </form>
+<% } else { %>
+  <p>No hay nada que revertir.</p>
+<% } %>
+<%- include('partials/foot') %>

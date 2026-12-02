@@ -1,0 +1,51 @@
+<%- include('partials/head') %>
+<h2>Importar productos desde un archivo</h2>
+<%- include('partials/flash') %>
+
+<p class="hint">
+  Sube un archivo CSV o Excel con tus productos. Antes de crear nada verás una <b>vista previa</b> con lo que se creará, lo que se actualizará y las filas con errores,
+  y solo después de confirmar se envía a Shopify. Cada producto se crea con las mismas variantes de impresión que el resto del catálogo.
+  La importación solo <b>crea o actualiza</b> los productos del archivo (identificados por su SKU): los que no aparezcan en el archivo no se modifican.
+  Si algo sale mal, podrás <b>revertir</b> la importación.
+</p>
+
+<div class="actions">
+  <a class="btn" href="/imports/template.xlsx">Descargar plantilla Excel</a>
+  <a class="btn" href="/imports/template.csv">Descargar plantilla CSV</a>
+</div>
+<p class="hint"><small>
+  Columnas: <code>sku</code>*, <code>nombre</code>*, <code>precio</code>*, <code>stock</code>*, <code>descripcion</code>, <code>categorias</code> (separadas por | o ;),
+  <code>imagenes</code> (direcciones https:// y/o nombres de archivo del ZIP, separados por | o ;), <code>marca</code>. (* obligatorias)
+</small></p>
+
+<form method="post" action="/imports/upload" enctype="multipart/form-data" class="dropzone card">
+  <input type="hidden" name="csrf" value="<%= csrf %>">
+  <label>Archivo de productos (.csv o .xlsx)
+    <input type="file" name="file" accept=".csv,.xlsx" required>
+    <small>Máximo 5 MB y 5.000 filas.</small>
+  </label>
+  <label>ZIP de imágenes (opcional)
+    <input type="file" name="images" accept=".zip">
+    <small>Imágenes JPG, PNG, GIF o WEBP (hasta 20 MB cada una). En la columna <code>imagenes</code> escribe el nombre del archivo, por ejemplo <code>polera-roja.jpg</code>. ZIP de hasta <%= maxUploadMb %> MB.</small>
+  </label>
+  <button type="submit" class="primary">Subir y revisar</button>
+</form>
+
+<h3>Importaciones recientes</h3>
+<table>
+  <thead><tr><th>Fecha</th><th>Archivo</th><th>Estado</th><th>Filas válidas</th><th>Con error</th><th></th></tr></thead>
+  <tbody>
+  <% jobs.forEach((j) => { const s = STATUS[j.status] || [j.status, '']; %>
+    <tr>
+      <td><%= fmtDate(j.created_at) %></td>
+      <td><%= j.filename %></td>
+      <td><span class="badge <%= s[1] %>"><%= s[0] %></span></td>
+      <td><%= j.rows_valid %> / <%= j.rows_total %></td>
+      <td class="<%= j.rows_invalid ? 'bad' : '' %>"><%= j.rows_invalid %></td>
+      <td><a href="/imports/<%= j.id %>">Ver detalle</a></td>
+    </tr>
+  <% }) %>
+  <% if (!jobs.length) { %><tr><td colspan="6">Aún no hay importaciones.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('partials/foot') %>
