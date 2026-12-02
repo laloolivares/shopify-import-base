@@ -32,11 +32,53 @@ A full first import can take hours under Shopify throttling.
 ```bash
 sudo -u sync tmux new -s sync
 APP_DIR=/opt/shopify-sync /opt/shopify-sync/deploy/sync-run.sh zecat --dry-run --limit 3   # check
-APP_DIR=/opt/shopify-sync /opt/shopify-sync/deploy/sync-run.sh zecat                       # real run
+APP_DIR=/opt/shopify-sync /opt/shopify-sync/deploy/sync-run.sh zecat                       # real run (only for an EMPTY store: see 3b for the existing one)
 ```
 `sync-run.sh` adds `--apply --quiet`; pass `--dry-run` to override `--apply`. Extra flags (`--limit`, `--only`, `--refresh`, `--grace-runs`) are passed through. Logs: `/var/log/shopify-sync/<provider>.log`; per-run JSONL in `data/<provider>/runs/`.
 
+## 3b. Production rollout (the store already has ~6,300 products)
+
+The production store `0171ih-c1` was filled by the legacy importers (same SKU scheme `zct-`/`pi-`/`ssr-`/`glbl-`, same 9 print variants, no state kept). A first full run with an empty state would still *update those products by handle* (not duplicate them), but would also create duplicates for products the supplier renamed. So the state is **seeded from the store first**, and the first apply is done in small, checked batches. Figures below are from the read-only checks of 2026-12-02; the commands re-print the current ones.
+
+### Before anything (Shopify side)
+- App scopes include **`write_files`** (plus `write_products`, `write_inventory`): add it, release a new app version, reinstall. Without it image uploads fail.
+- `.env` on the VPS: `SHOPIFY_API_VERSION=2026-10` (`2025-04` is no longer supported), the production `SHOPIFY_LOCATION_ID`, and the permanent `SHOPIFY_STORE_TOKEN`. This store refuses the client-credentials renewal (`shop_not_permitted`), so **leave `SHOPIFY_CLIENT_ID/SECRET` out** of the VPS `.env` to avoid the fallback warning on every run.
+- Rotate the production token if the old v2 import logs (they contain it) were ever shared or committed.
+- Metafield definition `custom.product_category` (list of single line text) exists on the store.
+- Take a **safety export**: Shopify admin -> Products -> Export (all products, CSV). Supplier syncs have no undo (only file imports and `retire-products` do), so this is the only way back to the legacy data.
+
+### Steps
+1. **Preflight** (read-only): `sudo -u sync node sync/preflight.js`. Must show no failures. Expected warnings: "NOT a development store" and, if a static token is used, "not renewed".
+2. **Categories**: `sudo -u sync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3` (282 rows). Then open `/categories` and check that nothing important is unmapped, or run a dry-run (`sync-run.sh <provider> --dry-run --limit 1`).
+3. **Exclusions** are already in the repo (`data/exclusions.json`: 647 Globalpromoitems products with the old single-variant SKU scheme, archived on 2026-12-02; undo manifests in `data/retired/`). Do not delete that file: without it the sync would bring them back as new ACTIVE products.
+4. **Seed the state** (`product_sync`) from the store so existing products are updated in place:
+   ```bash
+   sudo -u sync node sync/seed-from-shopify.js            # dry-run: prints a report per provider, writes nothing
+   sudo -u sync node sync/seed-from-shopify.js --apply    # writes local state only; Shopify is only read
+   ```
+   Expected (2026-12-02): matched by SKU / new in feed / handle changes / drafts: zecat 347 / 68 / 37 / 0, promoimport 1,182 / 88 / 7 / 5, stocksur 424 / 120 / 2 / 1, globalpromoitems 3,201 / 0 / 0 / 0. `--images keep` (default) assumes the existing images are current, so images are not re-uploaded; use `--images resend` only if you want every image replaced. Seeded rows have an empty content hash, so the first run updates every one of them.
+5. **First batch per provider** (smallest first: zecat, stocksur, promoimport, globalpromoitems):
+   ```bash
+   APP_DIR=/opt/shopify-sync deploy/sync-run.sh zecat --dry-run          # expected: created = "new in feed", updated = "matched"
+   APP_DIR=/opt/shopify-sync deploy/sync-run.sh zecat --limit 3          # real, 3 products
+   ```
+   Compare those 3 products in the Shopify admin with their legacy export row: title, handle, **price**, tags, 9 variants and their SKUs, images, status. Zecat prices differed by ~3% on every sampled product (feed vs store): confirm that is expected *before* going further. Then `--limit 100`, then the full run.
+6. **Daily variant limit**: only *creating* variants counts (about 1,000/day on a store with 50,000+ variants and no Plus; see the section below). Updates of seeded products are not limited; the ~276 new products (~2,500 variants) are. The run stops cleanly when Shopify says so (`sync_run.note` shows how many are pending): just run again the next day until nothing is pending.
+7. **Timers**: do **not** enable the systemd timers (section 4) until every provider has completed a full run with `failed = 0` and nothing pending. Then enable them; the nightly runs then only apply feed changes.
+
+### Decisions that change the plan
+- **Draft products** (5 promoimport + 1 stocksur matched, 27 drafts in the store): a sync sets matched drafts ACTIVE. To keep one hidden, add its provider id to `data/exclusions.json` (commit it).
+- **Renamed products** (46: zecat 37, promoimport 7, stocksur 2): the existing product is updated in place and its **handle changes** to the new name, so the old URL stops working. Create URL redirects in Shopify (Online Store -> Navigation -> URL redirects) if those URLs matter for search or external links.
+- **Products in the store but not in a feed** (about 586 from other sources, plus ~29/31/39 with our SKU prefix that are no longer in today's feed): left alone (seeding does not track them; `--include-missing` would make them subject to the 3-run archive rule).
+
+### If something goes wrong
+- Stop: `systemctl stop 'shopify-sync-*.timer'`; a run in progress can be interrupted (state is saved per product).
+- Archived-by-retirement products: `node sync/retire-products.js --restore data/retired/<manifest>.json --apply`.
+- Wrongly seeded state: stop, restore `sync.sqlite3` from the backup, or delete the `product_sync` rows of that provider and seed again.
+- Product data itself: re-import from the safety export taken in "Before anything".
+
 ## 4. Schedule
+Enable the timers only after the rollout in 3b has finished.
 ```bash
 cp /opt/shopify-sync/deploy/systemd/* /etc/systemd/system/
 systemctl daemon-reload
