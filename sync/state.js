@@ -3,7 +3,10 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const { ensureDir } = require('./utils');
 
-function openState(file = path.join('data', 'databases', 'sync.sqlite3')) {
+// Same default as the dashboard (dashboard/db.js): SYNC_DB, else data/databases/sync.sqlite3.
+const defaultDbFile = () => process.env.SYNC_DB || path.join('data', 'databases', 'sync.sqlite3');
+
+function openState(file = defaultDbFile()) {
   ensureDir(path.dirname(file));
   const db = new Database(file);
   db.pragma('journal_mode = WAL');
