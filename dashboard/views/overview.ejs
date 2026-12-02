@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <% unmapped.forEach((u) => { %>
-  <p class="flash warn"><b><%= u.provider %></b>: <%= u.categories %> categorías del proveedor (<%= u.products %> productos) aún no tienen etiqueta.
+  <p class="flash warn" role="status"><b><%= u.provider %></b>: <%= u.categories %> categorías del proveedor (<%= u.products %> productos) aún no tienen etiqueta.
     <a href="/categories?provider=<%= encodeURIComponent(u.provider) %>">Asignar etiquetas</a></p>
 <% }) %>
 <h2>Última ejecución por proveedor</h2>
@@ -9,15 +9,17 @@
   <div class="card">
     <h3><%= p.provider %></h3>
     <% if (r) { %>
-      <p><span class="badge <%= s.cls %>"><%= s.label %></span> <small><%= tMode(r.mode) %></small></p>
-      <p><small><%= fmtDate(r.started_at) %> &middot; <%= duration(r.started_at, r.finished_at) %></small></p>
-      <p>
-        <%= r.created %> nuevos &middot; <%= r.updated %> actualizados &middot; <%= r.unchanged %> sin cambios<br>
-        <%= r.archived %> archivados &middot; <%= r.deleted %> eliminados &middot;
-        <span class="<%= r.failed ? 'bad' : '' %>"><%= r.failed %> con error</span>
-      </p>
-      <p><a href="/runs/<%= encodeURIComponent(r.run_id) %>">Ver detalle</a> &middot; <a href="/runs?provider=<%= encodeURIComponent(p.provider) %>">Historial</a></p>
+      <p class="meta"><span class="badge <%= s.cls %>"><%= s.label %></span> &nbsp;<%= tMode(r.mode) %> &middot; <%= fmtDate(r.started_at) %> &middot; <%= duration(r.started_at, r.finished_at) %></p>
+      <dl>
+        <dt>Nuevos</dt><dd><%= r.created %></dd>
+        <dt>Actualizados</dt><dd><%= r.updated %></dd>
+        <dt>Sin cambios</dt><dd><%= r.unchanged %></dd>
+        <dt>Archivados</dt><dd><%= r.archived %></dd>
+        <dt>Eliminados</dt><dd><%= r.deleted %></dd>
+        <dt>Con error</dt><dd class="<%= r.failed ? 'bad' : '' %>"><%= r.failed %></dd>
+      </dl>
       <% if (r.note) { %><p class="note"><%= tNote(r.note) %></p><% } %>
+      <p class="links"><a href="/runs/<%= encodeURIComponent(r.run_id) %>">Ver detalle</a><a href="/runs?provider=<%= encodeURIComponent(p.provider) %>">Historial</a></p>
     <% } else { %><p>Aún no hay ejecuciones.</p><% } %>
   </div>
   <% }) %>

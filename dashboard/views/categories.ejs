@@ -57,7 +57,7 @@
       </td>
     </tr>
   <% }) %>
-  <% if (!data.rows.length) { %><tr><td colspan="4"><%= show === 'unmapped' ? '¡Todo está asignado! 🎉' : 'No hay categorías que coincidan.' %></td></tr><% } %>
+  <% if (!data.rows.length) { %><tr><td colspan="4"><%= show === 'unmapped' ? 'Todo está asignado.' : 'No hay categorías que coincidan.' %></td></tr><% } %>
   </tbody>
 </table>
 <%- include('partials/pager', { data, query: { provider, show, search } }) %>

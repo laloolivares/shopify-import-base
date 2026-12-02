@@ -8,15 +8,14 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<% const here = locals.path || ''; const section = (p) => (p === '/' ? here === '/' : here === p || here.startsWith(p + '/')); %>
 <header>
-  <strong>Panel de importaciones</strong>
-  <nav>
-    <a href="/">Resumen</a>
-    <a href="/runs">Ejecuciones</a>
-    <a href="/products">Productos</a>
-    <a href="/categories">Categorías</a>
-    <a href="/imports">Importar archivo</a>
+  <span class="brand">Panel de importaciones</span>
+  <nav aria-label="Principal">
+    <% [['/', 'Resumen'], ['/runs', 'Ejecuciones'], ['/products', 'Productos'], ['/categories', 'Categorías'], ['/imports', 'Importar archivo']].forEach((l) => { %>
+      <a href="<%= l[0] %>" <%- section(l[0]) ? 'aria-current="page"' : '' %>><%= l[1] %></a>
+    <% }) %>
   </nav>
-  <form method="post" action="/logout"><button type="submit">Cerrar sesión</button></form>
+  <form method="post" action="/logout"><button type="submit" class="secondary">Cerrar sesión</button></form>
 </header>
 <main>

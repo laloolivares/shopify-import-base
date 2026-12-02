@@ -8,11 +8,14 @@
 </head>
 <body class="login">
   <form method="post" action="/login" class="card">
-    <h1>Panel de importaciones</h1>
-    <% if (error) { %><p class="bad"><%= error %></p><% } %>
+    <div>
+      <h1>Panel de importaciones</h1>
+      <small>Ingresa con tu usuario para continuar.</small>
+    </div>
+    <% if (error) { %><p class="flash bad" role="alert"><%= error %></p><% } %>
     <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
     <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
-    <button type="submit">Ingresar</button>
+    <button type="submit" class="primary">Ingresar</button>
   </form>
 </body>
 </html>

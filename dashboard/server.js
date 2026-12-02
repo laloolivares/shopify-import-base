@@ -118,6 +118,7 @@ app.use(auth.requireAuth);
 app.use((req, res, next) => {
   if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
   res.locals.csrf = req.session.csrf;
+  res.locals.path = req.path; // highlights the current section in the menu
   next();
 });
 
