@@ -102,3 +102,7 @@ The client uploads a file at `/imports` in the dashboard: **upload â†’ preview â
 - Update: `sudo -u sync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, then a `--dry-run --limit 3` before the next scheduled run.
 - Keep the defaults `--grace-runs 3` and `--min-feed-ratio 0.5` in production; they stop a bad feed day from archiving products.
 - Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It never touches `data/databases/` or `data/globalpromoitems/product_data.json`.
+
+## Shopify's daily variant creation limit
+
+Stores that are not on Shopify Plus and have 50,000+ variants can only *create* about 1,000 variants per day (updates of existing variants are not limited). Every product here has 9 variants, so about 110 new or converted products per day. When Shopify answers with "Daily variant creation limit reached" the run stops cleanly: nothing is marked failed, `sync_run.note` says how many products are still pending, and the next run (after ~24 h) continues where it stopped. For a big first load, run each provider daily (e.g. `--apply --limit 100`) until the pending count reaches zero.

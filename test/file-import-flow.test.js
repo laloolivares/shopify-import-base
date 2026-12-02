@@ -33,12 +33,12 @@ async function upload(db, rows, zipPath) {
 }
 
 /** Runs a job like sync-fileimport.js does (preview or apply). */
-async function runJob(db, job, { apply, backupFetch = null }) {
+async function runJob(db, job, { apply, backupFetch = null, client = shop }) {
   const { rows, imagesDir, imageNames } = jobs.loadJobRows(job.id);
   const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames, fetchImpl: okFetch,
     backupMedia: backupFetch ? createMediaBackup({ jobId: job.id, fetchImpl: backupFetch }) : null });
   return runSync(adapter, {
-    apply, quiet: true, statePath: STATE, client: shop,
+    apply, quiet: true, statePath: STATE, client,
     onRunStart: (runId) => { if (apply) jobs.updateJob(db, job.id, { run_id: runId, status: 'running' }); },
     onItem: (item) => jobs.recordItem(db, job.id, item),
   }).then((res) => { if (apply) jobs.updateJob(db, job.id, { status: 'done', finished_at: new Date().toISOString() }); return res; });
@@ -176,6 +176,32 @@ test('a failed image download does not block the update; rollback then reports t
   assert.deepStrictEqual(media, [{ url: 'https://cdn.shopify.com/a.png', alt: 'x' }]);
   const notImage = await createMediaBackup({ jobId: 'cccccccccccccccc', fetchImpl: async () => ({ ok: true, arrayBuffer: async () => Buffer.from('<html>') }) })([{ url: 'https://cdn.shopify.com/a.png', alt: '' }]);
   assert.strictEqual(notImage[0].sha256, undefined);
+});
+
+test('the daily variant creation limit stops the run cleanly: nothing is marked failed and the rest stays pending', async () => {
+  const state = openState(STATE);
+  const db = state.db;
+  const j = await upload(db, ['V1;A;1000;1;;;', 'V2;B;1000;1;;;', 'V3;C;1000;1;;;'], null);
+  let sets = 0;
+  const limited = { async request(q, v) {
+    if (/syncProductSet/.test(q) && ++sets === 2) {
+      const e = new Error('Shopify request failed: GraphQL Client: An error occurred while fetching from the API.');
+      e.details = [{ message: 'Daily variant creation limit reached. Please try again later.' }];
+      throw e;
+    }
+    return shop.request(q, v);
+  } };
+  const r = await runJob(db, j, { apply: true, client: limited });
+  assert.strictEqual(r.totals.created, 1);
+  assert.strictEqual(r.totals.failed, 0);
+  assert.match(r.note, /daily variant creation limit.*2 product\(s\) still pending/);
+  assert.ok(bySku('V1') && !bySku('V2') && !bySku('V3'));
+  assert.strictEqual(state.loadProvider('fileimport').has('V2'), false, 'the stopped product is not recorded as failed');
+  // tomorrow: the same file picks up where it stopped
+  const j2 = await upload(db, ['V1;A;1000;1;;;', 'V2;B;1000;1;;;', 'V3;C;1000;1;;;'], null);
+  const r2 = await runJob(db, j2, { apply: true });
+  assert.deepStrictEqual([r2.totals.created, r2.totals.unchanged, r2.totals.failed], [2, 1, 0]);
+  state.close();
 });
 
 test('rollback failures are per product and leave the job retryable', async () => {

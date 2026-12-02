@@ -16,6 +16,10 @@ const { PRODUCT_SET, PRODUCT_UPDATE_STATUS, PRODUCT_DELETE, PRODUCT_MEDIA } = re
 const { sha256, timestampForFile } = require('./utils');
 const { applyCategories } = require('./categories');
 
+/** Shopify caps variant creation per day for big stores (non-Plus, 50k+ variants); every further write fails until it resets. */
+const isVariantLimit = (err) => /daily variant creation limit|VARIANT_THROTTLE_EXCEEDED/i.test(
+  [err && err.message, ...(((err && err.details) || []).map((d) => `${d.message || ''} ${(d.extensions && d.extensions.code) || ''}`))].join(' '));
+
 function hashes(input) {
   const { files, ...rest } = input;
   return {
@@ -105,6 +109,7 @@ async function runSync(adapter, opts = {}) {
     let processed = 0;
     const toProcess = Math.min(limit, plan.filter((p) => p.action !== 'unchanged').length);
 
+    let limitHit = null;
     for (const p of plan) {
       const { item, row, action } = p;
       if (action === 'unchanged') {
@@ -176,6 +181,14 @@ async function runSync(adapter, opts = {}) {
         log.info(action, { providerId: item.providerId, handle: item.handle, gid: product.id,
           cost: cost && cost.actualQueryCost, mediaFailed: failedMedia || undefined });
       } catch (err) {
+        if (isVariantLimit(err)) {
+          // Not this product's fault and not worth retrying today: leave it (and everything after it) pending for the next run.
+          limitHit = { providerId: item.providerId, pending: toProcess - processed + 1 };
+          state.event(runId, item.providerId, action, false, 'Daily variant creation limit reached');
+          log.warn('variant_limit', { providerId: item.providerId, handle: item.handle, pending: limitHit.pending,
+            message: 'Shopify daily variant creation limit reached; stopping. Run again after it resets (24 h).' });
+          break;
+        }
         totals.failed++;
         state.recordFailed(provider, item.providerId, item.handle, err.message);
         state.event(runId, item.providerId, action, false, err.message);
@@ -183,6 +196,8 @@ async function runSync(adapter, opts = {}) {
       }
       if (onProgress) onProgress({ done: processed, total: toProcess });
     }
+
+    if (limitHit) note = `stopped: Shopify daily variant creation limit reached; ${limitHit.pending} product(s) still pending, run again after 24 h`;
 
     // 5. removals (missing from feed) ------------------------------------------------
     if (ratioOk) {
@@ -235,4 +250,4 @@ async function runSync(adapter, opts = {}) {
   }
 }
 
-module.exports = { runSync, hashes };
+module.exports = { runSync, hashes, isVariantLimit };
