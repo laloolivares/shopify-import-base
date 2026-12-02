@@ -2,12 +2,13 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { runPreflight, parseArgs } = require('../sync/preflight');
 
-const ENV = { SHOPIFY_STORE_DOMAIN: 'dev.myshopify.com', SHOPIFY_LOCATION_ID: '123', SHOPIFY_API_VERSION: '2025-04' };
+const ENV = { SHOPIFY_STORE_DOMAIN: 'dev.myshopify.com', SHOPIFY_LOCATION_ID: '123', SHOPIFY_API_VERSION: '2026-01' };
 
 /** A fake Shopify that answers each preflight query; `over` replaces individual answers or makes them throw. */
 function fake(over = {}) {
   const answers = {
     preflightShop: { shop: { name: 'Dev', myshopifyDomain: 'dev.myshopify.com', currencyCode: 'CLP', plan: { displayName: 'Development', partnerDevelopment: true } } },
+    preflightVersions: { publicApiVersions: [{ handle: '2025-04', supported: false }, { handle: '2026-01', supported: true }, { handle: '2026-10', supported: true }, { handle: 'unstable', supported: false }] },
     preflightScopes: { currentAppInstallation: { accessScopes: [{ handle: 'write_products' }, { handle: 'write_inventory' }, { handle: 'write_files' }] } },
     preflightLocation: { location: { id: 'gid://shopify/Location/123', name: 'Bodega', isActive: true } },
     preflightMetafield: { metafieldDefinitions: { nodes: [{ key: 'product_category', name: 'x', type: { name: 'list.single_line_text_field' } }] } },
@@ -23,7 +24,7 @@ const byName = (results) => Object.fromEntries(results.map((r) => [r.name, r]));
 
 test('a correctly prepared development store passes every check', async () => {
   const r = await runPreflight(fake(), ENV);
-  assert.deepStrictEqual(r.map((x) => x.status), ['ok', 'ok', 'ok', 'ok', 'ok', 'ok']);
+  assert.deepStrictEqual(r.map((x) => x.status), ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']);
   assert.ok(r.every((x) => !('extra' in x)), 'internal fields are not leaked');
 });
 
@@ -64,6 +65,14 @@ test('non-CLP currency and a wrong location format are called out', async () => 
   assert.strictEqual(byName(await runPreflight(usd, ENV)).Currency.status, 'warn');
   const gid = byName(await runPreflight(fake(), { ...ENV, SHOPIFY_LOCATION_ID: 'gid://shopify/Location/123' }));
   assert.match(gid.Location.detail, /plain number/);
+});
+
+test('an unsupported API version fails and names the supported ones', async () => {
+  const r = byName(await runPreflight(fake(), { ...ENV, SHOPIFY_API_VERSION: '2025-04' }));
+  assert.strictEqual(r['API version'].status, 'fail');
+  assert.match(r['API version'].detail, /2026-01, 2026-10/);
+  assert.strictEqual(byName(await runPreflight(fake(), { ...ENV, SHOPIFY_API_VERSION: 'nope' }))['API version'].status, 'fail');
+  assert.strictEqual(byName(await runPreflight(fake(), ENV))['API version'].status, 'ok');
 });
 
 test('parseArgs', () => {

@@ -10,6 +10,7 @@ const REQUIRED_SCOPES = ['write_products', 'write_inventory', 'write_files'];
 const IMPL = { read_products: 'write_products', read_inventory: 'write_inventory', read_files: 'write_files' }; // write implies read
 
 const Q_SHOP = `query preflightShop { shop { name myshopifyDomain currencyCode plan { displayName partnerDevelopment } } }`;
+const Q_VERSIONS = `query preflightVersions { publicApiVersions { handle supported } }`;
 const Q_SCOPES = `query preflightScopes { currentAppInstallation { accessScopes { handle } } }`;
 const Q_LOCATION = `query preflightLocation($id: ID!) { location(id: $id) { id name isActive } }`;
 const Q_METAFIELD = `query preflightMetafield { metafieldDefinitions(first: 50, ownerType: PRODUCT, namespace: "custom") { nodes { key name type { name } } } }`;
@@ -36,7 +37,7 @@ async function runPreflight(client, env, { requireDev = false } = {}) {
     const s = data.shop;
     const lines = [];
     const sameStore = s.myshopifyDomain === env.SHOPIFY_STORE_DOMAIN;
-    lines.push(sameStore ? ok('Store', `${s.name} (${s.myshopifyDomain}), API ${env.SHOPIFY_API_VERSION}`)
+    lines.push(sameStore ? ok('Store', `${s.name} (${s.myshopifyDomain})`)
       : fail('Store', `connected to ${s.myshopifyDomain}, but SHOPIFY_STORE_DOMAIN is ${env.SHOPIFY_STORE_DOMAIN}`));
     return lines[0].status === 'ok' ? { ...lines[0], extra: s } : lines[0];
   }));
@@ -49,6 +50,18 @@ async function runPreflight(client, env, { requireDev = false } = {}) {
     else if (dev === false) results.push((requireDev ? fail : warn)('Store type', `NOT a development store (${shop.plan.displayName}). Writes here are real.`));
     else results.push(warn('Store type', 'could not tell whether this is a development store.'));
   }
+
+  results.push(await check('API version', async () => {
+    const v = env.SHOPIFY_API_VERSION;
+    if (!v) return fail('API version', 'SHOPIFY_API_VERSION is not set.');
+    const { data } = await client.request(Q_VERSIONS);
+    const list = data.publicApiVersions;
+    const supported = list.filter((x) => x.supported && /^\d{4}-\d{2}$/.test(x.handle)).map((x) => x.handle).sort();
+    const latest = supported[supported.length - 1];
+    const found = list.find((x) => x.handle === v);
+    if (!found || !found.supported) return fail('API version', `${v} is not supported by Shopify any more (Shopify silently uses an older one). Supported: ${supported.join(', ')}. Set SHOPIFY_API_VERSION to e.g. ${latest}.`);
+    return ok('API version', `${v} (supported; newest stable is ${latest})`);
+  }));
 
   results.push(await check('Scopes', async () => {
     const { data } = await client.request(Q_SCOPES);
