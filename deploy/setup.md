@@ -75,6 +75,12 @@ sudo -u sync ./deploy/sync-run.sh zecat --dry-run --limit 1
 ```
 Heads-up: `productSet` **replaces** a product's tags, so tags added by hand in Shopify are removed on the next update of that product (same as the legacy importers).
 
+### Testing against a development store
+1. Create the dev store (country Chile, currency CLP) and a Dev Dashboard app with scopes `write_products`, `write_inventory`, `write_files` (and `write_locations`); release it and install it on the store.
+2. Put `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `SHOPIFY_LOCATION_ID`, `SHOPIFY_API_VERSION` in `.env.dev`, then `cp .env.dev .env`. Keep production credentials only in `.env.prod` / on the VPS.
+3. `node sync/get-token.js --env .env.dev --env .env` exchanges the Client ID/secret for an access token and saves it (never printed). These tokens expire after ~24 h: run it again to refresh. Refuses `*prod*` files unless `--allow-prod`.
+4. `node sync/preflight.js --require-dev` (read-only) checks the store, currency, granted scopes, location id and the `custom.product_category` metafield definition, and refuses to call a non-development store ready.
+
 ### Importar productos desde un archivo (CSV / Excel)
 The client uploads a file at `/imports` in the dashboard: **upload → preview → confirm → result → (optional) rollback**.
 - **Template** (downloadable from the page): `sku`*, `nombre`*, `precio`*, `stock`*, `descripcion`, `categorias` (`|` or `;`), `imagenes` (https URLs and/or file names from the ZIP, `|` or `;`), `marca`. One row = one product with the standard 9 print variants. Header spelling is flexible (accents/case, a few aliases). CSV: UTF-8 or Windows-1252, `;` or `,`.

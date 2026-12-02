@@ -1,0 +1,72 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { runPreflight, parseArgs } = require('../sync/preflight');
+
+const ENV = { SHOPIFY_STORE_DOMAIN: 'dev.myshopify.com', SHOPIFY_LOCATION_ID: '123', SHOPIFY_API_VERSION: '2025-04' };
+
+/** A fake Shopify that answers each preflight query; `over` replaces individual answers or makes them throw. */
+function fake(over = {}) {
+  const answers = {
+    preflightShop: { shop: { name: 'Dev', myshopifyDomain: 'dev.myshopify.com', currencyCode: 'CLP', plan: { displayName: 'Development', partnerDevelopment: true } } },
+    preflightScopes: { currentAppInstallation: { accessScopes: [{ handle: 'write_products' }, { handle: 'write_inventory' }, { handle: 'write_files' }] } },
+    preflightLocation: { location: { id: 'gid://shopify/Location/123', name: 'Bodega', isActive: true } },
+    preflightMetafield: { metafieldDefinitions: { nodes: [{ key: 'product_category', name: 'x', type: { name: 'list.single_line_text_field' } }] } },
+    ...over,
+  };
+  return { async request(query) {
+    const name = /query (\w+)/.exec(query)[1];
+    if (answers[name] instanceof Error) throw answers[name];
+    return { data: answers[name] };
+  } };
+}
+const byName = (results) => Object.fromEntries(results.map((r) => [r.name, r]));
+
+test('a correctly prepared development store passes every check', async () => {
+  const r = await runPreflight(fake(), ENV);
+  assert.deepStrictEqual(r.map((x) => x.status), ['ok', 'ok', 'ok', 'ok', 'ok', 'ok']);
+  assert.ok(r.every((x) => !('extra' in x)), 'internal fields are not leaked');
+});
+
+test('missing scopes, location and metafield definition are each reported (and independently)', async () => {
+  const r = byName(await runPreflight(fake({
+    preflightScopes: { currentAppInstallation: { accessScopes: [{ handle: 'write_products' }] } },
+    preflightLocation: { location: null },
+    preflightMetafield: { metafieldDefinitions: { nodes: [] } },
+  }), ENV));
+  assert.strictEqual(r.Scopes.status, 'fail');
+  assert.match(r.Scopes.detail, /write_inventory, write_files/);
+  assert.strictEqual(r.Location.status, 'fail');
+  assert.match(r.Location.detail, /no location with id 123/);
+  assert.strictEqual(r['Metafield definition'].status, 'fail');
+  assert.strictEqual(r.Store.status, 'ok');
+});
+
+test('a failing query becomes a failed line, never a crash, and never shows a token', async () => {
+  const r = byName(await runPreflight(fake({ preflightLocation: new Error('Access denied for location field. token shpat_SECRET123') }), ENV));
+  assert.strictEqual(r.Location.status, 'fail');
+  assert.ok(!r.Location.detail.includes('SECRET123'));
+});
+
+test('a store that is not a development store is flagged (warn by default, fail with --require-dev)', async () => {
+  const live = { preflightShop: { shop: { name: 'Real', myshopifyDomain: 'dev.myshopify.com', currencyCode: 'CLP', plan: { displayName: 'Basic', partnerDevelopment: false } } } };
+  assert.strictEqual(byName(await runPreflight(fake(live), ENV))['Store type'].status, 'warn');
+  assert.strictEqual(byName(await runPreflight(fake(live), ENV, { requireDev: true }))['Store type'].status, 'fail');
+});
+
+test('connected to a different store than SHOPIFY_STORE_DOMAIN is a failure', async () => {
+  const r = byName(await runPreflight(fake(), { ...ENV, SHOPIFY_STORE_DOMAIN: 'other.myshopify.com' }));
+  assert.strictEqual(r.Store.status, 'fail');
+  assert.match(r.Store.detail, /dev\.myshopify\.com.*other\.myshopify\.com/);
+});
+
+test('non-CLP currency and a wrong location format are called out', async () => {
+  const usd = fake({ preflightShop: { shop: { name: 'D', myshopifyDomain: 'dev.myshopify.com', currencyCode: 'USD', plan: { displayName: 'Dev', partnerDevelopment: true } } } });
+  assert.strictEqual(byName(await runPreflight(usd, ENV)).Currency.status, 'warn');
+  const gid = byName(await runPreflight(fake(), { ...ENV, SHOPIFY_LOCATION_ID: 'gid://shopify/Location/123' }));
+  assert.match(gid.Location.detail, /plain number/);
+});
+
+test('parseArgs', () => {
+  assert.deepStrictEqual(parseArgs(['--env', '.env.dev', '--require-dev']), { env: '.env.dev', requireDev: true });
+  assert.throws(() => parseArgs(['--nope']), /Unknown argument/);
+});

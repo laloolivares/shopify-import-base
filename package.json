@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "scripts": {
     "dashboard": "node dashboard/server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "shopify:token": "node sync/get-token.js",
+    "shopify:preflight": "node sync/preflight.js"
   },
   "keywords": [],
   "author": "",
