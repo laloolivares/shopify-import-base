@@ -22,28 +22,27 @@
   --radius: 0.5rem;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 62%;
-    --success: 142 70% 50%;
-    --warning: 38 92% 56%;
-    --ring: 240 4.9% 83.9%;
-    color-scheme: dark;
-  }
+/* Light is the default; the header button switches to dark (remembered in the browser, see theme.js). */
+:root[data-theme="dark"] {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 240 5.9% 10%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 84% 62%;
+  --success: 142 70% 50%;
+  --warning: 38 92% 56%;
+  --ring: 240 4.9% 83.9%;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; border-color: hsl(var(--border)); }
@@ -208,3 +207,8 @@ body.login input { width: 100%; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .totals > div.bad { color: hsl(var(--muted-foreground)); }
+
+/* theme switch */
+header .actions-right { display: flex; gap: 4px; align-items: center; }
+header .actions-right form { margin: 0; }
+button.icon { width: 36px; padding: 0; }

@@ -6,6 +6,7 @@
   <title>Panel de importaciones</title>
   <% if (locals.refresh) { %><meta http-equiv="refresh" content="4"><% } %>
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/theme.js"></script>
 </head>
 <body>
 <% const here = locals.path || ''; const section = (p) => (p === '/' ? here === '/' : here === p || here.startsWith(p + '/')); %>
@@ -16,6 +17,9 @@
       <a href="<%= l[0] %>" <%- section(l[0]) ? 'aria-current="page"' : '' %>><%= l[1] %></a>
     <% }) %>
   </nav>
-  <form method="post" action="/logout"><button type="submit" class="secondary">Cerrar sesión</button></form>
+  <div class="actions-right">
+    <button type="button" class="secondary icon" id="theme-toggle" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema"></button>
+    <form method="post" action="/logout"><button type="submit" class="secondary">Cerrar sesión</button></form>
+  </div>
 </header>
 <main>
