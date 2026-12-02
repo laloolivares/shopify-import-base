@@ -1,0 +1,78 @@
+# VPS checklist (production, in order)
+
+Details and the reasoning are in `setup.md` (section numbers below point to it). Do the steps in this order and tick them off.
+`APP=/opt/shopify-sync`; every app command runs as the `sync` user from `$APP` (`cd $APP && sudo -u sync ...`) because the scripts read `.env` from the current directory.
+
+## A. On your machine, before touching the server
+- [ ] `.env.prod` passes: `node sync/preflight.js --env .env.prod` -> "Ready to import" (3 warnings are expected: not a dev store, static token, no `write_files`).
+- [ ] Decisions taken or defaults accepted (setup.md 3b "Decisions"): matched drafts, 46 renamed URLs (redirects?), Zecat ~3% price difference.
+- [ ] Shopify admin -> Products -> **Export all products** (CSV), saved somewhere safe. It is the only way back to the legacy data.
+- [ ] `git status` clean and `git push` done (the exclusions and retire manifests are in git).
+- [ ] Files that are **not** in git and must be copied to the server (step C):
+  - `.env.prod` (becomes `$APP/.env`, production values only; **leave `SHOPIFY_CLIENT_ID/SECRET` out**, this store refuses token renewal)
+  - `data/databases/shared.sqlite3` (the 282 legacy categories, imported once)
+  - `data/globalpromoitems/product_data.json` (that provider has no API; refresh it before each run)
+  - do **not** copy `shopify-import-base-v2/data` (its logs contain a plaintext token) or the dev `sync.sqlite3`.
+- [ ] A domain name for the dashboard, DNS record pointing at the VPS IP.
+
+## B. Server (setup.md 1)
+- [ ] Ubuntu 24.04, 1 vCPU / 1 GB (+1 GB swap) / 20 GB. Create the `sync` user, SSH keys only, `ufw allow OpenSSH && ufw enable`.
+- [ ] `apt install -y git sqlite3 util-linux build-essential python3 unattended-upgrades tmux`, Node 22 (NodeSource), swap file, `timedatectl set-timezone America/Santiago` (or yours; the timers use server time).
+- [ ] `ufw allow 80 && ufw allow 443` (for Caddy, step F).
+
+## C. Code and secrets (setup.md 2)
+- [ ] `git clone <repo-url> $APP && chown -R sync:sync $APP`, then `sudo -u sync bash -c 'cd $APP && npm ci --omit=dev'`.
+- [ ] Copy the files from A: `scp .env.prod root@host:$APP/.env`, `scp data/databases/shared.sqlite3 ...:$APP/data/databases/`, `scp data/globalpromoitems/product_data.json ...:$APP/data/globalpromoitems/`; then `chown sync:sync` them and `chmod 600 $APP/.env`.
+- [ ] `mkdir -p /var/log/shopify-sync /var/backups/shopify-sync && chown sync:sync` both; `cp $APP/deploy/logrotate.conf /etc/logrotate.d/shopify-sync`.
+- [ ] `/etc/shopify-sync.env` (chmod 600), read by the units:
+  ```
+  SHOPIFY_STORE_DOMAIN=0171ih-c1.myshopify.com
+  DASHBOARD_USER=client
+  DASHBOARD_PASSWORD_HASH='scrypt$...'     # node dashboard/hash-password.js '<password>'  (keep the quotes)
+  SESSION_SECRET=<openssl rand -hex 32>
+  ALERT_WEBHOOK_URL=...                    # optional: POSTed {"text": ...} when a run fails
+  BACKUP_RCLONE_REMOTE=remote:bucket/path  # optional: off-server copy of the backups
+  ```
+- [ ] `cd $APP && sudo -u sync node sync/preflight.js` -> Ready to import (same 3 warnings).
+
+## D. Dashboard (setup.md 4b)
+- [ ] `cp $APP/deploy/systemd/shopify-dashboard.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now shopify-dashboard`.
+- [ ] Caddy: install it, copy `deploy/Caddyfile.example` to `/etc/caddy/Caddyfile` with your domain (keep the 220 MB body limit), `systemctl reload caddy`.
+- [ ] Open the site over HTTPS, log in, check `/` and `/categories` load (empty for now).
+
+## E. Rollout of the existing catalog (setup.md 3b), still in tmux, timers OFF
+```bash
+cd $APP
+sudo -u sync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3   # 282 rows
+sudo -u sync node sync/seed-from-shopify.js              # dry-run: compare with the expected numbers in setup.md 3b
+sudo -u sync node sync/seed-from-shopify.js --apply      # writes local state only
+```
+- [ ] Seed numbers match (zecat 347 matched / 68 new, promoimport 1,182 / 88, stocksur 424 / 120, globalpromoitems 3,201 / 0). Big deviations: stop and look.
+- [ ] `/categories` in the dashboard: nothing important unmapped.
+- [ ] For each provider, smallest first (zecat, stocksur, promoimport, globalpromoitems), inside `tmux`:
+  ```bash
+  sudo -u sync env APP_DIR=$APP $APP/deploy/sync-run.sh zecat --dry-run      # created/updated match the seed report
+  sudo -u sync env APP_DIR=$APP $APP/deploy/sync-run.sh zecat --limit 3      # real
+  ```
+  Check those 3 products in Shopify admin against the legacy export: title, handle, **price**, tags, 9 variants and SKUs, images, status. Then `--limit 100`, then the full run (no `--limit`).
+- [ ] Daily variant limit: if `sync_run.note` says "stopped: ... daily variant creation limit", run the same command again the next day. Updates are not limited, only the ~276 new products (~2,500 variants).
+- [ ] Every provider: last run `failed = 0` and nothing pending:
+  `sqlite3 $APP/data/databases/sync.sqlite3 "select provider,mode,started_at,created,updated,failed,note from sync_run order by started_at desc limit 10"`.
+
+## F. Turn on the schedule (setup.md 4) - only after E is finished
+- [ ] `cp $APP/deploy/systemd/* /etc/systemd/system/ && systemctl daemon-reload` (the dashboard unit is already installed).
+- [ ] `for p in zecat promoimport stocksur globalpromoitems; do systemctl enable --now shopify-sync-$p.timer; done; systemctl enable --now shopify-sync-backup.timer`.
+- [ ] `systemctl list-timers 'shopify-sync*'` shows five timers (02:00, 02:30, 03:00, 03:30, backup 04:30).
+- [ ] Do not enable `shopify-sync-globalpromoitems.timer` unless someone keeps `product_data.json` fresh.
+
+## G. Next day
+- [ ] `journalctl -u 'shopify-sync@*' -n 100` and `tail /var/log/shopify-sync/*.log`: no failures, runs finished.
+- [ ] A backup file exists in `/var/backups/shopify-sync/`; test the restore recipe once (setup.md 5).
+- [ ] Dashboard shows the runs; give the client the URL and login.
+- [ ] Keep `--grace-runs 3` and `--min-feed-ratio 0.5` (defaults): they protect against a bad feed day.
+
+## If something goes wrong
+- Stop everything: `systemctl stop 'shopify-sync-*.timer'` (a running sync can be interrupted; state is saved per product).
+- Undo a retirement: `node sync/retire-products.js --restore data/retired/<manifest>.json --apply`.
+- Bad seed for one provider: stop, restore `sync.sqlite3` from the backup (or delete that provider's `product_sync` rows) and seed again.
+- Product data: re-import from the CSV export taken in A.
