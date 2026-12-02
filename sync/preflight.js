@@ -5,7 +5,7 @@
 //   node sync/preflight.js --require-dev       # fail (not just warn) if the store is not a development store
 // Never prints the token. Makes only read queries; nothing is created or changed.
 const path = require('path');
-const { tokenMode } = require('./shopify-token');
+const { tokenMode, exchangeToken } = require('./shopify-token');
 
 const REQUIRED_SCOPES = ['write_products', 'write_inventory', 'write_files'];
 const IMPL = { read_products: 'write_products', read_inventory: 'write_inventory', read_files: 'write_files' }; // write implies read
@@ -30,7 +30,7 @@ async function check(name, fn) {
  * @param env     { SHOPIFY_STORE_DOMAIN, SHOPIFY_LOCATION_ID, SHOPIFY_API_VERSION }
  * @returns {Promise<Array<{name, status:'ok'|'warn'|'fail', detail}>>}
  */
-async function runPreflight(client, env, { requireDev = false } = {}) {
+async function runPreflight(client, env, { requireDev = false, exchange = exchangeToken } = {}) {
   const results = [];
 
   results.push(await check('Store', async () => {
@@ -53,9 +53,23 @@ async function runPreflight(client, env, { requireDev = false } = {}) {
   }
 
   const mode = tokenMode(env);
-  results.push(mode === 'managed' ? ok('Token', 'renewed automatically from SHOPIFY_CLIENT_ID / SHOPIFY_CLIENT_SECRET')
-    : mode === 'static' ? warn('Token', 'static SHOPIFY_STORE_TOKEN: it will not be renewed. Dev Dashboard tokens expire after ~24 h; set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET for automatic renewal.')
-    : fail('Token', 'no credentials: set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET.'));
+  const staticWarn = (why) => warn('Token', `${why} Using the static SHOPIFY_STORE_TOKEN, which is not renewed: if it is a Dev Dashboard token it expires after ~24 h; a custom-app token (shpat_) does not expire.`);
+  if (mode === 'managed') {
+    // really try the renewal: having the credentials set does not mean Shopify allows the grant for this store
+    results.push(await check('Token', async () => {
+      try {
+        await exchange(env.SHOPIFY_STORE_DOMAIN, env.SHOPIFY_CLIENT_ID, env.SHOPIFY_CLIENT_SECRET);
+        return ok('Token', 'renewed automatically from SHOPIFY_CLIENT_ID / SHOPIFY_CLIENT_SECRET');
+      } catch (e) {
+        const why = `Automatic renewal was refused (${e.message.replace(/^Shopify did not return a token: /, '')}).`;
+        return env.SHOPIFY_STORE_TOKEN ? staticWarn(why) : fail('Token', `${why} Set SHOPIFY_STORE_TOKEN or fix the client credentials.`);
+      }
+    }));
+  } else if (mode === 'static') {
+    results.push(warn('Token', 'static SHOPIFY_STORE_TOKEN: it will not be renewed. Dev Dashboard tokens expire after ~24 h; set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET for automatic renewal.'));
+  } else {
+    results.push(fail('Token', 'no credentials: set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET.'));
+  }
 
   results.push(await check('API version', async () => {
     const v = env.SHOPIFY_API_VERSION;
