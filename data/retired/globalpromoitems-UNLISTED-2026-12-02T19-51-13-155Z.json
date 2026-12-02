@@ -1,0 +1,42 @@
+{
+  "provider": "globalpromoitems",
+  "status": "UNLISTED",
+  "createdAt": "2026-12-02T19:51:13.156Z",
+  "items": [
+    {
+      "gid": "gid://shopify/Product/8746040131766",
+      "handle": "6169-lanyard-lemer",
+      "sku": "glbl-6169",
+      "status": "UNLISTED",
+      "providerId": "6169"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040918198",
+      "handle": "6215-mochila-rigal",
+      "sku": "glbl-6215",
+      "status": "UNLISTED",
+      "providerId": "6215"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053730486",
+      "handle": "6768-bidon-antibacteriano-gliter",
+      "sku": "glbl-6768",
+      "status": "UNLISTED",
+      "providerId": "6768"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060775606",
+      "handle": "6968-balon-lidok",
+      "sku": "glbl-6968",
+      "status": "UNLISTED",
+      "providerId": "6968"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063528118",
+      "handle": "7364-funda-ordenador-portatil-dilon",
+      "sku": "glbl-7364",
+      "status": "UNLISTED",
+      "providerId": "7364"
+    }
+  ]
+}

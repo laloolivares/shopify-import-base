@@ -109,5 +109,5 @@ Stores that are not on Shopify Plus and have 50,000+ variants can only *create* 
 
 ## Excluding and retiring products
 
-- `data/exclusions.json` (`{ "<provider>": { "<providerId>": "reason" } }`, override with `EXCLUSIONS_FILE`) lists feed items the sync must ignore. It is **not in git**: copy it to the VPS and include it in backups. A broken file stops the run instead of silently re-enabling products.
+- `data/exclusions.json` (`{ "<provider>": { "<providerId>": "reason" } }`, override with `EXCLUSIONS_FILE`) lists feed items the sync must ignore. It is tracked in git (like `data/retired/`), so a `git pull` on the VPS brings it along; commit it after every change. A broken file stops the run instead of silently re-enabling products.
 - `node sync/retire-products.js --env <file> --provider <name> [--status UNLISTED]` is a dry-run that lists the store products of a provider with that status. With `--apply` it adds them to the exclusions and ARCHIVES them in Shopify (nothing is deleted), and writes a manifest in `data/retired/`. `--restore <manifest> --apply` undoes it.

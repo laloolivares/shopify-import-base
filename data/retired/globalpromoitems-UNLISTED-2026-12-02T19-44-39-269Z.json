@@ -1,0 +1,4536 @@
+{
+  "provider": "globalpromoitems",
+  "status": "UNLISTED",
+  "createdAt": "2026-12-02T19:44:39.270Z",
+  "items": [
+    {
+      "gid": "gid://shopify/Product/8746039509174",
+      "handle": "6140-cl-alfombrilla-minet",
+      "sku": "glbl-6140-cl",
+      "status": "UNLISTED",
+      "providerId": "6140CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039574710",
+      "handle": "6142-cargador-keilmit",
+      "sku": "glbl-6142",
+      "status": "UNLISTED",
+      "providerId": "6142"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039607478",
+      "handle": "6143-altavoz-kaltun",
+      "sku": "glbl-6143",
+      "status": "UNLISTED",
+      "providerId": "6143"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039640246",
+      "handle": "6151-pato-koldy",
+      "sku": "glbl-6151",
+      "status": "UNLISTED",
+      "providerId": "6151"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039673014",
+      "handle": "6156-termo-moltex",
+      "sku": "glbl-6156",
+      "status": "UNLISTED",
+      "providerId": "6156"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039705782",
+      "handle": "6159-bloc-notas-telmak",
+      "sku": "glbl-6159",
+      "status": "UNLISTED",
+      "providerId": "6159"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039771318",
+      "handle": "6160-neceser-pelvar",
+      "sku": "glbl-6160",
+      "status": "UNLISTED",
+      "providerId": "6160"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039836854",
+      "handle": "6162-bidon-tulman",
+      "sku": "glbl-6162",
+      "status": "UNLISTED",
+      "providerId": "6162"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039902390",
+      "handle": "6163-bidon-rextan",
+      "sku": "glbl-6163",
+      "status": "UNLISTED",
+      "providerId": "6163"
+    },
+    {
+      "gid": "gid://shopify/Product/8746039967926",
+      "handle": "6164-bidon-sublimacion-bayron",
+      "sku": "glbl-6164",
+      "status": "UNLISTED",
+      "providerId": "6164"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040000694",
+      "handle": "6165-termo-sublimacion-cleikon",
+      "sku": "glbl-6165",
+      "status": "UNLISTED",
+      "providerId": "6165"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040066230",
+      "handle": "6167-estuche-marfik",
+      "sku": "glbl-6167",
+      "status": "UNLISTED",
+      "providerId": "6167"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040098998",
+      "handle": "6168-mochila-densul",
+      "sku": "glbl-6168",
+      "status": "UNLISTED",
+      "providerId": "6168"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040131766",
+      "handle": "6169-lanyard-lemer",
+      "sku": "glbl-6169",
+      "status": "UNLISTED",
+      "providerId": "6169"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040164534",
+      "handle": "6170-vaso-termico-ariston",
+      "sku": "glbl-6170",
+      "status": "UNLISTED",
+      "providerId": "6170"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040197302",
+      "handle": "6171-set-mascotas-matsen",
+      "sku": "glbl-6171",
+      "status": "UNLISTED",
+      "providerId": "6171"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040262838",
+      "handle": "6172-funda-sillin-lespley",
+      "sku": "glbl-6172",
+      "status": "UNLISTED",
+      "providerId": "6172"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040295606",
+      "handle": "6179-tapa-webcam-nambus",
+      "sku": "glbl-6179",
+      "status": "UNLISTED",
+      "providerId": "6179"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040328374",
+      "handle": "6182-cargador-nembar",
+      "sku": "glbl-6182",
+      "status": "UNLISTED",
+      "providerId": "6182"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040393910",
+      "handle": "6184-bloc-multifuncion-weston",
+      "sku": "glbl-6184",
+      "status": "UNLISTED",
+      "providerId": "6184"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040426678",
+      "handle": "6185-bloc-notas-cargador-kevant",
+      "sku": "glbl-6185",
+      "status": "UNLISTED",
+      "providerId": "6185"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040492214",
+      "handle": "6186-llavero-selton",
+      "sku": "glbl-6186",
+      "status": "UNLISTED",
+      "providerId": "6186"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040524982",
+      "handle": "6196-lanyard-mirok",
+      "sku": "glbl-6196",
+      "status": "UNLISTED",
+      "providerId": "6196"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040590518",
+      "handle": "6196-cl-lanyard-mirok",
+      "sku": "glbl-6196-cl",
+      "status": "UNLISTED",
+      "providerId": "6196CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040623286",
+      "handle": "6198-bidon-burdis",
+      "sku": "glbl-6198",
+      "status": "UNLISTED",
+      "providerId": "6198"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040688822",
+      "handle": "6199-pulsera-festak",
+      "sku": "glbl-6199",
+      "status": "UNLISTED",
+      "providerId": "6199"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040721590",
+      "handle": "6200-bandera-dambor",
+      "sku": "glbl-6200",
+      "status": "UNLISTED",
+      "providerId": "6200"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040754358",
+      "handle": "6201-bloc-notas-usb-boltuk",
+      "sku": "glbl-6201",
+      "status": "UNLISTED",
+      "providerId": "6201"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040787126",
+      "handle": "6203-pulsera-ankaran",
+      "sku": "glbl-6203",
+      "status": "UNLISTED",
+      "providerId": "6203"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040819894",
+      "handle": "6205-llavero-kimbox",
+      "sku": "glbl-6205",
+      "status": "UNLISTED",
+      "providerId": "6205"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040852662",
+      "handle": "6209-set-marcadores-dinku",
+      "sku": "glbl-6209",
+      "status": "UNLISTED",
+      "providerId": "6209"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040885430",
+      "handle": "6213-boligrafo-prodox",
+      "sku": "glbl-6213",
+      "status": "UNLISTED",
+      "providerId": "6213"
+    },
+    {
+      "gid": "gid://shopify/Product/8746040918198",
+      "handle": "6215-mochila-rigal",
+      "sku": "glbl-6215",
+      "status": "UNLISTED",
+      "providerId": "6215"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041016502",
+      "handle": "6218-bandolera-versox",
+      "sku": "glbl-6218",
+      "status": "UNLISTED",
+      "providerId": "6218"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041049270",
+      "handle": "6220-mochila-antirrobo-vectom",
+      "sku": "glbl-6220",
+      "status": "UNLISTED",
+      "providerId": "6220"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041082038",
+      "handle": "6224-soporte-glatix",
+      "sku": "glbl-6224",
+      "status": "UNLISTED",
+      "providerId": "6224"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041245878",
+      "handle": "6226-brazalete-inteligente-rusk",
+      "sku": "glbl-6226",
+      "status": "UNLISTED",
+      "providerId": "6226"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041442486",
+      "handle": "6228-trugel-16-gb",
+      "sku": "glbl-6228",
+      "status": "UNLISTED",
+      "providerId": "6228"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041475254",
+      "handle": "6229-cetrex-16-gb",
+      "sku": "glbl-6229",
+      "status": "UNLISTED",
+      "providerId": "6229"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041508022",
+      "handle": "6233-milen-16-gb",
+      "sku": "glbl-6233",
+      "status": "UNLISTED",
+      "providerId": "6233"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041540790",
+      "handle": "6236-survet-16-gb",
+      "sku": "glbl-6236",
+      "status": "UNLISTED",
+      "providerId": "6236"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041606326",
+      "handle": "6240-blidek-16-gb",
+      "sku": "glbl-6240",
+      "status": "UNLISTED",
+      "providerId": "6240"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041639094",
+      "handle": "6246-linterna-vilox",
+      "sku": "glbl-6246",
+      "status": "UNLISTED",
+      "providerId": "6246"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041671862",
+      "handle": "6247-tablet-escritura-lcd-koptul",
+      "sku": "glbl-6247",
+      "status": "UNLISTED",
+      "providerId": "6247"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041704630",
+      "handle": "6251-mochila-indicador-dontax",
+      "sku": "glbl-6251",
+      "status": "UNLISTED",
+      "providerId": "6251"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041770166",
+      "handle": "6257-auriculares-merkus",
+      "sku": "glbl-6257",
+      "status": "UNLISTED",
+      "providerId": "6257"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041802934",
+      "handle": "6259-cargador-pikat",
+      "sku": "glbl-6259",
+      "status": "UNLISTED",
+      "providerId": "6259"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041835702",
+      "handle": "6260-cargador-zafren",
+      "sku": "glbl-6260",
+      "status": "UNLISTED",
+      "providerId": "6260"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041901238",
+      "handle": "6265-humidificador-paffil",
+      "sku": "glbl-6265",
+      "status": "UNLISTED",
+      "providerId": "6265"
+    },
+    {
+      "gid": "gid://shopify/Product/8746041966774",
+      "handle": "6268-lampara-multifuncion-lerex",
+      "sku": "glbl-6268",
+      "status": "UNLISTED",
+      "providerId": "6268"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042032310",
+      "handle": "6270-soporte-atosh",
+      "sku": "glbl-6270",
+      "status": "UNLISTED",
+      "providerId": "6270"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042097846",
+      "handle": "6271-power-bank-kustol",
+      "sku": "glbl-6271",
+      "status": "UNLISTED",
+      "providerId": "6271"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042163382",
+      "handle": "6273-power-bank-dickens",
+      "sku": "glbl-6273",
+      "status": "UNLISTED",
+      "providerId": "6273"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042228918",
+      "handle": "6275-posavasos-palet",
+      "sku": "glbl-6275",
+      "status": "UNLISTED",
+      "providerId": "6275"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042327222",
+      "handle": "6276-adorno-rupol",
+      "sku": "glbl-6276",
+      "status": "UNLISTED",
+      "providerId": "6276"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042392758",
+      "handle": "6278-cepillo-dientes-cleidol",
+      "sku": "glbl-6278",
+      "status": "UNLISTED",
+      "providerId": "6278"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042491062",
+      "handle": "6280-bidon-smaly",
+      "sku": "glbl-6280",
+      "status": "UNLISTED",
+      "providerId": "6280"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042556598",
+      "handle": "6281-termo-poltax",
+      "sku": "glbl-6281",
+      "status": "UNLISTED",
+      "providerId": "6281"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042654902",
+      "handle": "6282-set-pajitas-kalux",
+      "sku": "glbl-6282",
+      "status": "UNLISTED",
+      "providerId": "6282"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042720438",
+      "handle": "6283-vaso-termico-ripon",
+      "sku": "glbl-6283",
+      "status": "UNLISTED",
+      "providerId": "6283"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042818742",
+      "handle": "6286-taza-sublimacion-talmex",
+      "sku": "glbl-6286",
+      "status": "UNLISTED",
+      "providerId": "6286"
+    },
+    {
+      "gid": "gid://shopify/Product/8746042884278",
+      "handle": "6287-taza-sublimacion-gover",
+      "sku": "glbl-6287",
+      "status": "UNLISTED",
+      "providerId": "6287"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043015350",
+      "handle": "6291-pajita-parix",
+      "sku": "glbl-6291",
+      "status": "UNLISTED",
+      "providerId": "6291"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043080886",
+      "handle": "6292-ambientador-becrux",
+      "sku": "glbl-6292",
+      "status": "UNLISTED",
+      "providerId": "6292"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043146422",
+      "handle": "6295-delantal-vurcex",
+      "sku": "glbl-6295",
+      "status": "UNLISTED",
+      "providerId": "6295"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043244726",
+      "handle": "6297-bidon-pruler",
+      "sku": "glbl-6297",
+      "status": "UNLISTED",
+      "providerId": "6297"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043310262",
+      "handle": "6298-vaso-termico-nerux",
+      "sku": "glbl-6298",
+      "status": "UNLISTED",
+      "providerId": "6298"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043375798",
+      "handle": "6304-protector-soporte-sernel",
+      "sku": "glbl-6304",
+      "status": "UNLISTED",
+      "providerId": "6304"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043408566",
+      "handle": "6306-pajita-timex",
+      "sku": "glbl-6306",
+      "status": "UNLISTED",
+      "providerId": "6306"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043441334",
+      "handle": "6307-power-bank-rudder",
+      "sku": "glbl-6307",
+      "status": "UNLISTED",
+      "providerId": "6307"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043474102",
+      "handle": "6310-bote-deseo-shoilen",
+      "sku": "glbl-6310",
+      "status": "UNLISTED",
+      "providerId": "6310"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043506870",
+      "handle": "6311-taza-korpus",
+      "sku": "glbl-6311",
+      "status": "UNLISTED",
+      "providerId": "6311"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043539638",
+      "handle": "6312-taza-bercom",
+      "sku": "glbl-6312",
+      "status": "UNLISTED",
+      "providerId": "6312"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043572406",
+      "handle": "6313-jarra-tilton",
+      "sku": "glbl-6313",
+      "status": "UNLISTED",
+      "providerId": "6313"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043605174",
+      "handle": "6314-bidon-terkol",
+      "sku": "glbl-6314",
+      "status": "UNLISTED",
+      "providerId": "6314"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043637942",
+      "handle": "6315-paraguas-brosian",
+      "sku": "glbl-6315",
+      "status": "UNLISTED",
+      "providerId": "6315"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043670710",
+      "handle": "6316-paraguas-bonaf",
+      "sku": "glbl-6316",
+      "status": "UNLISTED",
+      "providerId": "6316"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043703478",
+      "handle": "6317-colgador-mensaje-katrin",
+      "sku": "glbl-6317",
+      "status": "UNLISTED",
+      "providerId": "6317"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043769014",
+      "handle": "6321-boligrafo-valvek",
+      "sku": "glbl-6321",
+      "status": "UNLISTED",
+      "providerId": "6321"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043801782",
+      "handle": "6323-bidon-cartex",
+      "sku": "glbl-6323",
+      "status": "UNLISTED",
+      "providerId": "6323"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043834550",
+      "handle": "6326-organizador-cargador-merson",
+      "sku": "glbl-6326",
+      "status": "UNLISTED",
+      "providerId": "6326"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043867318",
+      "handle": "6332-boligrafo-clover",
+      "sku": "glbl-6332",
+      "status": "UNLISTED",
+      "providerId": "6332"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043900086",
+      "handle": "6334-boligrafo-rosdy",
+      "sku": "glbl-6334",
+      "status": "UNLISTED",
+      "providerId": "6334"
+    },
+    {
+      "gid": "gid://shopify/Product/8746043965622",
+      "handle": "6336-boligrafo-clessin",
+      "sku": "glbl-6336",
+      "status": "UNLISTED",
+      "providerId": "6336"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044031158",
+      "handle": "6337-gorra-clipak",
+      "sku": "glbl-6337",
+      "status": "UNLISTED",
+      "providerId": "6337"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044063926",
+      "handle": "6340-bolsa-frilend-41-cm-x-37-cm",
+      "sku": "glbl-6340",
+      "status": "UNLISTED",
+      "providerId": "6340"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044096694",
+      "handle": "6341-bolsa-kaiso-35-cm-x-42-cm-x-15-cm",
+      "sku": "glbl-6341",
+      "status": "UNLISTED",
+      "providerId": "6341"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044129462",
+      "handle": "6345-mochila-antirrobo-komplete",
+      "sku": "glbl-6345",
+      "status": "UNLISTED",
+      "providerId": "6345"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044194998",
+      "handle": "6348-vela-aromatica-tepor",
+      "sku": "glbl-6348",
+      "status": "UNLISTED",
+      "providerId": "6348"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044227766",
+      "handle": "6350-roller-kasty",
+      "sku": "glbl-6350",
+      "status": "UNLISTED",
+      "providerId": "6350"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044326070",
+      "handle": "6354-gafas-sol-kilpan",
+      "sku": "glbl-6354",
+      "status": "UNLISTED",
+      "providerId": "6354"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044358838",
+      "handle": "6355-gafas-sol-tinex",
+      "sku": "glbl-6355",
+      "status": "UNLISTED",
+      "providerId": "6355"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044391606",
+      "handle": "6357-llavero-poncho-birtox",
+      "sku": "glbl-6357",
+      "status": "UNLISTED",
+      "providerId": "6357"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044424374",
+      "handle": "6358-visera-narim",
+      "sku": "glbl-6358",
+      "status": "UNLISTED",
+      "providerId": "6358"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044457142",
+      "handle": "6359-taza-sublimacion-kantol",
+      "sku": "glbl-6359",
+      "status": "UNLISTED",
+      "providerId": "6359"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044489910",
+      "handle": "6360-cometa-yumbi",
+      "sku": "glbl-6360",
+      "status": "UNLISTED",
+      "providerId": "6360"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044522678",
+      "handle": "6362-cepillo-dientes-lencix",
+      "sku": "glbl-6362",
+      "status": "UNLISTED",
+      "providerId": "6362"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044555446",
+      "handle": "6366-boligrafo-zromen",
+      "sku": "glbl-6366",
+      "status": "UNLISTED",
+      "providerId": "6366"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044620982",
+      "handle": "6368-boligrafo-blavix",
+      "sku": "glbl-6368",
+      "status": "UNLISTED",
+      "providerId": "6368"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044653750",
+      "handle": "6369-boligrafo-dafen",
+      "sku": "glbl-6369",
+      "status": "UNLISTED",
+      "providerId": "6369"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044686518",
+      "handle": "6374-brazalete-multifuncion-kupra",
+      "sku": "glbl-6374",
+      "status": "UNLISTED",
+      "providerId": "6374"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044719286",
+      "handle": "6375-rinonera-mendel",
+      "sku": "glbl-6375",
+      "status": "UNLISTED",
+      "providerId": "6375"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044752054",
+      "handle": "6378-dispensador-bolsas-leiren",
+      "sku": "glbl-6378",
+      "status": "UNLISTED",
+      "providerId": "6378"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044784822",
+      "handle": "6379-hucha-darfil",
+      "sku": "glbl-6379",
+      "status": "UNLISTED",
+      "providerId": "6379"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044850358",
+      "handle": "6380-yoyo-runux",
+      "sku": "glbl-6380",
+      "status": "UNLISTED",
+      "providerId": "6380"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044883126",
+      "handle": "6381-frisbee-ditul",
+      "sku": "glbl-6381",
+      "status": "UNLISTED",
+      "providerId": "6381"
+    },
+    {
+      "gid": "gid://shopify/Product/8746044948662",
+      "handle": "6382-pastillero-varsum",
+      "sku": "glbl-6382",
+      "status": "UNLISTED",
+      "providerId": "6382"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045014198",
+      "handle": "6386-mochila-galsin",
+      "sku": "glbl-6386",
+      "status": "UNLISTED",
+      "providerId": "6386"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045046966",
+      "handle": "6387-bolsa-rotin-315-cm-x-39-cm-x-16-cm",
+      "sku": "glbl-6387",
+      "status": "UNLISTED",
+      "providerId": "6387"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045079734",
+      "handle": "6388-bolsa-bitalex-35-cm-x-48-cm-x-15-cm",
+      "sku": "glbl-6388",
+      "status": "UNLISTED",
+      "providerId": "6388"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045112502",
+      "handle": "6391-bolsa-plegable-nepax-42-cm-x-38-cm",
+      "sku": "glbl-6391",
+      "status": "UNLISTED",
+      "providerId": "6391"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045178038",
+      "handle": "6392-mochila-konim",
+      "sku": "glbl-6392",
+      "status": "UNLISTED",
+      "providerId": "6392"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045210806",
+      "handle": "6393-bolsa-graket-42-cm-x-38-cm",
+      "sku": "glbl-6393",
+      "status": "UNLISTED",
+      "providerId": "6393"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045243574",
+      "handle": "6394-bloc-notas-brastel",
+      "sku": "glbl-6394",
+      "status": "UNLISTED",
+      "providerId": "6394"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045276342",
+      "handle": "6395-set-minsor",
+      "sku": "glbl-6395",
+      "status": "UNLISTED",
+      "providerId": "6395"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045309110",
+      "handle": "6396-set-hecan",
+      "sku": "glbl-6396",
+      "status": "UNLISTED",
+      "providerId": "6396"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045374646",
+      "handle": "6397-set-yazil",
+      "sku": "glbl-6397",
+      "status": "UNLISTED",
+      "providerId": "6397"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045407414",
+      "handle": "6398-libreta-neyla",
+      "sku": "glbl-6398",
+      "status": "UNLISTED",
+      "providerId": "6398"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045440182",
+      "handle": "6399-libreta-zubar",
+      "sku": "glbl-6399",
+      "status": "UNLISTED",
+      "providerId": "6399"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045472950",
+      "handle": "6400-regla-marcapaginas-blasco",
+      "sku": "glbl-6400",
+      "status": "UNLISTED",
+      "providerId": "6400"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045505718",
+      "handle": "6402-brazalete-reflectante-picton",
+      "sku": "glbl-6402",
+      "status": "UNLISTED",
+      "providerId": "6402"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045538486",
+      "handle": "6404-set-marcadores-hindal",
+      "sku": "glbl-6404",
+      "status": "UNLISTED",
+      "providerId": "6404"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045604022",
+      "handle": "6405-alarma-personal-birnal",
+      "sku": "glbl-6405",
+      "status": "UNLISTED",
+      "providerId": "6405"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045669558",
+      "handle": "6406-abanico-kronix",
+      "sku": "glbl-6406",
+      "status": "UNLISTED",
+      "providerId": "6406"
+    },
+    {
+      "gid": "gid://shopify/Product/8746045866166",
+      "handle": "6407-abanico-dubert",
+      "sku": "glbl-6407",
+      "status": "UNLISTED",
+      "providerId": "6407"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046062774",
+      "handle": "6408-vela-aromatica-temul",
+      "sku": "glbl-6408",
+      "status": "UNLISTED",
+      "providerId": "6408"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046259382",
+      "handle": "6409-termo-sublimacion-alirox",
+      "sku": "glbl-6409",
+      "status": "UNLISTED",
+      "providerId": "6409"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046390454",
+      "handle": "6411-flexometro-grade-75-m",
+      "sku": "glbl-6411",
+      "status": "UNLISTED",
+      "providerId": "6411"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046652598",
+      "handle": "6412-sombrilla-nukel",
+      "sku": "glbl-6412",
+      "status": "UNLISTED",
+      "providerId": "6412"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046750902",
+      "handle": "6415-lanyard-kunel",
+      "sku": "glbl-6415",
+      "status": "UNLISTED",
+      "providerId": "6415"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046783670",
+      "handle": "6417-juego-grapex",
+      "sku": "glbl-6417",
+      "status": "UNLISTED",
+      "providerId": "6417"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046816438",
+      "handle": "6420-gorra-keinfax",
+      "sku": "glbl-6420",
+      "status": "UNLISTED",
+      "providerId": "6420"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046849206",
+      "handle": "6421-gorra-zonner",
+      "sku": "glbl-6421",
+      "status": "UNLISTED",
+      "providerId": "6421"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046914742",
+      "handle": "6422-bolsa-plegable-restun-385-cm-x-45-cm",
+      "sku": "glbl-6422",
+      "status": "UNLISTED",
+      "providerId": "6422"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046947510",
+      "handle": "6423-neceser-kopel",
+      "sku": "glbl-6423",
+      "status": "UNLISTED",
+      "providerId": "6423"
+    },
+    {
+      "gid": "gid://shopify/Product/8746046980278",
+      "handle": "6424-mochila-susdal",
+      "sku": "glbl-6424",
+      "status": "UNLISTED",
+      "providerId": "6424"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047045814",
+      "handle": "6426-bolso-kanit",
+      "sku": "glbl-6426",
+      "status": "UNLISTED",
+      "providerId": "6426"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047078582",
+      "handle": "6427-pareo-toalla-yistal",
+      "sku": "glbl-6427",
+      "status": "UNLISTED",
+      "providerId": "6427"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047144118",
+      "handle": "6428-bolsa-naisa-42-cm-x-38-cm",
+      "sku": "glbl-6428",
+      "status": "UNLISTED",
+      "providerId": "6428"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047176886",
+      "handle": "6430-mochila-lambur",
+      "sku": "glbl-6430",
+      "status": "UNLISTED",
+      "providerId": "6430"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047209654",
+      "handle": "6431-bolsa-sublimacion-prosum-42-cm-x-38-cm",
+      "sku": "glbl-6431",
+      "status": "UNLISTED",
+      "providerId": "6431"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047242422",
+      "handle": "6432-mochila-sublimacion-lizcom",
+      "sku": "glbl-6432",
+      "status": "UNLISTED",
+      "providerId": "6432"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047275190",
+      "handle": "6433-neceser-sublimacion-kreston",
+      "sku": "glbl-6433",
+      "status": "UNLISTED",
+      "providerId": "6433"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047307958",
+      "handle": "6434-bolsa-nazzer-40-cm-x-36-cm",
+      "sku": "glbl-6434",
+      "status": "UNLISTED",
+      "providerId": "6434"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047340726",
+      "handle": "6435-bolsa-bayson-32-cm-x-40-cm-x-11-cm",
+      "sku": "glbl-6435",
+      "status": "UNLISTED",
+      "providerId": "6435"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047373494",
+      "handle": "6436-bolsa-kinam-31-cm-x-25-cm-x-11-cm",
+      "sku": "glbl-6436",
+      "status": "UNLISTED",
+      "providerId": "6436"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047406262",
+      "handle": "6438-bolsa-moltux-40-cm-x-36-cm",
+      "sku": "glbl-6438",
+      "status": "UNLISTED",
+      "providerId": "6438"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047439030",
+      "handle": "6440-gorro-terban",
+      "sku": "glbl-6440",
+      "status": "UNLISTED",
+      "providerId": "6440"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047504566",
+      "handle": "6441-chanclas-sebrin",
+      "sku": "glbl-6441",
+      "status": "UNLISTED",
+      "providerId": "6441"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047537334",
+      "handle": "6443-boligrafo-basley",
+      "sku": "glbl-6443",
+      "status": "UNLISTED",
+      "providerId": "6443"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047570102",
+      "handle": "6443-cl-boligrafo-basley",
+      "sku": "glbl-6443-cl",
+      "status": "UNLISTED",
+      "providerId": "6443CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047602870",
+      "handle": "6449-mochila-trokyn",
+      "sku": "glbl-6449",
+      "status": "UNLISTED",
+      "providerId": "6449"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047635638",
+      "handle": "6450-banderin-portel",
+      "sku": "glbl-6450",
+      "status": "UNLISTED",
+      "providerId": "6450"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047668406",
+      "handle": "6452-mochila-caldy",
+      "sku": "glbl-6452",
+      "status": "UNLISTED",
+      "providerId": "6452"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047701174",
+      "handle": "6467-abanico-woter",
+      "sku": "glbl-6467",
+      "status": "UNLISTED",
+      "providerId": "6467"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047766710",
+      "handle": "6468-abanico-lencer",
+      "sku": "glbl-6468",
+      "status": "UNLISTED",
+      "providerId": "6468"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047799478",
+      "handle": "6469-manopla-calen",
+      "sku": "glbl-6469",
+      "status": "UNLISTED",
+      "providerId": "6469"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047832246",
+      "handle": "6470-kontix-16-gb",
+      "sku": "glbl-6470",
+      "status": "UNLISTED",
+      "providerId": "6470"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047865014",
+      "handle": "6475-monedero-narse",
+      "sku": "glbl-6475",
+      "status": "UNLISTED",
+      "providerId": "6475"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047897782",
+      "handle": "6476-abanico-kasol",
+      "sku": "glbl-6476",
+      "status": "UNLISTED",
+      "providerId": "6476"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047963318",
+      "handle": "6477-abridor-ferdy",
+      "sku": "glbl-6477",
+      "status": "UNLISTED",
+      "providerId": "6477"
+    },
+    {
+      "gid": "gid://shopify/Product/8746047996086",
+      "handle": "6479-agitador-micux",
+      "sku": "glbl-6479",
+      "status": "UNLISTED",
+      "providerId": "6479"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048061622",
+      "handle": "6480-bidon-termico-sublimacion-hodis",
+      "sku": "glbl-6480",
+      "status": "UNLISTED",
+      "providerId": "6480"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048094390",
+      "handle": "6482-set-morkel",
+      "sku": "glbl-6482",
+      "status": "UNLISTED",
+      "providerId": "6482"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048127158",
+      "handle": "6483-soporte-lietor",
+      "sku": "glbl-6483",
+      "status": "UNLISTED",
+      "providerId": "6483"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048159926",
+      "handle": "6486-llavero-branko",
+      "sku": "glbl-6486",
+      "status": "UNLISTED",
+      "providerId": "6486"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048192694",
+      "handle": "6487-set-posavasos-yantic",
+      "sku": "glbl-6487",
+      "status": "UNLISTED",
+      "providerId": "6487"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048225462",
+      "handle": "6488-llavero-tofin",
+      "sku": "glbl-6488",
+      "status": "UNLISTED",
+      "providerId": "6488"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048258230",
+      "handle": "6489-portacreditaciones-bosur",
+      "sku": "glbl-6489",
+      "status": "UNLISTED",
+      "providerId": "6489"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048290998",
+      "handle": "6490-portacreditaciones-napper",
+      "sku": "glbl-6490",
+      "status": "UNLISTED",
+      "providerId": "6490"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048323766",
+      "handle": "6492-set-bastones-brulen",
+      "sku": "glbl-6492",
+      "status": "UNLISTED",
+      "providerId": "6492"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048356534",
+      "handle": "6493-bolso-lutux",
+      "sku": "glbl-6493",
+      "status": "UNLISTED",
+      "providerId": "6493"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048454838",
+      "handle": "6495-boligrafo-sydor",
+      "sku": "glbl-6495",
+      "status": "UNLISTED",
+      "providerId": "6495"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048487606",
+      "handle": "6496-boligrafo-salcen",
+      "sku": "glbl-6496",
+      "status": "UNLISTED",
+      "providerId": "6496"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048520374",
+      "handle": "6497-peluche-loony",
+      "sku": "glbl-6497",
+      "status": "UNLISTED",
+      "providerId": "6497"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048553142",
+      "handle": "6498-paleta-serly",
+      "sku": "glbl-6498",
+      "status": "UNLISTED",
+      "providerId": "6498"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048585910",
+      "handle": "6498-cl-paleta-serly",
+      "sku": "glbl-6498-cl",
+      "status": "UNLISTED",
+      "providerId": "6498CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048618678",
+      "handle": "6499-colgador-gotan",
+      "sku": "glbl-6499",
+      "status": "UNLISTED",
+      "providerId": "6499"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048651446",
+      "handle": "6500-guante-hetson",
+      "sku": "glbl-6500",
+      "status": "UNLISTED",
+      "providerId": "6500"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048684214",
+      "handle": "6501-zapatillas-tarkun",
+      "sku": "glbl-6501",
+      "status": "UNLISTED",
+      "providerId": "6501"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048716982",
+      "handle": "6503-peine-wofel",
+      "sku": "glbl-6503",
+      "status": "UNLISTED",
+      "providerId": "6503"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048749750",
+      "handle": "6504-peine-garet",
+      "sku": "glbl-6504",
+      "status": "UNLISTED",
+      "providerId": "6504"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048782518",
+      "handle": "6509-mochila-portadocumentos-hurkon",
+      "sku": "glbl-6509",
+      "status": "UNLISTED",
+      "providerId": "6509"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048815286",
+      "handle": "6511-auriculares-protex",
+      "sku": "glbl-6511",
+      "status": "UNLISTED",
+      "providerId": "6511"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048848054",
+      "handle": "6513-mochila-tayrux",
+      "sku": "glbl-6513",
+      "status": "UNLISTED",
+      "providerId": "6513"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048880822",
+      "handle": "6514-bascula-hinfex",
+      "sku": "glbl-6514",
+      "status": "UNLISTED",
+      "providerId": "6514"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048913590",
+      "handle": "6515-humidificador-festok",
+      "sku": "glbl-6515",
+      "status": "UNLISTED",
+      "providerId": "6515"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048946358",
+      "handle": "6516-estacion-meteorologica-helein",
+      "sku": "glbl-6516",
+      "status": "UNLISTED",
+      "providerId": "6516"
+    },
+    {
+      "gid": "gid://shopify/Product/8746048979126",
+      "handle": "6521-cargador-dimper",
+      "sku": "glbl-6521",
+      "status": "UNLISTED",
+      "providerId": "6521"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049011894",
+      "handle": "6523-power-bank-nipax",
+      "sku": "glbl-6523",
+      "status": "UNLISTED",
+      "providerId": "6523"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049044662",
+      "handle": "6524-power-bank-kalery",
+      "sku": "glbl-6524",
+      "status": "UNLISTED",
+      "providerId": "6524"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049142966",
+      "handle": "6530-bidon-anukin",
+      "sku": "glbl-6530",
+      "status": "UNLISTED",
+      "providerId": "6530"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049175734",
+      "handle": "6531-bidon-pernal",
+      "sku": "glbl-6531",
+      "status": "UNLISTED",
+      "providerId": "6531"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049208502",
+      "handle": "6533-calentador-tazas-cargador-kalan",
+      "sku": "glbl-6533",
+      "status": "UNLISTED",
+      "providerId": "6533"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049241270",
+      "handle": "6534-cargador-riens",
+      "sku": "glbl-6534",
+      "status": "UNLISTED",
+      "providerId": "6534"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049274038",
+      "handle": "6535-cargador-cirkal",
+      "sku": "glbl-6535",
+      "status": "UNLISTED",
+      "providerId": "6535"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049339574",
+      "handle": "6536-cargador-claudix",
+      "sku": "glbl-6536",
+      "status": "UNLISTED",
+      "providerId": "6536"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049372342",
+      "handle": "6537-cargador-birniax",
+      "sku": "glbl-6537",
+      "status": "UNLISTED",
+      "providerId": "6537"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049405110",
+      "handle": "6539-power-bank-shiden",
+      "sku": "glbl-6539",
+      "status": "UNLISTED",
+      "providerId": "6539"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049437878",
+      "handle": "6541-altavoz-dadil",
+      "sku": "glbl-6541",
+      "status": "UNLISTED",
+      "providerId": "6541"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049470646",
+      "handle": "6542-cargador-dumiax",
+      "sku": "glbl-6542",
+      "status": "UNLISTED",
+      "providerId": "6542"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049503414",
+      "handle": "6543-bloc-notas-kendil",
+      "sku": "glbl-6543",
+      "status": "UNLISTED",
+      "providerId": "6543"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049536182",
+      "handle": "6546-altavoz-cargador-trecam",
+      "sku": "glbl-6546",
+      "status": "UNLISTED",
+      "providerId": "6546"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049568950",
+      "handle": "6554-espejo-gradiox",
+      "sku": "glbl-6554",
+      "status": "UNLISTED",
+      "providerId": "6554"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049601718",
+      "handle": "6556-trolley-hessok",
+      "sku": "glbl-6556",
+      "status": "UNLISTED",
+      "providerId": "6556"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049634486",
+      "handle": "6557-cepillo-dantel",
+      "sku": "glbl-6557",
+      "status": "UNLISTED",
+      "providerId": "6557"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049667254",
+      "handle": "6558-gorro-koppy",
+      "sku": "glbl-6558",
+      "status": "UNLISTED",
+      "providerId": "6558"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049700022",
+      "handle": "6559-glyner-16-gb",
+      "sku": "glbl-6559",
+      "status": "UNLISTED",
+      "providerId": "6559"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049732790",
+      "handle": "6562-vaso-termico-plibun",
+      "sku": "glbl-6562",
+      "status": "UNLISTED",
+      "providerId": "6562"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049765558",
+      "handle": "6563-bidon-kutyl",
+      "sku": "glbl-6563",
+      "status": "UNLISTED",
+      "providerId": "6563"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049798326",
+      "handle": "6564-bolsa-kambax-diametro-11-cm-alto-295-cm",
+      "sku": "glbl-6564",
+      "status": "UNLISTED",
+      "providerId": "6564"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049831094",
+      "handle": "6565-libreta-sulax",
+      "sku": "glbl-6565",
+      "status": "UNLISTED",
+      "providerId": "6565"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049896630",
+      "handle": "6567-miniboligrafo-radun",
+      "sku": "glbl-6567",
+      "status": "UNLISTED",
+      "providerId": "6567"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049929398",
+      "handle": "6572-bolsa-trobax-45-cm-x-41-cm",
+      "sku": "glbl-6572",
+      "status": "UNLISTED",
+      "providerId": "6572"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049962166",
+      "handle": "6574-puerto-usb-brunox",
+      "sku": "glbl-6574",
+      "status": "UNLISTED",
+      "providerId": "6574"
+    },
+    {
+      "gid": "gid://shopify/Product/8746049994934",
+      "handle": "6575-tapa-webcam-fildon",
+      "sku": "glbl-6575",
+      "status": "UNLISTED",
+      "providerId": "6575"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050027702",
+      "handle": "6577-bolsa-plegable-nacry-33-cm-x-44-cm",
+      "sku": "glbl-6577",
+      "status": "UNLISTED",
+      "providerId": "6577"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050060470",
+      "handle": "6580-botella-lonpel",
+      "sku": "glbl-6580",
+      "status": "UNLISTED",
+      "providerId": "6580"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050158774",
+      "handle": "6581-bidon-kasfol",
+      "sku": "glbl-6581",
+      "status": "UNLISTED",
+      "providerId": "6581"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050191542",
+      "handle": "6582-bidon-lurok",
+      "sku": "glbl-6582",
+      "status": "UNLISTED",
+      "providerId": "6582"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050224310",
+      "handle": "6585-taza-bokun",
+      "sku": "glbl-6585",
+      "status": "UNLISTED",
+      "providerId": "6585"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050257078",
+      "handle": "6586-taza-yotel",
+      "sku": "glbl-6586",
+      "status": "UNLISTED",
+      "providerId": "6586"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050289846",
+      "handle": "6589-poncho-reizon",
+      "sku": "glbl-6589",
+      "status": "UNLISTED",
+      "providerId": "6589"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050322614",
+      "handle": "6590-mapa-palsy",
+      "sku": "glbl-6590",
+      "status": "UNLISTED",
+      "providerId": "6590"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050355382",
+      "handle": "6591-soporte-hunabik",
+      "sku": "glbl-6591",
+      "status": "UNLISTED",
+      "providerId": "6591"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050388150",
+      "handle": "6592-soporte-chelun",
+      "sku": "glbl-6592",
+      "status": "UNLISTED",
+      "providerId": "6592"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050453686",
+      "handle": "6595-lanyard-portavasos-frinly",
+      "sku": "glbl-6595",
+      "status": "UNLISTED",
+      "providerId": "6595"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050486454",
+      "handle": "6595-cl-lanyard-portavasos-frinly",
+      "sku": "glbl-6595-cl",
+      "status": "UNLISTED",
+      "providerId": "6595CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050519222",
+      "handle": "6596-mochila-nevera-howar",
+      "sku": "glbl-6596",
+      "status": "UNLISTED",
+      "providerId": "6596"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050551990",
+      "handle": "6599-decantador-pikerson",
+      "sku": "glbl-6599",
+      "status": "UNLISTED",
+      "providerId": "6599"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050584758",
+      "handle": "6604-libreta-xiankal",
+      "sku": "glbl-6604",
+      "status": "UNLISTED",
+      "providerId": "6604"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050617526",
+      "handle": "6605-boligrafo-wipper",
+      "sku": "glbl-6605",
+      "status": "UNLISTED",
+      "providerId": "6605"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050683062",
+      "handle": "6611-funda-boligrafo-locen",
+      "sku": "glbl-6611",
+      "status": "UNLISTED",
+      "providerId": "6611"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050715830",
+      "handle": "6612-boligrafo-reycan",
+      "sku": "glbl-6612",
+      "status": "UNLISTED",
+      "providerId": "6612"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050748598",
+      "handle": "6613-organizador-holisk",
+      "sku": "glbl-6613",
+      "status": "UNLISTED",
+      "providerId": "6613"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050781366",
+      "handle": "6615-alfombrilla-cargador-relium",
+      "sku": "glbl-6615",
+      "status": "UNLISTED",
+      "providerId": "6615"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050814134",
+      "handle": "6616-bloc-notas-cargador-toskan",
+      "sku": "glbl-6616",
+      "status": "UNLISTED",
+      "providerId": "6616"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050846902",
+      "handle": "6617-bloc-notas-paldon",
+      "sku": "glbl-6617",
+      "status": "UNLISTED",
+      "providerId": "6617"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050879670",
+      "handle": "6618-gorra-danix",
+      "sku": "glbl-6618",
+      "status": "UNLISTED",
+      "providerId": "6618"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050912438",
+      "handle": "6619-neceser-subrum",
+      "sku": "glbl-6619",
+      "status": "UNLISTED",
+      "providerId": "6619"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050945206",
+      "handle": "6620-mochila-portadocumentos-sulkan",
+      "sku": "glbl-6620",
+      "status": "UNLISTED",
+      "providerId": "6620"
+    },
+    {
+      "gid": "gid://shopify/Product/8746050977974",
+      "handle": "6622-bolsa-fergut-21-cm-x-15-cm",
+      "sku": "glbl-6622",
+      "status": "UNLISTED",
+      "providerId": "6622"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051010742",
+      "handle": "6623-bolsa-jardix-30-cm-x-25-cm",
+      "sku": "glbl-6623",
+      "status": "UNLISTED",
+      "providerId": "6623"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051043510",
+      "handle": "6624-bolsa-botella-marcex-33-cm-x-12-cm",
+      "sku": "glbl-6624",
+      "status": "UNLISTED",
+      "providerId": "6624"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051076278",
+      "handle": "6625-bolsa-tolmen-30-cm-x-25-cm",
+      "sku": "glbl-6625",
+      "status": "UNLISTED",
+      "providerId": "6625"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051109046",
+      "handle": "6626-neceser-lindak",
+      "sku": "glbl-6626",
+      "status": "UNLISTED",
+      "providerId": "6626"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051174582",
+      "handle": "6628-auriculares-vounel",
+      "sku": "glbl-6628",
+      "status": "UNLISTED",
+      "providerId": "6628"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051207350",
+      "handle": "6629-funda-silmax",
+      "sku": "glbl-6629",
+      "status": "UNLISTED",
+      "providerId": "6629"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051240118",
+      "handle": "6631-pai-pai-lelex",
+      "sku": "glbl-6631",
+      "status": "UNLISTED",
+      "providerId": "6631"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051305654",
+      "handle": "6632-mochila-paxer",
+      "sku": "glbl-6632",
+      "status": "UNLISTED",
+      "providerId": "6632"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051338422",
+      "handle": "6640-boligrafo-antibacteriano-flom",
+      "sku": "glbl-6640",
+      "status": "UNLISTED",
+      "providerId": "6640"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051371190",
+      "handle": "6644-llavero-anticontact-bigox",
+      "sku": "glbl-6644",
+      "status": "UNLISTED",
+      "providerId": "6644"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051403958",
+      "handle": "6655-boligrafo-pulverizador-tromix",
+      "sku": "glbl-6655",
+      "status": "UNLISTED",
+      "providerId": "6655"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051436726",
+      "handle": "6656-boligrafo-antibacteriano-multifuncion-yak",
+      "sku": "glbl-6656",
+      "status": "UNLISTED",
+      "providerId": "6656"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051469494",
+      "handle": "6657-boligrafo-pulverizador-dixter",
+      "sku": "glbl-6657",
+      "status": "UNLISTED",
+      "providerId": "6657"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051502262",
+      "handle": "6658-llavero-anticontact-kozko",
+      "sku": "glbl-6658",
+      "status": "UNLISTED",
+      "providerId": "6658"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051535030",
+      "handle": "6659-boligrafo-antibacteriano-licter",
+      "sku": "glbl-6659",
+      "status": "UNLISTED",
+      "providerId": "6659"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051567798",
+      "handle": "6661-caja-presentacion-experience",
+      "sku": "glbl-6661",
+      "status": "UNLISTED",
+      "providerId": "6661"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051600566",
+      "handle": "6662-llavero-antibacteriano-anticontact-riken",
+      "sku": "glbl-6662",
+      "status": "UNLISTED",
+      "providerId": "6662"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051633334",
+      "handle": "6663-arbol-navidad-sokin",
+      "sku": "glbl-6663",
+      "status": "UNLISTED",
+      "providerId": "6663"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051666102",
+      "handle": "6665-bidon-yalok",
+      "sku": "glbl-6665",
+      "status": "UNLISTED",
+      "providerId": "6665"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051698870",
+      "handle": "6666-altavoz-kepir",
+      "sku": "glbl-6666",
+      "status": "UNLISTED",
+      "providerId": "6666"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051764406",
+      "handle": "6667-cargador-aleix",
+      "sku": "glbl-6667",
+      "status": "UNLISTED",
+      "providerId": "6667"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051797174",
+      "handle": "6668-cargador-fiore",
+      "sku": "glbl-6668",
+      "status": "UNLISTED",
+      "providerId": "6668"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051829942",
+      "handle": "6670-caja-esterilizadora-uv-cargador-halby",
+      "sku": "glbl-6670",
+      "status": "UNLISTED",
+      "providerId": "6670"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051862710",
+      "handle": "6671-lampara-esterilizadora-uv-cargador-blay",
+      "sku": "glbl-6671",
+      "status": "UNLISTED",
+      "providerId": "6671"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051895478",
+      "handle": "6674-organizador-esterilizador-uv-boxny",
+      "sku": "glbl-6674",
+      "status": "UNLISTED",
+      "providerId": "6674"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051928246",
+      "handle": "6675-fiambrera-molkas",
+      "sku": "glbl-6675",
+      "status": "UNLISTED",
+      "providerId": "6675"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051961014",
+      "handle": "6677-taza-pioka",
+      "sku": "glbl-6677",
+      "status": "UNLISTED",
+      "providerId": "6677"
+    },
+    {
+      "gid": "gid://shopify/Product/8746051993782",
+      "handle": "6682-pajita-antibacteriana-ladix",
+      "sku": "glbl-6682",
+      "status": "UNLISTED",
+      "providerId": "6682"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052026550",
+      "handle": "6685-soporte-antibacteriano-sustre",
+      "sku": "glbl-6685",
+      "status": "UNLISTED",
+      "providerId": "6685"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052059318",
+      "handle": "6686-soporte-antibacteriano-kumol",
+      "sku": "glbl-6686",
+      "status": "UNLISTED",
+      "providerId": "6686"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052092086",
+      "handle": "6687-tapa-webcam-antibacteriano-hislot",
+      "sku": "glbl-6687",
+      "status": "UNLISTED",
+      "providerId": "6687"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052124854",
+      "handle": "6690-llavero-anticontact-napil",
+      "sku": "glbl-6690",
+      "status": "UNLISTED",
+      "providerId": "6690"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052157622",
+      "handle": "6691-contador-dolim",
+      "sku": "glbl-6691",
+      "status": "UNLISTED",
+      "providerId": "6691"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052190390",
+      "handle": "6695-fiambrera-sariul",
+      "sku": "glbl-6695",
+      "status": "UNLISTED",
+      "providerId": "6695"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052223158",
+      "handle": "6697-llavero-anticontact-cimak",
+      "sku": "glbl-6697",
+      "status": "UNLISTED",
+      "providerId": "6697"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052255926",
+      "handle": "6698-dispensador-automatico-bisnal",
+      "sku": "glbl-6698",
+      "status": "UNLISTED",
+      "providerId": "6698"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052288694",
+      "handle": "6699-cargador-kibox",
+      "sku": "glbl-6699",
+      "status": "UNLISTED",
+      "providerId": "6699"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052321462",
+      "handle": "6700-altavoz-piler",
+      "sku": "glbl-6700",
+      "status": "UNLISTED",
+      "providerId": "6700"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052354230",
+      "handle": "6701-cargador-feskon",
+      "sku": "glbl-6701",
+      "status": "UNLISTED",
+      "providerId": "6701"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052386998",
+      "handle": "6702-cargador-wiket",
+      "sku": "glbl-6702",
+      "status": "UNLISTED",
+      "providerId": "6702"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052452534",
+      "handle": "6706-taza-antibacteriana-plantex",
+      "sku": "glbl-6706",
+      "status": "UNLISTED",
+      "providerId": "6706"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052518070",
+      "handle": "6707-vaso-antibacteriano-koton",
+      "sku": "glbl-6707",
+      "status": "UNLISTED",
+      "providerId": "6707"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052550838",
+      "handle": "6708-fiambrera-antibacteriana-fandex",
+      "sku": "glbl-6708",
+      "status": "UNLISTED",
+      "providerId": "6708"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052616374",
+      "handle": "6709-lapicero-multifuncion-dowex",
+      "sku": "glbl-6709",
+      "status": "UNLISTED",
+      "providerId": "6709"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052681910",
+      "handle": "6716-lanyard-menfix",
+      "sku": "glbl-6716",
+      "status": "UNLISTED",
+      "providerId": "6716"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052714678",
+      "handle": "6721-boligrafo-antibacteriano-doret",
+      "sku": "glbl-6721",
+      "status": "UNLISTED",
+      "providerId": "6721"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052747446",
+      "handle": "6722-bloc-notas-meivax",
+      "sku": "glbl-6722",
+      "status": "UNLISTED",
+      "providerId": "6722"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052780214",
+      "handle": "6723-boligrafo-antibacteriano-multifuncion-fruk",
+      "sku": "glbl-6723",
+      "status": "UNLISTED",
+      "providerId": "6723"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052812982",
+      "handle": "6726-bolsa-plegable-charel-39-cm-x-345-cm-x-10-cm",
+      "sku": "glbl-6726",
+      "status": "UNLISTED",
+      "providerId": "6726"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052845750",
+      "handle": "6727-bolsa-plegable-dylan-39-cm-x-345-cm-x-10-cm",
+      "sku": "glbl-6727",
+      "status": "UNLISTED",
+      "providerId": "6727"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052878518",
+      "handle": "6729-bloc-notas-coquel",
+      "sku": "glbl-6729",
+      "status": "UNLISTED",
+      "providerId": "6729"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052944054",
+      "handle": "6731-boligrafo-hispar",
+      "sku": "glbl-6731",
+      "status": "UNLISTED",
+      "providerId": "6731"
+    },
+    {
+      "gid": "gid://shopify/Product/8746052976822",
+      "handle": "6735-cargador-vartol",
+      "sku": "glbl-6735",
+      "status": "UNLISTED",
+      "providerId": "6735"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053042358",
+      "handle": "6737-lapicero-multifuncion-pekon",
+      "sku": "glbl-6737",
+      "status": "UNLISTED",
+      "providerId": "6737"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053075126",
+      "handle": "6738-altavoz-yuxter",
+      "sku": "glbl-6738",
+      "status": "UNLISTED",
+      "providerId": "6738"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053140662",
+      "handle": "6739-cargador-kronex",
+      "sku": "glbl-6739",
+      "status": "UNLISTED",
+      "providerId": "6739"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053173430",
+      "handle": "6740-cargador-livor",
+      "sku": "glbl-6740",
+      "status": "UNLISTED",
+      "providerId": "6740"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053206198",
+      "handle": "6741-power-bank-merak",
+      "sku": "glbl-6741",
+      "status": "UNLISTED",
+      "providerId": "6741"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053238966",
+      "handle": "6744-cargador-normux",
+      "sku": "glbl-6744",
+      "status": "UNLISTED",
+      "providerId": "6744"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053271734",
+      "handle": "6746-reloj-inteligente-proxor",
+      "sku": "glbl-6746",
+      "status": "UNLISTED",
+      "providerId": "6746"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053304502",
+      "handle": "6747-reloj-inteligente-simont",
+      "sku": "glbl-6747",
+      "status": "UNLISTED",
+      "providerId": "6747"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053337270",
+      "handle": "6747-cl-reloj-inteligente-simont",
+      "sku": "glbl-6747-cl",
+      "status": "UNLISTED",
+      "providerId": "6747CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053370038",
+      "handle": "6748-manta-kayla",
+      "sku": "glbl-6748",
+      "status": "UNLISTED",
+      "providerId": "6748"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053402806",
+      "handle": "6755-polo-dekrom",
+      "sku": "glbl-6755",
+      "status": "UNLISTED",
+      "providerId": "6755"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053435574",
+      "handle": "6756-chaqueta-mitens",
+      "sku": "glbl-6756",
+      "status": "UNLISTED",
+      "providerId": "6756"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053468342",
+      "handle": "6757-chaleco-rostol",
+      "sku": "glbl-6757",
+      "status": "UNLISTED",
+      "providerId": "6757"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053501110",
+      "handle": "6759-chaqueta-kimpal",
+      "sku": "glbl-6759",
+      "status": "UNLISTED",
+      "providerId": "6759"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053533878",
+      "handle": "6760-camiseta-adulto-keya-organic-color",
+      "sku": "glbl-6760",
+      "status": "UNLISTED",
+      "providerId": "6760"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053566646",
+      "handle": "6762-funda-karlax",
+      "sku": "glbl-6762",
+      "status": "UNLISTED",
+      "providerId": "6762"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053599414",
+      "handle": "6763-bloc-notas-antibacteriano-kioto",
+      "sku": "glbl-6763",
+      "status": "UNLISTED",
+      "providerId": "6763"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053632182",
+      "handle": "6766-lapiz-antibacteriano-sukon",
+      "sku": "glbl-6766",
+      "status": "UNLISTED",
+      "providerId": "6766"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053664950",
+      "handle": "6767-bolsa-antibacteriana-kiarax-40-cm-x-38-cm-x-12-cm",
+      "sku": "glbl-6767",
+      "status": "UNLISTED",
+      "providerId": "6767"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053730486",
+      "handle": "6768-bidon-antibacteriano-gliter",
+      "sku": "glbl-6768",
+      "status": "UNLISTED",
+      "providerId": "6768"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053796022",
+      "handle": "6770-boligrafo-vatum",
+      "sku": "glbl-6770",
+      "status": "UNLISTED",
+      "providerId": "6770"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053828790",
+      "handle": "6771-boligrafo-heloix",
+      "sku": "glbl-6771",
+      "status": "UNLISTED",
+      "providerId": "6771"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053861558",
+      "handle": "6772-boligrafo-harry",
+      "sku": "glbl-6772",
+      "status": "UNLISTED",
+      "providerId": "6772"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053894326",
+      "handle": "6772-cl-boligrafo-harry",
+      "sku": "glbl-6772-cl",
+      "status": "UNLISTED",
+      "providerId": "6772CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053927094",
+      "handle": "6773-boligrafo-desok",
+      "sku": "glbl-6773",
+      "status": "UNLISTED",
+      "providerId": "6773"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053959862",
+      "handle": "6774-boligrafo-yarden",
+      "sku": "glbl-6774",
+      "status": "UNLISTED",
+      "providerId": "6774"
+    },
+    {
+      "gid": "gid://shopify/Product/8746053992630",
+      "handle": "6776-altavoz-cargador-zakrox",
+      "sku": "glbl-6776",
+      "status": "UNLISTED",
+      "providerId": "6776"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054025398",
+      "handle": "6779-lanyard-bespal",
+      "sku": "glbl-6779",
+      "status": "UNLISTED",
+      "providerId": "6779"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054058166",
+      "handle": "6780-soporte-kafu",
+      "sku": "glbl-6780",
+      "status": "UNLISTED",
+      "providerId": "6780"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054090934",
+      "handle": "6781-juego-habilidad-bruffy",
+      "sku": "glbl-6781",
+      "status": "UNLISTED",
+      "providerId": "6781"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054123702",
+      "handle": "6782-juego-habilidad-tayex",
+      "sku": "glbl-6782",
+      "status": "UNLISTED",
+      "providerId": "6782"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054156470",
+      "handle": "6783-parche-calor-zaroa",
+      "sku": "glbl-6783",
+      "status": "UNLISTED",
+      "providerId": "6783"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054189238",
+      "handle": "6786-soporte-lastrow",
+      "sku": "glbl-6786",
+      "status": "UNLISTED",
+      "providerId": "6786"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054222006",
+      "handle": "6787-paraguas-alexon",
+      "sku": "glbl-6787",
+      "status": "UNLISTED",
+      "providerId": "6787"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054254774",
+      "handle": "6788-sacacorchos-abridor-lavip",
+      "sku": "glbl-6788",
+      "status": "UNLISTED",
+      "providerId": "6788"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054287542",
+      "handle": "6789-set-gomas-elasticas-bork",
+      "sku": "glbl-6789",
+      "status": "UNLISTED",
+      "providerId": "6789"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054320310",
+      "handle": "6790-set-fitness-zhiax",
+      "sku": "glbl-6790",
+      "status": "UNLISTED",
+      "providerId": "6790"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054353078",
+      "handle": "6792-vela-aromatica-trivak",
+      "sku": "glbl-6792",
+      "status": "UNLISTED",
+      "providerId": "6792"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054385846",
+      "handle": "6793-espejo-alunax",
+      "sku": "glbl-6793",
+      "status": "UNLISTED",
+      "providerId": "6793"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054418614",
+      "handle": "6795-soporte-delim",
+      "sku": "glbl-6795",
+      "status": "UNLISTED",
+      "providerId": "6795"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054451382",
+      "handle": "6796-llavero-soporte-maros",
+      "sku": "glbl-6796",
+      "status": "UNLISTED",
+      "providerId": "6796"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054484150",
+      "handle": "6799-fiambrera-bejar",
+      "sku": "glbl-6799",
+      "status": "UNLISTED",
+      "providerId": "6799"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054516918",
+      "handle": "6802-tabla-saraby",
+      "sku": "glbl-6802",
+      "status": "UNLISTED",
+      "providerId": "6802"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054549686",
+      "handle": "6803-navaja-multiusos-titan",
+      "sku": "glbl-6803",
+      "status": "UNLISTED",
+      "providerId": "6803"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054582454",
+      "handle": "6804-navaja-sultan",
+      "sku": "glbl-6804",
+      "status": "UNLISTED",
+      "providerId": "6804"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054615222",
+      "handle": "6805-multiherramienta-folnax",
+      "sku": "glbl-6805",
+      "status": "UNLISTED",
+      "providerId": "6805"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054680758",
+      "handle": "6806-estacion-meteorologica-behox",
+      "sku": "glbl-6806",
+      "status": "UNLISTED",
+      "providerId": "6806"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054713526",
+      "handle": "6807-lapicero-multifuncion-petrox",
+      "sku": "glbl-6807",
+      "status": "UNLISTED",
+      "providerId": "6807"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054746294",
+      "handle": "6808-auriculares-tresan",
+      "sku": "glbl-6808",
+      "status": "UNLISTED",
+      "providerId": "6808"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054779062",
+      "handle": "6809-llavero-sonek",
+      "sku": "glbl-6809",
+      "status": "UNLISTED",
+      "providerId": "6809"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054811830",
+      "handle": "6810-gafas-sol-mitrox",
+      "sku": "glbl-6810",
+      "status": "UNLISTED",
+      "providerId": "6810"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054844598",
+      "handle": "6811-gafas-sol-sigma",
+      "sku": "glbl-6811",
+      "status": "UNLISTED",
+      "providerId": "6811"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054877366",
+      "handle": "6812-nevera-zayka",
+      "sku": "glbl-6812",
+      "status": "UNLISTED",
+      "providerId": "6812"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054942902",
+      "handle": "6812-cl-nevera-zayka",
+      "sku": "glbl-6812-cl",
+      "status": "UNLISTED",
+      "providerId": "6812CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746054975670",
+      "handle": "6814-mochila-ventix",
+      "sku": "glbl-6814",
+      "status": "UNLISTED",
+      "providerId": "6814"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055008438",
+      "handle": "6815-bolso-melbor",
+      "sku": "glbl-6815",
+      "status": "UNLISTED",
+      "providerId": "6815"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055041206",
+      "handle": "6817-petate-lopso",
+      "sku": "glbl-6817",
+      "status": "UNLISTED",
+      "providerId": "6817"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055073974",
+      "handle": "6818-mochila-marnel",
+      "sku": "glbl-6818",
+      "status": "UNLISTED",
+      "providerId": "6818"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055139510",
+      "handle": "6820-bolsa-triex-35-cm-x-445-cm-x-14-cm",
+      "sku": "glbl-6820",
+      "status": "UNLISTED",
+      "providerId": "6820"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055172278",
+      "handle": "6821-bolsa-curiel-41-cm-x-37-cm",
+      "sku": "glbl-6821",
+      "status": "UNLISTED",
+      "providerId": "6821"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055205046",
+      "handle": "6823-bolsa-lesky-20-cm-x-16-cm",
+      "sku": "glbl-6823",
+      "status": "UNLISTED",
+      "providerId": "6823"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055237814",
+      "handle": "6824-bolsa-vagan-30-cm-x-25-cm",
+      "sku": "glbl-6824",
+      "status": "UNLISTED",
+      "providerId": "6824"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055270582",
+      "handle": "6825-neceser-talso",
+      "sku": "glbl-6825",
+      "status": "UNLISTED",
+      "providerId": "6825"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055303350",
+      "handle": "6828-neceser-ringok",
+      "sku": "glbl-6828",
+      "status": "UNLISTED",
+      "providerId": "6828"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055336118",
+      "handle": "6831-delantal-pissek",
+      "sku": "glbl-6831",
+      "status": "UNLISTED",
+      "providerId": "6831"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055368886",
+      "handle": "6832-neceser-halgar",
+      "sku": "glbl-6832",
+      "status": "UNLISTED",
+      "providerId": "6832"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055401654",
+      "handle": "6833-bolsa-mochila-fenin-42-cm-x-38-cm",
+      "sku": "glbl-6833",
+      "status": "UNLISTED",
+      "providerId": "6833"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055434422",
+      "handle": "6835-bolsa-casim-42-cm-x-38-cm-x-8-cm",
+      "sku": "glbl-6835",
+      "status": "UNLISTED",
+      "providerId": "6835"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055467190",
+      "handle": "6836-bolsa-helfy-38-cm-x-45-cm-x-11-cm",
+      "sku": "glbl-6836",
+      "status": "UNLISTED",
+      "providerId": "6836"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055499958",
+      "handle": "6837-libreta-esteka",
+      "sku": "glbl-6837",
+      "status": "UNLISTED",
+      "providerId": "6837"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055532726",
+      "handle": "6839-bloc-notas-robin",
+      "sku": "glbl-6839",
+      "status": "UNLISTED",
+      "providerId": "6839"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055565494",
+      "handle": "6841-bolso-holtrum",
+      "sku": "glbl-6841",
+      "status": "UNLISTED",
+      "providerId": "6841"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055631030",
+      "handle": "6842-neceser-akilax",
+      "sku": "glbl-6842",
+      "status": "UNLISTED",
+      "providerId": "6842"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055663798",
+      "handle": "6843-monedero-nelsom",
+      "sku": "glbl-6843",
+      "status": "UNLISTED",
+      "providerId": "6843"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055696566",
+      "handle": "6844-carpeta-sorgax",
+      "sku": "glbl-6844",
+      "status": "UNLISTED",
+      "providerId": "6844"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055729334",
+      "handle": "6845-portadocumentos-pirok",
+      "sku": "glbl-6845",
+      "status": "UNLISTED",
+      "providerId": "6845"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055762102",
+      "handle": "6846-portadocumentos-divaz",
+      "sku": "glbl-6846",
+      "status": "UNLISTED",
+      "providerId": "6846"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055794870",
+      "handle": "6847-funda-ordenador-portatil-hops",
+      "sku": "glbl-6847",
+      "status": "UNLISTED",
+      "providerId": "6847"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055827638",
+      "handle": "6848-mochila-antirrobo-bulman",
+      "sku": "glbl-6848",
+      "status": "UNLISTED",
+      "providerId": "6848"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055860406",
+      "handle": "6850-mochila-fabax",
+      "sku": "glbl-6850",
+      "status": "UNLISTED",
+      "providerId": "6850"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055893174",
+      "handle": "6853-funda-sillin-mapol",
+      "sku": "glbl-6853",
+      "status": "UNLISTED",
+      "providerId": "6853"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055925942",
+      "handle": "6854-gorro-hetul",
+      "sku": "glbl-6854",
+      "status": "UNLISTED",
+      "providerId": "6854"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055958710",
+      "handle": "6855-guante-tactil-despil",
+      "sku": "glbl-6855",
+      "status": "UNLISTED",
+      "providerId": "6855"
+    },
+    {
+      "gid": "gid://shopify/Product/8746055991478",
+      "handle": "6856-braga-suanix",
+      "sku": "glbl-6856",
+      "status": "UNLISTED",
+      "providerId": "6856"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056024246",
+      "handle": "6858-bidon-termico-kungel",
+      "sku": "glbl-6858",
+      "status": "UNLISTED",
+      "providerId": "6858"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056057014",
+      "handle": "6859-bidon-termico-staver",
+      "sku": "glbl-6859",
+      "status": "UNLISTED",
+      "providerId": "6859"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056089782",
+      "handle": "6860-vaso-termico-blur",
+      "sku": "glbl-6860",
+      "status": "UNLISTED",
+      "providerId": "6860"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056122550",
+      "handle": "6861-taza-kirpal",
+      "sku": "glbl-6861",
+      "status": "UNLISTED",
+      "providerId": "6861"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056155318",
+      "handle": "6862-termo-plusek",
+      "sku": "glbl-6862",
+      "status": "UNLISTED",
+      "providerId": "6862"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056220854",
+      "handle": "6864-bidon-trupak",
+      "sku": "glbl-6864",
+      "status": "UNLISTED",
+      "providerId": "6864"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056253622",
+      "handle": "6865-taza-hindras",
+      "sku": "glbl-6865",
+      "status": "UNLISTED",
+      "providerId": "6865"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056286390",
+      "handle": "6866-bidon-teltox",
+      "sku": "glbl-6866",
+      "status": "UNLISTED",
+      "providerId": "6866"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056319158",
+      "handle": "6867-bidon-sunsox",
+      "sku": "glbl-6867",
+      "status": "UNLISTED",
+      "providerId": "6867"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056351926",
+      "handle": "6868-bidon-tinof",
+      "sku": "glbl-6868",
+      "status": "UNLISTED",
+      "providerId": "6868"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056384694",
+      "handle": "6869-vaso-durnox",
+      "sku": "glbl-6869",
+      "status": "UNLISTED",
+      "providerId": "6869"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056417462",
+      "handle": "6870-bidon-flaber",
+      "sku": "glbl-6870",
+      "status": "UNLISTED",
+      "providerId": "6870"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056450230",
+      "handle": "6871-bidon-lecit",
+      "sku": "glbl-6871",
+      "status": "UNLISTED",
+      "providerId": "6871"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056482998",
+      "handle": "6872-bidon-rizbo",
+      "sku": "glbl-6872",
+      "status": "UNLISTED",
+      "providerId": "6872"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056515766",
+      "handle": "6873-bidon-hanicol",
+      "sku": "glbl-6873",
+      "status": "UNLISTED",
+      "providerId": "6873"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056548534",
+      "handle": "6874-bidon-solarix",
+      "sku": "glbl-6874",
+      "status": "UNLISTED",
+      "providerId": "6874"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056581302",
+      "handle": "6875-vaso-termico-lubon",
+      "sku": "glbl-6875",
+      "status": "UNLISTED",
+      "providerId": "6875"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056614070",
+      "handle": "6876-taza-termica-vanatin",
+      "sku": "glbl-6876",
+      "status": "UNLISTED",
+      "providerId": "6876"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056646838",
+      "handle": "6877-bidon-dropun",
+      "sku": "glbl-6877",
+      "status": "UNLISTED",
+      "providerId": "6877"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056712374",
+      "handle": "6878-bidon-rangler",
+      "sku": "glbl-6878",
+      "status": "UNLISTED",
+      "providerId": "6878"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056745142",
+      "handle": "6881-bidon-runtex",
+      "sku": "glbl-6881",
+      "status": "UNLISTED",
+      "providerId": "6881"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056777910",
+      "handle": "6883-bidon-raican",
+      "sku": "glbl-6883",
+      "status": "UNLISTED",
+      "providerId": "6883"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056810678",
+      "handle": "6886-boligrafo-puntero-zharu",
+      "sku": "glbl-6886",
+      "status": "UNLISTED",
+      "providerId": "6886"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056843446",
+      "handle": "6886-cl-boligrafo-puntero-zharu",
+      "sku": "glbl-6886-cl",
+      "status": "UNLISTED",
+      "providerId": "6886CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056876214",
+      "handle": "6887-set-cubiertos-corpax",
+      "sku": "glbl-6887",
+      "status": "UNLISTED",
+      "providerId": "6887"
+    },
+    {
+      "gid": "gid://shopify/Product/8746056908982",
+      "handle": "6889-caja-esterilizadora-uv-cargador-strey",
+      "sku": "glbl-6889",
+      "status": "UNLISTED",
+      "providerId": "6889"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057138358",
+      "handle": "6892-power-bank-kiubert",
+      "sku": "glbl-6892",
+      "status": "UNLISTED",
+      "providerId": "6892"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057171126",
+      "handle": "6894-cargador-makensy",
+      "sku": "glbl-6894",
+      "status": "UNLISTED",
+      "providerId": "6894"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057203894",
+      "handle": "6895-cargador-hatawey",
+      "sku": "glbl-6895",
+      "status": "UNLISTED",
+      "providerId": "6895"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057236662",
+      "handle": "6903-set-adornos-tilmex",
+      "sku": "glbl-6903",
+      "status": "UNLISTED",
+      "providerId": "6903"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057269430",
+      "handle": "6904-vela-aromatica-keylax",
+      "sku": "glbl-6904",
+      "status": "UNLISTED",
+      "providerId": "6904"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057334966",
+      "handle": "6905-adorno-carrigan",
+      "sku": "glbl-6905",
+      "status": "UNLISTED",
+      "providerId": "6905"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057367734",
+      "handle": "6907-calendario-perpetuo-gadner",
+      "sku": "glbl-6907",
+      "status": "UNLISTED",
+      "providerId": "6907"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057400502",
+      "handle": "6909-mochila-antirrobo-danium",
+      "sku": "glbl-6909",
+      "status": "UNLISTED",
+      "providerId": "6909"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057466038",
+      "handle": "6910-maletin-bakex",
+      "sku": "glbl-6910",
+      "status": "UNLISTED",
+      "providerId": "6910"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057597110",
+      "handle": "6911-funda-ordenador-portatil-krayon",
+      "sku": "glbl-6911",
+      "status": "UNLISTED",
+      "providerId": "6911"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057695414",
+      "handle": "6917-mochila-nevera-picnic-kazor",
+      "sku": "glbl-6917",
+      "status": "UNLISTED",
+      "providerId": "6917"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057728182",
+      "handle": "6919-trolley-dacrux",
+      "sku": "glbl-6919",
+      "status": "UNLISTED",
+      "providerId": "6919"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057760950",
+      "handle": "6922-auriculares-lattimer",
+      "sku": "glbl-6922",
+      "status": "UNLISTED",
+      "providerId": "6922"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057793718",
+      "handle": "6923-power-bank-vekmar",
+      "sku": "glbl-6923",
+      "status": "UNLISTED",
+      "providerId": "6923"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057826486",
+      "handle": "6924-cargador-stuart",
+      "sku": "glbl-6924",
+      "status": "UNLISTED",
+      "providerId": "6924"
+    },
+    {
+      "gid": "gid://shopify/Product/8746057990326",
+      "handle": "6925-cable-cargador-rusell",
+      "sku": "glbl-6925",
+      "status": "UNLISTED",
+      "providerId": "6925"
+    },
+    {
+      "gid": "gid://shopify/Product/8746058219702",
+      "handle": "6926-auriculares-vinzer",
+      "sku": "glbl-6926",
+      "status": "UNLISTED",
+      "providerId": "6926"
+    },
+    {
+      "gid": "gid://shopify/Product/8746058449078",
+      "handle": "6928-lapicero-multifuncion-sondur",
+      "sku": "glbl-6928",
+      "status": "UNLISTED",
+      "providerId": "6928"
+    },
+    {
+      "gid": "gid://shopify/Product/8746058678454",
+      "handle": "6929-cargador-brotox",
+      "sku": "glbl-6929",
+      "status": "UNLISTED",
+      "providerId": "6929"
+    },
+    {
+      "gid": "gid://shopify/Product/8746058907830",
+      "handle": "6930-altavoz-crapin",
+      "sku": "glbl-6930",
+      "status": "UNLISTED",
+      "providerId": "6930"
+    },
+    {
+      "gid": "gid://shopify/Product/8746059137206",
+      "handle": "6932-set-juegos-parchess",
+      "sku": "glbl-6932",
+      "status": "UNLISTED",
+      "providerId": "6932"
+    },
+    {
+      "gid": "gid://shopify/Product/8746059333814",
+      "handle": "6933-set-juegos-halin",
+      "sku": "glbl-6933",
+      "status": "UNLISTED",
+      "providerId": "6933"
+    },
+    {
+      "gid": "gid://shopify/Product/8746059563190",
+      "handle": "6934-gorro-daison",
+      "sku": "glbl-6934",
+      "status": "UNLISTED",
+      "providerId": "6934"
+    },
+    {
+      "gid": "gid://shopify/Product/8746059759798",
+      "handle": "6935-braga-omega",
+      "sku": "glbl-6935",
+      "status": "UNLISTED",
+      "providerId": "6935"
+    },
+    {
+      "gid": "gid://shopify/Product/8746059989174",
+      "handle": "6936-manta-karovix",
+      "sku": "glbl-6936",
+      "status": "UNLISTED",
+      "providerId": "6936"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060153014",
+      "handle": "6937-boligrafo-yusin",
+      "sku": "glbl-6937",
+      "status": "UNLISTED",
+      "providerId": "6937"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060185782",
+      "handle": "6938-boligrafo-puntero-zabox",
+      "sku": "glbl-6938",
+      "status": "UNLISTED",
+      "providerId": "6938"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060218550",
+      "handle": "6939-boligrafo-chiatox",
+      "sku": "glbl-6939",
+      "status": "UNLISTED",
+      "providerId": "6939"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060251318",
+      "handle": "6940-roller-tamirox",
+      "sku": "glbl-6940",
+      "status": "UNLISTED",
+      "providerId": "6940"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060284086",
+      "handle": "6941-boligrafo-roak",
+      "sku": "glbl-6941",
+      "status": "UNLISTED",
+      "providerId": "6941"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060316854",
+      "handle": "6942-estuche-palermo",
+      "sku": "glbl-6942",
+      "status": "UNLISTED",
+      "providerId": "6942"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060349622",
+      "handle": "6943-estuche-reiton",
+      "sku": "glbl-6943",
+      "status": "UNLISTED",
+      "providerId": "6943"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060382390",
+      "handle": "6944-organizador-soporte-tronser",
+      "sku": "glbl-6944",
+      "status": "UNLISTED",
+      "providerId": "6944"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060447926",
+      "handle": "6949-boligrafo-zircon",
+      "sku": "glbl-6949",
+      "status": "UNLISTED",
+      "providerId": "6949"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060513462",
+      "handle": "6950-set-quesos-pomel",
+      "sku": "glbl-6950",
+      "status": "UNLISTED",
+      "providerId": "6950"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060546230",
+      "handle": "6951-tabla-sisim",
+      "sku": "glbl-6951",
+      "status": "UNLISTED",
+      "providerId": "6951"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060578998",
+      "handle": "6952-enfriador-vipal",
+      "sku": "glbl-6952",
+      "status": "UNLISTED",
+      "providerId": "6952"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060611766",
+      "handle": "6954-delantal-rober",
+      "sku": "glbl-6954",
+      "status": "UNLISTED",
+      "providerId": "6954"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060644534",
+      "handle": "6955-identificador-sartal",
+      "sku": "glbl-6955",
+      "status": "UNLISTED",
+      "providerId": "6955"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060677302",
+      "handle": "6956-portafotos-liban",
+      "sku": "glbl-6956",
+      "status": "UNLISTED",
+      "providerId": "6956"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060710070",
+      "handle": "6957-portafotos-tapex",
+      "sku": "glbl-6957",
+      "status": "UNLISTED",
+      "providerId": "6957"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060742838",
+      "handle": "6967-balon-dulsek",
+      "sku": "glbl-6967",
+      "status": "UNLISTED",
+      "providerId": "6967"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060775606",
+      "handle": "6968-balon-lidok",
+      "sku": "glbl-6968",
+      "status": "UNLISTED",
+      "providerId": "6968"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060808374",
+      "handle": "6969-pelota-antiestres-chaiss",
+      "sku": "glbl-6969",
+      "status": "UNLISTED",
+      "providerId": "6969"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060841142",
+      "handle": "6970-cojin-rostel",
+      "sku": "glbl-6970",
+      "status": "UNLISTED",
+      "providerId": "6970"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060873910",
+      "handle": "6972-pulsera-sowel",
+      "sku": "glbl-6972",
+      "status": "UNLISTED",
+      "providerId": "6972"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060906678",
+      "handle": "6973-pulsera-broch",
+      "sku": "glbl-6973",
+      "status": "UNLISTED",
+      "providerId": "6973"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060939446",
+      "handle": "6975-gorra-desthin",
+      "sku": "glbl-6975",
+      "status": "UNLISTED",
+      "providerId": "6975"
+    },
+    {
+      "gid": "gid://shopify/Product/8746060972214",
+      "handle": "6976-mochila-stiff",
+      "sku": "glbl-6976",
+      "status": "UNLISTED",
+      "providerId": "6976"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061004982",
+      "handle": "6978-comba-panky",
+      "sku": "glbl-6978",
+      "status": "UNLISTED",
+      "providerId": "6978"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061037750",
+      "handle": "6979-cuerda-de-tension-rayden",
+      "sku": "glbl-6979",
+      "status": "UNLISTED",
+      "providerId": "6979"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061070518",
+      "handle": "6980-toalla-absorbente-slash",
+      "sku": "glbl-6980",
+      "status": "UNLISTED",
+      "providerId": "6980"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061103286",
+      "handle": "6981-mochila-stabby",
+      "sku": "glbl-6981",
+      "status": "UNLISTED",
+      "providerId": "6981"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061168822",
+      "handle": "6982-mochila-berny",
+      "sku": "glbl-6982",
+      "status": "UNLISTED",
+      "providerId": "6982"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061201590",
+      "handle": "6983-set-manicura-treisy",
+      "sku": "glbl-6983",
+      "status": "UNLISTED",
+      "providerId": "6983"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061234358",
+      "handle": "6986-estuche-yeimy",
+      "sku": "glbl-6986",
+      "status": "UNLISTED",
+      "providerId": "6986"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061267126",
+      "handle": "6987-mochila-maggie",
+      "sku": "glbl-6987",
+      "status": "UNLISTED",
+      "providerId": "6987"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061299894",
+      "handle": "6988-nevera-aitanax",
+      "sku": "glbl-6988",
+      "status": "UNLISTED",
+      "providerId": "6988"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061332662",
+      "handle": "6989-sacacorchos-abridor-flomek",
+      "sku": "glbl-6989",
+      "status": "UNLISTED",
+      "providerId": "6989"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061365430",
+      "handle": "6990-bolsa-yaiza-31-cm-x-8-cm-x-8-cm",
+      "sku": "glbl-6990",
+      "status": "UNLISTED",
+      "providerId": "6990"
+    },
+    {
+      "gid": "gid://shopify/Product/8746061398198",
+      "handle": "6991-enfriador-nohan",
+      "sku": "glbl-6991",
+      "status": "UNLISTED",
+      "providerId": "6991"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062184630",
+      "handle": "6993-set-vinos-noarek",
+      "sku": "glbl-6993",
+      "status": "UNLISTED",
+      "providerId": "6993"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062217398",
+      "handle": "6995-set-cubitos-laniax",
+      "sku": "glbl-6995",
+      "status": "UNLISTED",
+      "providerId": "6995"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062282934",
+      "handle": "6996-set-cubitos-holier",
+      "sku": "glbl-6996",
+      "status": "UNLISTED",
+      "providerId": "6996"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062315702",
+      "handle": "6998-tetera-talia",
+      "sku": "glbl-6998",
+      "status": "UNLISTED",
+      "providerId": "6998"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062348470",
+      "handle": "6999-taza-brant",
+      "sku": "glbl-6999",
+      "status": "UNLISTED",
+      "providerId": "6999"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062414006",
+      "handle": "7001-gafas-sol-bella",
+      "sku": "glbl-7001",
+      "status": "UNLISTED",
+      "providerId": "7001"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062479542",
+      "handle": "7003-gafas-sol-nino-spike",
+      "sku": "glbl-7003",
+      "status": "UNLISTED",
+      "providerId": "7003"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062512310",
+      "handle": "7087-trolley-rumax",
+      "sku": "glbl-7087",
+      "status": "UNLISTED",
+      "providerId": "7087"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062545078",
+      "handle": "7123-trolley-tugart",
+      "sku": "glbl-7123",
+      "status": "UNLISTED",
+      "providerId": "7123"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062577846",
+      "handle": "7153-paraguas-campbell",
+      "sku": "glbl-7153",
+      "status": "UNLISTED",
+      "providerId": "7153"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062610614",
+      "handle": "7154-paraguas-telfox",
+      "sku": "glbl-7154",
+      "status": "UNLISTED",
+      "providerId": "7154"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062643382",
+      "handle": "7157-paraguas-royal",
+      "sku": "glbl-7157",
+      "status": "UNLISTED",
+      "providerId": "7157"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062676150",
+      "handle": "7160-boligrafo-puntero-yago",
+      "sku": "glbl-7160",
+      "status": "UNLISTED",
+      "providerId": "7160"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062708918",
+      "handle": "7163-boligrafo-dayo",
+      "sku": "glbl-7163",
+      "status": "UNLISTED",
+      "providerId": "7163"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062741686",
+      "handle": "7166-roller-helox",
+      "sku": "glbl-7166",
+      "status": "UNLISTED",
+      "providerId": "7166"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062774454",
+      "handle": "7170-bidon-termo-kabol",
+      "sku": "glbl-7170",
+      "status": "UNLISTED",
+      "providerId": "7170"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062807222",
+      "handle": "7185-pendientes-moss",
+      "sku": "glbl-7185",
+      "status": "UNLISTED",
+      "providerId": "7185"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062839990",
+      "handle": "7236-set-lapices-sentel",
+      "sku": "glbl-7236",
+      "status": "UNLISTED",
+      "providerId": "7236"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062872758",
+      "handle": "7248-manta-kira",
+      "sku": "glbl-7248",
+      "status": "UNLISTED",
+      "providerId": "7248"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062905526",
+      "handle": "7248-cl-manta-kira",
+      "sku": "glbl-7248-cl",
+      "status": "UNLISTED",
+      "providerId": "7248CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062938294",
+      "handle": "7286-brujula-saida",
+      "sku": "glbl-7286",
+      "status": "UNLISTED",
+      "providerId": "7286"
+    },
+    {
+      "gid": "gid://shopify/Product/8746062971062",
+      "handle": "7291-multiherramienta-borth",
+      "sku": "glbl-7291",
+      "status": "UNLISTED",
+      "providerId": "7291"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063036598",
+      "handle": "7292-navaja-multiusos-klent",
+      "sku": "glbl-7292",
+      "status": "UNLISTED",
+      "providerId": "7292"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063102134",
+      "handle": "7294-set-nilka",
+      "sku": "glbl-7294",
+      "status": "UNLISTED",
+      "providerId": "7294"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063134902",
+      "handle": "7312-anillo-ajustable-helant",
+      "sku": "glbl-7312",
+      "status": "UNLISTED",
+      "providerId": "7312"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063167670",
+      "handle": "7313-anillo-ajustable-zook",
+      "sku": "glbl-7313",
+      "status": "UNLISTED",
+      "providerId": "7313"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063200438",
+      "handle": "7314-anillo-ajustable-hansok",
+      "sku": "glbl-7314",
+      "status": "UNLISTED",
+      "providerId": "7314"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063233206",
+      "handle": "7331-boligrafo-puntero-tech-2",
+      "sku": "glbl-7331",
+      "status": "UNLISTED",
+      "providerId": "7331"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063265974",
+      "handle": "7333-boligrafo-calais",
+      "sku": "glbl-7333",
+      "status": "UNLISTED",
+      "providerId": "7333"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063298742",
+      "handle": "7335-boligrafo-helmor",
+      "sku": "glbl-7335",
+      "status": "UNLISTED",
+      "providerId": "7335"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063331510",
+      "handle": "7344-altavoz-holsux",
+      "sku": "glbl-7344",
+      "status": "UNLISTED",
+      "providerId": "7344"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063364278",
+      "handle": "7353-boligrafo-sultik",
+      "sku": "glbl-7353",
+      "status": "UNLISTED",
+      "providerId": "7353"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063397046",
+      "handle": "7360-termo-thomson",
+      "sku": "glbl-7360",
+      "status": "UNLISTED",
+      "providerId": "7360"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063429814",
+      "handle": "7361-bidon-wilson",
+      "sku": "glbl-7361",
+      "status": "UNLISTED",
+      "providerId": "7361"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063462582",
+      "handle": "7362-mochila-kendrit",
+      "sku": "glbl-7362",
+      "status": "UNLISTED",
+      "providerId": "7362"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063495350",
+      "handle": "7363-maletin-mitchel",
+      "sku": "glbl-7363",
+      "status": "UNLISTED",
+      "providerId": "7363"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063528118",
+      "handle": "7364-funda-ordenador-portatil-dilon",
+      "sku": "glbl-7364",
+      "status": "UNLISTED",
+      "providerId": "7364"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063560886",
+      "handle": "7366-set-bailey-light",
+      "sku": "glbl-7366",
+      "status": "UNLISTED",
+      "providerId": "7366"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063593654",
+      "handle": "7367-boligrafo-bailey-light",
+      "sku": "glbl-7367",
+      "status": "UNLISTED",
+      "providerId": "7367"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063626422",
+      "handle": "7368-boligrafo-classic-click",
+      "sku": "glbl-7368",
+      "status": "UNLISTED",
+      "providerId": "7368"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063659190",
+      "handle": "7370-set-tengluk",
+      "sku": "glbl-7370",
+      "status": "UNLISTED",
+      "providerId": "7370"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063691958",
+      "handle": "7372-boligrafo-gordon",
+      "sku": "glbl-7372",
+      "status": "UNLISTED",
+      "providerId": "7372"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063724726",
+      "handle": "7373-mochila-trolley-gibut",
+      "sku": "glbl-7373",
+      "status": "UNLISTED",
+      "providerId": "7373"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063757494",
+      "handle": "7376-vaso-termico-reley",
+      "sku": "glbl-7376",
+      "status": "UNLISTED",
+      "providerId": "7376"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063790262",
+      "handle": "7377-bidon-termico-xegaz",
+      "sku": "glbl-7377",
+      "status": "UNLISTED",
+      "providerId": "7377"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063855798",
+      "handle": "7379-set-nimaly",
+      "sku": "glbl-7379",
+      "status": "UNLISTED",
+      "providerId": "7379"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063888566",
+      "handle": "7380-auriculares-trustal",
+      "sku": "glbl-7380",
+      "status": "UNLISTED",
+      "providerId": "7380"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063921334",
+      "handle": "7382-boligrafo-jotter-original",
+      "sku": "glbl-7382",
+      "status": "UNLISTED",
+      "providerId": "7382"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063954102",
+      "handle": "7383-boligrafo-jotter-original",
+      "sku": "glbl-7383",
+      "status": "UNLISTED",
+      "providerId": "7383"
+    },
+    {
+      "gid": "gid://shopify/Product/8746063986870",
+      "handle": "7384-boligrafo-jotter-core",
+      "sku": "glbl-7384",
+      "status": "UNLISTED",
+      "providerId": "7384"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064019638",
+      "handle": "7385-portaminas-jotter-core",
+      "sku": "glbl-7385",
+      "status": "UNLISTED",
+      "providerId": "7385"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064052406",
+      "handle": "7386-roller-vector-xl",
+      "sku": "glbl-7386",
+      "status": "UNLISTED",
+      "providerId": "7386"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064085174",
+      "handle": "7387-roller-im-essential",
+      "sku": "glbl-7387",
+      "status": "UNLISTED",
+      "providerId": "7387"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064117942",
+      "handle": "7388-boligrafo-im-achromatic",
+      "sku": "glbl-7388",
+      "status": "UNLISTED",
+      "providerId": "7388"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064150710",
+      "handle": "7389-roller-im-achromatic",
+      "sku": "glbl-7389",
+      "status": "UNLISTED",
+      "providerId": "7389"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064216246",
+      "handle": "7390-pluma-im-achromatic",
+      "sku": "glbl-7390",
+      "status": "UNLISTED",
+      "providerId": "7390"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064249014",
+      "handle": "7391-boligrafo-urban-twist",
+      "sku": "glbl-7391",
+      "status": "UNLISTED",
+      "providerId": "7391"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064314550",
+      "handle": "7392-mochila-ladian",
+      "sku": "glbl-7392",
+      "status": "UNLISTED",
+      "providerId": "7392"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064347318",
+      "handle": "7394-boligrafo-jotter-recycled",
+      "sku": "glbl-7394",
+      "status": "UNLISTED",
+      "providerId": "7394"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064380086",
+      "handle": "7395-boligrafo-jotter-recycled",
+      "sku": "glbl-7395",
+      "status": "UNLISTED",
+      "providerId": "7395"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064412854",
+      "handle": "7396-boligrafo-calais-white",
+      "sku": "glbl-7396",
+      "status": "UNLISTED",
+      "providerId": "7396"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064445622",
+      "handle": "7397-boligrafo-jotter-xl-monochrome",
+      "sku": "glbl-7397",
+      "status": "UNLISTED",
+      "providerId": "7397"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064478390",
+      "handle": "8006-camiseta-adulto-guim",
+      "sku": "glbl-8006",
+      "status": "UNLISTED",
+      "providerId": "8006"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064511158",
+      "handle": "8007-polo-adulto-troky",
+      "sku": "glbl-8007",
+      "status": "UNLISTED",
+      "providerId": "8007"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064543926",
+      "handle": "8009-polo-adulto-ment",
+      "sku": "glbl-8009",
+      "status": "UNLISTED",
+      "providerId": "8009"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064576694",
+      "handle": "8072-gorra-sport",
+      "sku": "glbl-8072",
+      "status": "UNLISTED",
+      "providerId": "8072"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064609462",
+      "handle": "8080-gorra-camuflaje-rambo",
+      "sku": "glbl-8080",
+      "status": "UNLISTED",
+      "providerId": "8080"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064642230",
+      "handle": "8085-sombrero-lua",
+      "sku": "glbl-8085",
+      "status": "UNLISTED",
+      "providerId": "8085"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064674998",
+      "handle": "8086-sombrero-vita",
+      "sku": "glbl-8086",
+      "status": "UNLISTED",
+      "providerId": "8086"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064707766",
+      "handle": "8088-sombrero-filagarchado",
+      "sku": "glbl-8088",
+      "status": "UNLISTED",
+      "providerId": "8088"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064740534",
+      "handle": "8096-abanico-tela",
+      "sku": "glbl-8096",
+      "status": "UNLISTED",
+      "providerId": "8096"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064773302",
+      "handle": "8097-abanico-madera",
+      "sku": "glbl-8097",
+      "status": "UNLISTED",
+      "providerId": "8097"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064838838",
+      "handle": "8100-parasol-fussion",
+      "sku": "glbl-8100",
+      "status": "UNLISTED",
+      "providerId": "8100"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064871606",
+      "handle": "8232-navaja-acer",
+      "sku": "glbl-8232",
+      "status": "UNLISTED",
+      "providerId": "8232"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064904374",
+      "handle": "8235-navaja-woon",
+      "sku": "glbl-8235",
+      "status": "UNLISTED",
+      "providerId": "8235"
+    },
+    {
+      "gid": "gid://shopify/Product/8746064969910",
+      "handle": "8530-lupa-cuentahilos-mauran-7-x",
+      "sku": "glbl-8530",
+      "status": "UNLISTED",
+      "providerId": "8530"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065002678",
+      "handle": "8534-set-herramientas-vizcaya",
+      "sku": "glbl-8534",
+      "status": "UNLISTED",
+      "providerId": "8534"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065100982",
+      "handle": "8538-gorro-marvin",
+      "sku": "glbl-8538",
+      "status": "UNLISTED",
+      "providerId": "8538"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065133750",
+      "handle": "8584-caja-lapices-boys",
+      "sku": "glbl-8584",
+      "status": "UNLISTED",
+      "providerId": "8584"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065166518",
+      "handle": "8587-lapiz-godiva",
+      "sku": "glbl-8587",
+      "status": "UNLISTED",
+      "providerId": "8587"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065199286",
+      "handle": "8622-gorro-papa-noel",
+      "sku": "glbl-8622",
+      "status": "UNLISTED",
+      "providerId": "8622"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065232054",
+      "handle": "8652-portadocumentos-milan",
+      "sku": "glbl-8652",
+      "status": "UNLISTED",
+      "providerId": "8652"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065264822",
+      "handle": "8719-caja-ceras-pichi",
+      "sku": "glbl-8719",
+      "status": "UNLISTED",
+      "providerId": "8719"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065297590",
+      "handle": "8722-set-aladin",
+      "sku": "glbl-8722",
+      "status": "UNLISTED",
+      "providerId": "8722"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065330358",
+      "handle": "8774-mano-animacion-maracan",
+      "sku": "glbl-8774",
+      "status": "UNLISTED",
+      "providerId": "8774"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065395894",
+      "handle": "8781-pastillero-aspi",
+      "sku": "glbl-8781",
+      "status": "UNLISTED",
+      "providerId": "8781"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065428662",
+      "handle": "8850-juegos-habilidad-carlo",
+      "sku": "glbl-8850",
+      "status": "UNLISTED",
+      "providerId": "8850"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065461430",
+      "handle": "8863-abanico-folklore",
+      "sku": "glbl-8863",
+      "status": "UNLISTED",
+      "providerId": "8863"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065494198",
+      "handle": "8876-lapiz-carpintero",
+      "sku": "glbl-8876",
+      "status": "UNLISTED",
+      "providerId": "8876"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065526966",
+      "handle": "8884-chanclas-salti",
+      "sku": "glbl-8884",
+      "status": "UNLISTED",
+      "providerId": "8884"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065559734",
+      "handle": "9012-mochila-discovery",
+      "sku": "glbl-9012",
+      "status": "UNLISTED",
+      "providerId": "9012"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065625270",
+      "handle": "9063-manopla-piper",
+      "sku": "glbl-9063",
+      "status": "UNLISTED",
+      "providerId": "9063"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065658038",
+      "handle": "9066-gorro-reversible-nesy",
+      "sku": "glbl-9066",
+      "status": "UNLISTED",
+      "providerId": "9066"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065690806",
+      "handle": "9124-parasol-jumbo",
+      "sku": "glbl-9124",
+      "status": "UNLISTED",
+      "providerId": "9124"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065723574",
+      "handle": "9146-bolso-novo",
+      "sku": "glbl-9146",
+      "status": "UNLISTED",
+      "providerId": "9146"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065756342",
+      "handle": "9147-neceser-britney",
+      "sku": "glbl-9147",
+      "status": "UNLISTED",
+      "providerId": "9147"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065821878",
+      "handle": "9169-identificador-ifem",
+      "sku": "glbl-9169",
+      "status": "UNLISTED",
+      "providerId": "9169"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065854646",
+      "handle": "9188-portadocumentos-viaje-lisboa",
+      "sku": "glbl-9188",
+      "status": "UNLISTED",
+      "providerId": "9188"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065887414",
+      "handle": "9195-sombrero-splash",
+      "sku": "glbl-9195",
+      "status": "UNLISTED",
+      "providerId": "9195"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065920182",
+      "handle": "9212-bandana-garfy",
+      "sku": "glbl-9212",
+      "status": "UNLISTED",
+      "providerId": "9212"
+    },
+    {
+      "gid": "gid://shopify/Product/8746065952950",
+      "handle": "9215-paraguas-santy",
+      "sku": "glbl-9215",
+      "status": "UNLISTED",
+      "providerId": "9215"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066084022",
+      "handle": "9301-reloj-prego",
+      "sku": "glbl-9301",
+      "status": "UNLISTED",
+      "providerId": "9301"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066116790",
+      "handle": "9316-salvamantel-jakarta",
+      "sku": "glbl-9316",
+      "status": "UNLISTED",
+      "providerId": "9316"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066149558",
+      "handle": "9321-minipuzzle-mazinger",
+      "sku": "glbl-9321",
+      "status": "UNLISTED",
+      "providerId": "9321"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066182326",
+      "handle": "9335-gorro-safari",
+      "sku": "glbl-9335",
+      "status": "UNLISTED",
+      "providerId": "9335"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066215094",
+      "handle": "9343-chanclas-brasileira",
+      "sku": "glbl-9343",
+      "status": "UNLISTED",
+      "providerId": "9343"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066247862",
+      "handle": "9417-colchoneta-wave",
+      "sku": "glbl-9417",
+      "status": "UNLISTED",
+      "providerId": "9417"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066280630",
+      "handle": "9459-taza-cotes",
+      "sku": "glbl-9459",
+      "status": "UNLISTED",
+      "providerId": "9459"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066313398",
+      "handle": "9482-cl-lapiz-pent",
+      "sku": "glbl-9482-cl",
+      "status": "UNLISTED",
+      "providerId": "9482CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066346166",
+      "handle": "9486-poncho-montello",
+      "sku": "glbl-9486",
+      "status": "UNLISTED",
+      "providerId": "9486"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066378934",
+      "handle": "9537-figuras-fantasy",
+      "sku": "glbl-9537",
+      "status": "UNLISTED",
+      "providerId": "9537"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066477238",
+      "handle": "9543-cinta-metrica-siluet",
+      "sku": "glbl-9543",
+      "status": "UNLISTED",
+      "providerId": "9543"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066510006",
+      "handle": "9550-pulsera-reflective",
+      "sku": "glbl-9550",
+      "status": "UNLISTED",
+      "providerId": "9550"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066542774",
+      "handle": "9554-botellero-conde",
+      "sku": "glbl-9554",
+      "status": "UNLISTED",
+      "providerId": "9554"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066575542",
+      "handle": "9562-navaja-campana",
+      "sku": "glbl-9562",
+      "status": "UNLISTED",
+      "providerId": "9562"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066608310",
+      "handle": "9566-banda-animacion-oe",
+      "sku": "glbl-9566",
+      "status": "UNLISTED",
+      "providerId": "9566"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066641078",
+      "handle": "9574-calculadora-myd",
+      "sku": "glbl-9574",
+      "status": "UNLISTED",
+      "providerId": "9574"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066673846",
+      "handle": "9587-carpeta-neco",
+      "sku": "glbl-9587",
+      "status": "UNLISTED",
+      "providerId": "9587"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066706614",
+      "handle": "9589-almohadilla-cancun",
+      "sku": "glbl-9589",
+      "status": "UNLISTED",
+      "providerId": "9589"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066739382",
+      "handle": "9663-boligrafo-gallery",
+      "sku": "glbl-9663",
+      "status": "UNLISTED",
+      "providerId": "9663"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066772150",
+      "handle": "9664-mano-animacion-hogan",
+      "sku": "glbl-9664",
+      "status": "UNLISTED",
+      "providerId": "9664"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066837686",
+      "handle": "9670-avioneta-baron",
+      "sku": "glbl-9670",
+      "status": "UNLISTED",
+      "providerId": "9670"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066870454",
+      "handle": "9678-gorra-saigon",
+      "sku": "glbl-9678",
+      "status": "UNLISTED",
+      "providerId": "9678"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066935990",
+      "handle": "9691-enfriador-nuisant",
+      "sku": "glbl-9691",
+      "status": "UNLISTED",
+      "providerId": "9691"
+    },
+    {
+      "gid": "gid://shopify/Product/8746066968758",
+      "handle": "9705-visera-sunday",
+      "sku": "glbl-9705",
+      "status": "UNLISTED",
+      "providerId": "9705"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067001526",
+      "handle": "9718-vela-aromatica-shiva",
+      "sku": "glbl-9718",
+      "status": "UNLISTED",
+      "providerId": "9718"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067034294",
+      "handle": "9727-mochila-bass",
+      "sku": "glbl-9727",
+      "status": "UNLISTED",
+      "providerId": "9727"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067099830",
+      "handle": "9728-bolsa-bread-58-cm-x-20-cm",
+      "sku": "glbl-9728",
+      "status": "UNLISTED",
+      "providerId": "9728"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067165366",
+      "handle": "9735-linterna-doctor",
+      "sku": "glbl-9735",
+      "status": "UNLISTED",
+      "providerId": "9735"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067198134",
+      "handle": "9736-calculadora-ozone",
+      "sku": "glbl-9736",
+      "status": "UNLISTED",
+      "providerId": "9736"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067230902",
+      "handle": "9740-pin-lazo-solidario",
+      "sku": "glbl-9740",
+      "status": "UNLISTED",
+      "providerId": "9740"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067263670",
+      "handle": "9751-portadocumentos-join",
+      "sku": "glbl-9751",
+      "status": "UNLISTED",
+      "providerId": "9751"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067296438",
+      "handle": "9771-bolsa-recycle-38-cm-x-38-cm-x-125-cm",
+      "sku": "glbl-9771",
+      "status": "UNLISTED",
+      "providerId": "9771"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067329206",
+      "handle": "9771-cl-bolsa-recycle-38-cm-x-38-cm-x-125-cm",
+      "sku": "glbl-9771-cl",
+      "status": "UNLISTED",
+      "providerId": "9771CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067394742",
+      "handle": "9774-escalimetro-thirty",
+      "sku": "glbl-9774",
+      "status": "UNLISTED",
+      "providerId": "9774"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067427510",
+      "handle": "9799-cl-mascara-frio-calm",
+      "sku": "glbl-9799-cl",
+      "status": "UNLISTED",
+      "providerId": "9799CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067460278",
+      "handle": "9800-mascara-viaje-asleep",
+      "sku": "glbl-9800",
+      "status": "UNLISTED",
+      "providerId": "9800"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067493046",
+      "handle": "9830-caja-lapices-garten",
+      "sku": "glbl-9830",
+      "status": "UNLISTED",
+      "providerId": "9830"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067525814",
+      "handle": "9831-caja-ceras-tune",
+      "sku": "glbl-9831",
+      "status": "UNLISTED",
+      "providerId": "9831"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067558582",
+      "handle": "9848-bolsa-helena-405-cm-x-375-cm",
+      "sku": "glbl-9848",
+      "status": "UNLISTED",
+      "providerId": "9848"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067591350",
+      "handle": "9850-alfombrilla-gong",
+      "sku": "glbl-9850",
+      "status": "UNLISTED",
+      "providerId": "9850"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067624118",
+      "handle": "9855-mininavaja-multiusos-castilla",
+      "sku": "glbl-9855",
+      "status": "UNLISTED",
+      "providerId": "9855"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067656886",
+      "handle": "9860-chanclas-caiman",
+      "sku": "glbl-9860",
+      "status": "UNLISTED",
+      "providerId": "9860"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067689654",
+      "handle": "9860-cl-chanclas-caiman",
+      "sku": "glbl-9860-cl",
+      "status": "UNLISTED",
+      "providerId": "9860CL"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067722422",
+      "handle": "9862-impermeable-hips",
+      "sku": "glbl-9862",
+      "status": "UNLISTED",
+      "providerId": "9862"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067755190",
+      "handle": "9885-lapiz-tundra",
+      "sku": "glbl-9885",
+      "status": "UNLISTED",
+      "providerId": "9885"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067787958",
+      "handle": "9891-llavero-peluche-tedchain",
+      "sku": "glbl-9891",
+      "status": "UNLISTED",
+      "providerId": "9891"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067820726",
+      "handle": "9961-colchoneta-pumper",
+      "sku": "glbl-9961",
+      "status": "UNLISTED",
+      "providerId": "9961"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067853494",
+      "handle": "9963-sillon-reset",
+      "sku": "glbl-9963",
+      "status": "UNLISTED",
+      "providerId": "9963"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067919030",
+      "handle": "9964-pelota-niki",
+      "sku": "glbl-9964",
+      "status": "UNLISTED",
+      "providerId": "9964"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067951798",
+      "handle": "9976-estuche-tage",
+      "sku": "glbl-9976",
+      "status": "UNLISTED",
+      "providerId": "9976"
+    },
+    {
+      "gid": "gid://shopify/Product/8746067984566",
+      "handle": "9993-gafas-sol-premia",
+      "sku": "glbl-9993",
+      "status": "UNLISTED",
+      "providerId": "9993"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068017334",
+      "handle": "9994-funda-milla",
+      "sku": "glbl-9994",
+      "status": "UNLISTED",
+      "providerId": "9994"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068050102",
+      "handle": "ap-1011-pendrive-ap-1011",
+      "sku": "glbl-ap-1011",
+      "status": "UNLISTED",
+      "providerId": "AP1011"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068082870",
+      "handle": "ap-1011-3-pendrive-ap-10113",
+      "sku": "glbl-ap-1011-3",
+      "status": "UNLISTED",
+      "providerId": "AP1011-3"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068115638",
+      "handle": "ap-1012-pendrive-ap-1012",
+      "sku": "glbl-ap-1012",
+      "status": "UNLISTED",
+      "providerId": "AP1012"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068148406",
+      "handle": "ap-1015-pendrive-ap-1015",
+      "sku": "glbl-ap-1015",
+      "status": "UNLISTED",
+      "providerId": "AP1015"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068181174",
+      "handle": "ap-1017-pendrive-ap-1017",
+      "sku": "glbl-ap-1017",
+      "status": "UNLISTED",
+      "providerId": "AP1017"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068213942",
+      "handle": "ap-1019-pendrive-ap-1019",
+      "sku": "glbl-ap-1019",
+      "status": "UNLISTED",
+      "providerId": "AP1019"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068246710",
+      "handle": "ap-1021-pendrive-ap-1021",
+      "sku": "glbl-ap-1021",
+      "status": "UNLISTED",
+      "providerId": "AP1021"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068279478",
+      "handle": "ap-1027-pendrive-ap-1027",
+      "sku": "glbl-ap-1027",
+      "status": "UNLISTED",
+      "providerId": "AP1027"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068312246",
+      "handle": "ap-1034-pendrive-ap-1034",
+      "sku": "glbl-ap-1034",
+      "status": "UNLISTED",
+      "providerId": "AP1034"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068345014",
+      "handle": "ap-1036-pendrive-ap-1036",
+      "sku": "glbl-ap-1036",
+      "status": "UNLISTED",
+      "providerId": "AP1036"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068377782",
+      "handle": "ap-1044-pendrive-ap-1044",
+      "sku": "glbl-ap-1044",
+      "status": "UNLISTED",
+      "providerId": "AP1044"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068410550",
+      "handle": "ap-1045-pendrive-ap-1045",
+      "sku": "glbl-ap-1045",
+      "status": "UNLISTED",
+      "providerId": "AP1045"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068443318",
+      "handle": "ap-1046-pendrive-ap-1046",
+      "sku": "glbl-ap-1046",
+      "status": "UNLISTED",
+      "providerId": "AP1046"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068476086",
+      "handle": "ap-1046-3-pendrive-ap-10463",
+      "sku": "glbl-ap-1046-3",
+      "status": "UNLISTED",
+      "providerId": "AP1046-3"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068508854",
+      "handle": "ap-1048-pendrive-ap-1048",
+      "sku": "glbl-ap-1048",
+      "status": "UNLISTED",
+      "providerId": "AP1048"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068541622",
+      "handle": "ap-1049-pendrive-ap-1049",
+      "sku": "glbl-ap-1049",
+      "status": "UNLISTED",
+      "providerId": "AP1049"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068574390",
+      "handle": "ap-1050-pendrive-ap-1050",
+      "sku": "glbl-ap-1050",
+      "status": "UNLISTED",
+      "providerId": "AP1050"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068607158",
+      "handle": "ap-1051-pendrive-ap-1051",
+      "sku": "glbl-ap-1051",
+      "status": "UNLISTED",
+      "providerId": "AP1051"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068639926",
+      "handle": "ap-1053-pendrive-ap-1053",
+      "sku": "glbl-ap-1053",
+      "status": "UNLISTED",
+      "providerId": "AP1053"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068672694",
+      "handle": "ap-1055-pendrive-ap-1055",
+      "sku": "glbl-ap-1055",
+      "status": "UNLISTED",
+      "providerId": "AP1055"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068705462",
+      "handle": "ap-1068-pendrive-ap-1068",
+      "sku": "glbl-ap-1068",
+      "status": "UNLISTED",
+      "providerId": "AP1068"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068738230",
+      "handle": "ap-1071-pendrive-ap-1071",
+      "sku": "glbl-ap-1071",
+      "status": "UNLISTED",
+      "providerId": "AP1071"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068770998",
+      "handle": "ap-1074-otg-pendrive-ap-1074-otg",
+      "sku": "glbl-ap-1074-otg",
+      "status": "UNLISTED",
+      "providerId": "AP1074-OTG"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068803766",
+      "handle": "ap-1084-otg-pendrive-ap-1084-otg",
+      "sku": "glbl-ap-1084-otg",
+      "status": "UNLISTED",
+      "providerId": "AP1084-OTG"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068836534",
+      "handle": "ap-1088-pendrive-ap-1088",
+      "sku": "glbl-ap-1088",
+      "status": "UNLISTED",
+      "providerId": "AP1088"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068869302",
+      "handle": "ap-1089-pendrive-ap-1089",
+      "sku": "glbl-ap-1089",
+      "status": "UNLISTED",
+      "providerId": "AP1089"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068902070",
+      "handle": "ap-1091-pendrive-ap-1091",
+      "sku": "glbl-ap-1091",
+      "status": "UNLISTED",
+      "providerId": "AP1091"
+    },
+    {
+      "gid": "gid://shopify/Product/8746068967606",
+      "handle": "prcat-25-cl-catalogo-general-2025",
+      "sku": "glbl-prcat-25-cl",
+      "status": "UNLISTED",
+      "providerId": "PRCAT25CL"
+    }
+  ]
+}
