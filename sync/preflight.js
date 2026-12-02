@@ -5,6 +5,7 @@
 //   node sync/preflight.js --require-dev       # fail (not just warn) if the store is not a development store
 // Never prints the token. Makes only read queries; nothing is created or changed.
 const path = require('path');
+const { tokenMode } = require('./shopify-token');
 
 const REQUIRED_SCOPES = ['write_products', 'write_inventory', 'write_files'];
 const IMPL = { read_products: 'write_products', read_inventory: 'write_inventory', read_files: 'write_files' }; // write implies read
@@ -50,6 +51,11 @@ async function runPreflight(client, env, { requireDev = false } = {}) {
     else if (dev === false) results.push((requireDev ? fail : warn)('Store type', `NOT a development store (${shop.plan.displayName}). Writes here are real.`));
     else results.push(warn('Store type', 'could not tell whether this is a development store.'));
   }
+
+  const mode = tokenMode(env);
+  results.push(mode === 'managed' ? ok('Token', 'renewed automatically from SHOPIFY_CLIENT_ID / SHOPIFY_CLIENT_SECRET')
+    : mode === 'static' ? warn('Token', 'static SHOPIFY_STORE_TOKEN: it will not be renewed. Dev Dashboard tokens expire after ~24 h; set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET for automatic renewal.')
+    : fail('Token', 'no credentials: set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET.'));
 
   results.push(await check('API version', async () => {
     const v = env.SHOPIFY_API_VERSION;

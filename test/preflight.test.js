@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { runPreflight, parseArgs } = require('../sync/preflight');
 
-const ENV = { SHOPIFY_STORE_DOMAIN: 'dev.myshopify.com', SHOPIFY_LOCATION_ID: '123', SHOPIFY_API_VERSION: '2026-01' };
+const ENV = { SHOPIFY_CLIENT_ID: 'id', SHOPIFY_CLIENT_SECRET: 's', SHOPIFY_STORE_DOMAIN: 'dev.myshopify.com', SHOPIFY_LOCATION_ID: '123', SHOPIFY_API_VERSION: '2026-01' };
 
 /** A fake Shopify that answers each preflight query; `over` replaces individual answers or makes them throw. */
 function fake(over = {}) {
@@ -24,7 +24,7 @@ const byName = (results) => Object.fromEntries(results.map((r) => [r.name, r]));
 
 test('a correctly prepared development store passes every check', async () => {
   const r = await runPreflight(fake(), ENV);
-  assert.deepStrictEqual(r.map((x) => x.status), ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']);
+  assert.deepStrictEqual(r.map((x) => x.status), ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']);
   assert.ok(r.every((x) => !('extra' in x)), 'internal fields are not leaked');
 });
 
@@ -73,6 +73,13 @@ test('an unsupported API version fails and names the supported ones', async () =
   assert.match(r['API version'].detail, /2026-01, 2026-10/);
   assert.strictEqual(byName(await runPreflight(fake(), { ...ENV, SHOPIFY_API_VERSION: 'nope' }))['API version'].status, 'fail');
   assert.strictEqual(byName(await runPreflight(fake(), ENV))['API version'].status, 'ok');
+});
+
+test('a static token is flagged as not renewable', async () => {
+  const { SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET, ...rest } = ENV;
+  const r = byName(await runPreflight(fake(), { ...rest, SHOPIFY_STORE_TOKEN: 'shpat_x' }));
+  assert.strictEqual(r.Token.status, 'warn');
+  assert.strictEqual(byName(await runPreflight(fake(), rest)).Token.status, 'fail');
 });
 
 test('parseArgs', () => {

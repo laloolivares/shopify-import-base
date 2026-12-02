@@ -78,8 +78,9 @@ Heads-up: `productSet` **replaces** a product's tags, so tags added by hand in S
 ### Testing against a development store
 1. Create the dev store (country Chile, currency CLP) and a Dev Dashboard app with scopes `write_products`, `write_inventory`, `write_files` (and `write_locations`); release it and install it on the store.
 2. Put `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `SHOPIFY_LOCATION_ID`, `SHOPIFY_API_VERSION` in `.env.dev`, then `cp .env.dev .env`. Keep production credentials only in `.env.prod` / on the VPS.
-3. `node sync/get-token.js --env .env.dev --env .env` exchanges the Client ID/secret for an access token and saves it (never printed). These tokens expire after ~24 h: run it again to refresh. Refuses `*prod*` files unless `--allow-prod`.
-4. `node sync/preflight.js --require-dev` (read-only) checks the store, currency, granted scopes, location id and the `custom.product_category` metafield definition, and refuses to call a non-development store ready.
+3. **Tokens renew themselves.** With `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` set, every script and the dashboard request an Admin API token on demand (client credentials grant, ~24 h lifetime), keep it in `data/shopify-token.json` (mode 600, shared by all processes of the `sync` user, safe to delete) and renew it before it expires or when Shopify answers 401. No `SHOPIFY_STORE_TOKEN` is needed; if one is present it is only a fallback when the exchange fails. A legacy permanent token (only `SHOPIFY_STORE_TOKEN`) keeps working unchanged. `SHOPIFY_TOKEN_CACHE` overrides the cache path.
+   `node sync/get-token.js --env .env.dev` is only a manual check of the credentials (`--no-write` to not save anything). It refuses `*prod*` files unless `--allow-prod`.
+4. `node sync/preflight.js --require-dev` (read-only) checks the store, currency, token mode, API version (must be one Shopify still supports), granted scopes, location id and the `custom.product_category` metafield definition, and refuses to call a non-development store ready.
 
 ### Importar productos desde un archivo (CSV / Excel)
 The client uploads a file at `/imports` in the dashboard: **upload → preview → confirm → result → (optional) rollback**.

@@ -11,9 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
-
-// Credentials are only ever sent to a real <name>.myshopify.com host (never to an arbitrary URL from a file).
-const DOMAIN_RE = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/;
+const { DOMAIN_RE, exchangeToken } = require('./shopify-token');
 
 /** Replaces `KEY=...` in an env file's text, or appends it. Other lines are left untouched. */
 function setEnvVar(text, key, value) {
@@ -21,29 +19,6 @@ function setEnvVar(text, key, value) {
   const re = new RegExp(`^\\s*(?:export\\s+)?${key}\\s*=.*$`, 'm');
   if (re.test(text)) return text.replace(re, line);
   return text + (text === '' || text.endsWith('\n') ? '' : '\n') + line + '\n';
-}
-
-/** @returns {Promise<{ token: string, scopes: string[], expiresIn: number|null }>} */
-async function exchangeToken(domain, clientId, clientSecret, fetchImpl = fetch) {
-  if (!DOMAIN_RE.test(domain)) throw new Error(`SHOPIFY_STORE_DOMAIN must look like <store>.myshopify.com (got "${domain}").`);
-  const res = await fetchImpl(`https://${domain}/admin/oauth/access_token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: clientSecret }),
-    signal: AbortSignal.timeout(15000),
-  });
-  let body = null;
-  try { body = await res.json(); } catch (_) { /* not JSON */ }
-  if (!res.ok || !body || typeof body.access_token !== 'string') {
-    // only Shopify's own error fields are shown; never the request (it holds the secret)
-    const why = body && (body.error_description || body.error) ? `${body.error || ''} ${body.error_description || ''}`.trim() : `HTTP ${res.status}`;
-    throw new Error(`Shopify did not return a token: ${why}`);
-  }
-  return {
-    token: body.access_token,
-    scopes: String(body.scope || '').split(',').map((s) => s.trim()).filter(Boolean),
-    expiresIn: typeof body.expires_in === 'number' ? body.expires_in : null,
-  };
 }
 
 function writeEnvFile(file, text) {

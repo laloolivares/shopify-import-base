@@ -2,14 +2,25 @@
 // throws on any error, retries throttling / 5xx, and paces by GraphQL cost.
 const { createAdminApiClient } = require('@shopify/admin-api-client');
 const { sleep, requireEnv } = require('./utils');
+const { createTokenProvider } = require('./shopify-token');
 
-function createShopifyClient({ maxRetries = 5 } = {}) {
-  requireEnv('SHOPIFY_STORE_DOMAIN', 'SHOPIFY_API_VERSION', 'SHOPIFY_STORE_TOKEN');
-  const client = createAdminApiClient({
-    storeDomain: process.env.SHOPIFY_STORE_DOMAIN,
-    apiVersion: process.env.SHOPIFY_API_VERSION,
-    accessToken: process.env.SHOPIFY_STORE_TOKEN,
-  });
+/** opts: maxRetries; tokens / createAdmin are injectable for tests. */
+function createShopifyClient({ maxRetries = 5, tokens, createAdmin = createAdminApiClient } = {}) {
+  requireEnv('SHOPIFY_STORE_DOMAIN', 'SHOPIFY_API_VERSION');
+  tokens = tokens || createTokenProvider(); // throws a clear message when no credentials are configured
+
+  // admin-api-client takes a fixed token, so it is rebuilt whenever the (renewed) token changes
+  let admin = null;
+  let adminToken = null;
+  async function getAdmin() {
+    const token = await tokens.get();
+    if (!admin || token !== adminToken) {
+      admin = createAdmin({ storeDomain: process.env.SHOPIFY_STORE_DOMAIN, apiVersion: process.env.SHOPIFY_API_VERSION, accessToken: token });
+      adminToken = token;
+    }
+    return admin;
+  }
+  const isUnauthorized = (res) => !!(res.errors && res.errors.networkStatusCode === 401);
 
   let lastCost = null; // extensions.cost from the previous call
 
@@ -34,18 +45,21 @@ function createShopifyClient({ maxRetries = 5 } = {}) {
    */
   async function request(query, variables) {
     let attempt = 0;
+    let reauthed = false;
     for (;;) {
       await pace();
       let res;
       try {
-        res = await client.request(query, { variables });
+        res = await (await getAdmin()).request(query, { variables });
       } catch (err) {
+        if (!reauthed && err && err.status === 401 && tokens.mode === 'managed') { reauthed = true; tokens.invalidate(); continue; }
         if (attempt++ >= maxRetries) throw err;
         await sleep(Math.min(30000, 1000 * 2 ** attempt));
         continue;
       }
       if (res.extensions && res.extensions.cost) lastCost = res.extensions.cost;
       if (res.errors) {
+        if (!reauthed && isUnauthorized(res) && tokens.mode === 'managed') { reauthed = true; tokens.invalidate(); continue; } // renew once, then retry
         if (isThrottled(res) && attempt++ < maxRetries) {
           await sleep(Math.min(30000, 1000 * 2 ** attempt));
           continue;
