@@ -7,7 +7,10 @@
 const path = require('path');
 const { tokenMode, exchangeToken } = require('./shopify-token');
 
-const REQUIRED_SCOPES = ['write_products', 'write_inventory', 'write_files'];
+const REQUIRED_SCOPES = ['write_products', 'write_inventory'];
+// write_files is only needed to upload image *files* (the ZIP of the dashboard's file import). Provider syncs send image URLs
+// inside productSet, which works with write_products alone (the legacy importers did exactly that).
+const OPTIONAL_SCOPES = { write_files: 'the dashboard file import can not upload a ZIP of images (image URLs still work)' };
 const IMPL = { read_products: 'write_products', read_inventory: 'write_inventory', read_files: 'write_files' }; // write implies read
 
 const Q_SHOP = `query preflightShop { shop { name myshopifyDomain currencyCode plan { displayName partnerDevelopment } } }`;
@@ -88,8 +91,10 @@ async function runPreflight(client, env, { requireDev = false, exchange = exchan
     const have = new Set(data.currentAppInstallation.accessScopes.map((s) => s.handle));
     for (const [read, write] of Object.entries(IMPL)) if (have.has(write)) have.add(read);
     const missing = REQUIRED_SCOPES.filter((s) => !have.has(s));
-    return missing.length ? fail('Scopes', `missing ${missing.join(', ')}. Add them to the app, release a new version and reinstall.`)
-      : ok('Scopes', [...have].filter((h) => !h.startsWith('read_')).sort().join(', '));
+    if (missing.length) return fail('Scopes', `missing ${missing.join(', ')}. Add them to the app, release a new version and reinstall.`);
+    const lacking = Object.keys(OPTIONAL_SCOPES).filter((k) => !have.has(k));
+    const list = [...have].filter((h) => !h.startsWith('read_')).sort().join(', ');
+    return lacking.length ? warn('Scopes', `${list}. Without ${lacking.join(', ')}: ${lacking.map((k) => OPTIONAL_SCOPES[k]).join('; ')}.`) : ok('Scopes', list);
   }));
 
   results.push(await check('Location', async () => {
@@ -139,4 +144,4 @@ async function main() {
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
 
-module.exports = { runPreflight, parseArgs, REQUIRED_SCOPES };
+module.exports = { runPreflight, parseArgs, REQUIRED_SCOPES, OPTIONAL_SCOPES };

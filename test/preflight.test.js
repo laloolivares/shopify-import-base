@@ -38,7 +38,7 @@ test('missing scopes, location and metafield definition are each reported (and i
     preflightMetafield: { metafieldDefinitions: { nodes: [] } },
   }), ENV));
   assert.strictEqual(r.Scopes.status, 'fail');
-  assert.match(r.Scopes.detail, /write_inventory, write_files/);
+  assert.match(r.Scopes.detail, /missing write_inventory/);
   assert.strictEqual(r.Location.status, 'fail');
   assert.match(r.Location.detail, /no location with id 123/);
   assert.strictEqual(r['Metafield definition'].status, 'fail');
@@ -76,6 +76,13 @@ test('an unsupported API version fails and names the supported ones', async () =
   assert.match(r['API version'].detail, /2026-01, 2026-10/);
   assert.strictEqual(byName(await run(fake(), { ...ENV, SHOPIFY_API_VERSION: 'nope' }))['API version'].status, 'fail');
   assert.strictEqual(byName(await run(fake(), ENV))['API version'].status, 'ok');
+});
+
+test('write_files is optional: without it only a warning is shown (URL images need write_products only)', async () => {
+  const noFiles = fake({ preflightScopes: { currentAppInstallation: { accessScopes: [{ handle: 'write_products' }, { handle: 'write_inventory' }] } } });
+  const r = byName(await run(noFiles, ENV));
+  assert.strictEqual(r.Scopes.status, 'warn');
+  assert.match(r.Scopes.detail, /file import/);
 });
 
 test('a static token is flagged as not renewable', async () => {
