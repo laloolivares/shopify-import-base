@@ -204,6 +204,19 @@ test('the daily variant creation limit stops the run cleanly: nothing is marked 
   state.close();
 });
 
+test('excluded provider ids are skipped by the sync (never created)', async () => {
+  const state = openState(STATE);
+  const db = state.db;
+  process.env.EXCLUSIONS_FILE = path.join(work, 'excl.json');
+  fs.writeFileSync(process.env.EXCLUSIONS_FILE, JSON.stringify({ fileimport: { X2: 'test' } }));
+  const j = await upload(db, ['X1;Uno;1000;1;;;', 'X2;Dos;1000;1;;;'], null);
+  const r = await runJob(db, j, { apply: true });
+  delete process.env.EXCLUSIONS_FILE;
+  assert.strictEqual(r.totals.created, 1);
+  assert.ok(bySku('X1') && !bySku('X2'));
+  state.close();
+});
+
 test('rollback failures are per product and leave the job retryable', async () => {
   const state = openState(STATE);
   const db = state.db;

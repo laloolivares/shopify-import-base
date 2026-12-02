@@ -106,3 +106,8 @@ The client uploads a file at `/imports` in the dashboard: **upload â†’ preview â
 ## Shopify's daily variant creation limit
 
 Stores that are not on Shopify Plus and have 50,000+ variants can only *create* about 1,000 variants per day (updates of existing variants are not limited). Every product here has 9 variants, so about 110 new or converted products per day. When Shopify answers with "Daily variant creation limit reached" the run stops cleanly: nothing is marked failed, `sync_run.note` says how many products are still pending, and the next run (after ~24 h) continues where it stopped. For a big first load, run each provider daily (e.g. `--apply --limit 100`) until the pending count reaches zero.
+
+## Excluding and retiring products
+
+- `data/exclusions.json` (`{ "<provider>": { "<providerId>": "reason" } }`, override with `EXCLUSIONS_FILE`) lists feed items the sync must ignore. It is **not in git**: copy it to the VPS and include it in backups. A broken file stops the run instead of silently re-enabling products.
+- `node sync/retire-products.js --env <file> --provider <name> [--status UNLISTED]` is a dry-run that lists the store products of a provider with that status. With `--apply` it adds them to the exclusions and ARCHIVES them in Shopify (nothing is deleted), and writes a manifest in `data/retired/`. `--restore <manifest> --apply` undoes it.

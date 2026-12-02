@@ -56,6 +56,14 @@ async function runSync(adapter, opts = {}) {
     if (!Array.isArray(feed) || feed.length === 0) throw new Error('Provider feed is empty; aborting (nothing changed).');
     log.debug('feed_loaded', { count: feed.length, refresh });
 
+    const excluded = require('./exclusions').load(provider);
+    if (excluded.size) {
+      const before = feed.length;
+      feed = feed.filter((f) => !excluded.has(f.providerId));
+      if (feed.length !== before) log.info('excluded', { count: before - feed.length, message: 'feed items skipped by data/exclusions.json' });
+    }
+    if (feed.length === 0) throw new Error('Provider feed is empty after exclusions; aborting (nothing changed).');
+
     const byId = new Map();
     for (const item of feed) {
       if (byId.has(item.providerId)) {
