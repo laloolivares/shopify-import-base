@@ -72,6 +72,7 @@ async function main() {
   const { items, notInFeed } = planRetire(o.provider, o.status, store, feed);
   console.log(`${items.length} ${o.provider} product(s) with status ${o.status} in the store (${items.length - notInFeed} are in today's feed and will be excluded from it; ${notInFeed} are not in the feed).`);
   for (const i of items.slice(0, 5)) console.log(`   e.g. ${i.handle}  (${i.sku})`);
+  if (!items.length) return console.log('\nNothing to do.');
   if (!o.apply) return console.log('\nDry-run: nothing changed. Add --apply to exclude them from the sync and ARCHIVE them in Shopify (reversible with --restore).');
 
   fs.mkdirSync('data/retired', { recursive: true });
