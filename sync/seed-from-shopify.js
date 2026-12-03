@@ -8,11 +8,14 @@
 //   options: --provider zecat|promoimport|stocksur|globalpromoitems|all (default all)
 //            --images keep|resend   keep (default): images are assumed current, they are not re-uploaded on the first run
 //                                   resend: the first run re-sends every product's images
+//            --exclude-drafts       matched products that are DRAFT in the store are added to data/exclusions.json (with --apply),
+//                                   so the sync never publishes them; they are not seeded
 //            --include-missing      also track store products with our SKU prefix that are NOT in the feed today
 //                                   (they then follow the grace-run archive rules; by default they are left alone)
 // Reads Shopify (read-only). The only thing ever written is the local sqlite state. Existing state rows are never changed.
 const path = require('path');
 const { hashes } = require('./engine');
+const exclusions = require('./exclusions');
 
 const PROVIDERS = { zecat: 'zct', promoimport: 'pi', stocksur: 'ssr', globalpromoitems: 'glbl' };
 
@@ -28,19 +31,20 @@ const Q_PRODUCTS = `query seedProducts($c: String) { products(first: 250, after:
  * @param known     Map(providerId -> state row) rows that already exist in the state
  * @returns {{ seed: {providerId, gid, storeHandle, feedHandle, imagesHash, status}[], report: object }}
  */
-function planSeed(provider, feed, store, known = new Map(), { includeMissing = false } = {}) {
+function planSeed(provider, feed, store, known = new Map(), { includeMissing = false, excluded = new Set(), excludeDrafts = false } = {}) {
   const prefix = `${PROVIDERS[provider]}-`;
   const bySku = new Map();
   for (const p of store) if (p.sku) { if (!bySku.has(p.sku)) bySku.set(p.sku, []); bySku.get(p.sku).push(p); }
 
   const byHandle = new Map(store.map((p) => [p.handle, p]));
-  const report = { feed: feed.length, matched: 0, alreadyTracked: 0, notInStore: 0, handleOnly: [], ambiguous: [], renamed: [], drafts: 0, archivedInStore: 0, storeNotInFeed: 0, includedNotInFeed: 0 };
+  const report = { feed: feed.length, matched: 0, alreadyTracked: 0, notInStore: 0, handleOnly: [], ambiguous: [], renamed: [], drafts: 0, draftItems: [], excludedDrafts: [], skippedExcluded: 0, archivedInStore: 0, storeNotInFeed: 0, includedNotInFeed: 0 };
   const seed = [];
   const feedSkus = new Set();
   for (const item of feed) {
     const sku = item.input.variants[0].sku;
     feedSkus.add(sku);
     if (known.has(item.providerId)) { report.alreadyTracked++; continue; }
+    if (excluded.has(item.providerId)) { report.skippedExcluded++; continue; } // the sync ignores it, so it must not be tracked (tracked + excluded = archived)
     const hits = bySku.get(sku) || [];
     if (!hits.length) {
       // not found by SKU: the product may still exist under the same handle with an older SKU scheme (the sync matches
@@ -52,6 +56,10 @@ function planSeed(provider, feed, store, known = new Map(), { includeMissing = f
     }
     if (hits.length > 1) { report.ambiguous.push({ providerId: item.providerId, handles: hits.map((h) => h.handle) }); continue; }
     const p = hits[0];
+    if (p.status === 'DRAFT') {
+      report.draftItems.push({ providerId: item.providerId, handle: p.handle });
+      if (excludeDrafts) { report.excludedDrafts.push(item.providerId); continue; }
+    }
     report.matched++;
     if (p.handle !== item.handle) report.renamed.push({ providerId: item.providerId, from: p.handle, to: item.handle });
     if (p.status === 'DRAFT') report.drafts++;
@@ -85,7 +93,7 @@ async function fetchStoreProducts(client) {
 }
 
 function parseArgs(argv) {
-  const o = { env: undefined, apply: false, provider: 'all', images: 'keep', includeMissing: false };
+  const o = { env: undefined, apply: false, provider: 'all', images: 'keep', includeMissing: false, excludeDrafts: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--env') o.env = argv[++i];
@@ -94,6 +102,7 @@ function parseArgs(argv) {
     else if (a === '--provider') o.provider = argv[++i];
     else if (a === '--images') o.images = argv[++i];
     else if (a === '--include-missing') o.includeMissing = true;
+    else if (a === '--exclude-drafts') o.excludeDrafts = true;
     else throw new Error(`Unknown argument: ${a}`);
   }
   if (o.provider !== 'all' && !PROVIDERS[o.provider]) throw new Error(`--provider must be one of: ${Object.keys(PROVIDERS).join(', ')}, all`);
@@ -112,18 +121,22 @@ async function main() {
   const store = await fetchStoreProducts(client);
   console.log(`Read ${store.length} products from the store.\n`);
 
-  let written = 0;
+  let written = 0, excluded = 0;
   for (const name of o.provider === 'all' ? Object.keys(PROVIDERS) : [o.provider]) {
     const feed = await require(`./providers/${name}`).load({ refresh: false });
     const known = state.loadProvider(name);
-    const { seed, report } = planSeed(name, feed, store, known, { includeMissing: o.includeMissing });
+    const { seed, report } = planSeed(name, feed, store, known, { includeMissing: o.includeMissing, excluded: exclusions.load(name), excludeDrafts: o.excludeDrafts });
     console.log(`== ${name}: feed ${report.feed}, matched to a store product ${report.matched}, new, not in store at all ${report.notInStore}, already tracked ${report.alreadyTracked}`);
     if (report.handleOnly.length) {
       const st = {}; for (const h of report.handleOnly) st[h.status] = (st[h.status] || 0) + 1;
       console.log(`   ! ${report.handleOnly.length} feed item(s) have no product with their SKU, but a product with the same HANDLE exists (older SKU scheme, status ${JSON.stringify(st)}). The sync updates them by handle and replaces their variants. Example: ${report.handleOnly[0].handle} (store SKU ${report.handleOnly[0].storeSku}, feed SKU ${feedSku(feed, report.handleOnly[0].providerId)}). They are NOT seeded.`);
     }
     console.log(`   handle will change for ${report.renamed.length} product(s)${report.renamed.length ? ' e.g. ' + report.renamed.slice(0, 2).map((r) => `${r.from} -> ${r.to}`).join(', ') : ''}`);
-    if (report.drafts) console.log(`   ! ${report.drafts} matched product(s) are DRAFT in the store; the sync would set them ACTIVE.`);
+    if (report.skippedExcluded) console.log(`   ${report.skippedExcluded} feed item(s) are in the exclusions file and were not seeded.`);
+    if (report.excludedDrafts.length) {
+      console.log(`   ${report.excludedDrafts.length} DRAFT product(s) excluded from the sync (never published): ${report.draftItems.map((d) => d.handle).join(', ')}`);
+      if (o.apply) { exclusions.add(name, report.excludedDrafts, `draft in the store, kept out of the sync ${new Date().toISOString().slice(0, 10)}`); excluded += report.excludedDrafts.length; }
+    } else if (report.drafts) console.log(`   ! ${report.drafts} matched product(s) are DRAFT in the store; the sync would set them ACTIVE (use --exclude-drafts to keep them out).`);
     if (report.archivedInStore) console.log(`   ${report.archivedInStore} matched product(s) are ARCHIVED in the store; the sync would reactivate them.`);
     if (report.ambiguous.length) console.log(`   ! ${report.ambiguous.length} feed item(s) match several store products and were skipped: ${report.ambiguous.slice(0, 3).map((a) => `${a.providerId} (${a.handles.join(' | ')})`).join('; ')}`);
     console.log(`   store products with our SKU prefix that are not in today's feed: ${report.storeNotInFeed}${o.includeMissing ? ` (${report.includedNotInFeed} will be tracked)` : ' (left alone; use --include-missing to track them)'}`);
@@ -138,7 +151,7 @@ async function main() {
       })();
     }
   }
-  console.log(o.apply ? `\nWrote ${written} product_sync row(s).` : '\nDry-run: nothing was written. Re-run with --apply to seed the state.');
+  console.log(o.apply ? `\nWrote ${written} product_sync row(s)${excluded ? ` and added ${excluded} draft(s) to the exclusions file` : ''}.` : '\nDry-run: nothing was written. Re-run with --apply to seed the state.');
   state.close();
 }
 

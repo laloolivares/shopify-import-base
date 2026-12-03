@@ -5,7 +5,7 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
 
 ## A. On your machine, before touching the server
 - [ ] `.env.prod` passes: `node sync/preflight.js --env .env.prod` -> "Ready to import" (3 warnings are expected: not a dev store, static token, no `write_files`).
-- [ ] Decisions taken or defaults accepted (setup.md 3b "Decisions"): matched drafts, 46 renamed URLs (redirects?). (Zecat ~3% price difference: confirmed expected, the theme shows no prices.)
+- [x] Decisions taken (setup.md 3b "Decisions"): the 6 matched drafts stay hidden (excluded); the 46 renamed products get automatic redirects; the Zecat ~3% price difference is expected (the theme shows no prices); `write_files` is added when the customer makes you an administrator (only needed for ZIP image uploads).
 - [ ] Shopify admin -> Products -> **Export all products** (CSV), saved somewhere safe. It is the only way back to the legacy data.
 - [ ] `git status` clean and `git push` done (the exclusions and retire manifests are in git).
 - [ ] Files that are **not** in git and must be copied to the server (step C):
@@ -55,6 +55,7 @@ sudo -u sync node sync/seed-from-shopify.js --apply      # writes local state on
   sudo -u sync env APP_DIR=$APP $APP/deploy/sync-run.sh zecat --limit 3      # real
   ```
   Check those 3 products in Shopify admin against the legacy export: title, handle, **price**, tags, 9 variants and SKUs, images, status. Then `--limit 100`, then the full run (no `--limit`).
+  After the first run that renames a product (zecat has 37, e.g. `01005000251-lapiz-golden`), check the redirect: `curl -sI https://<store>/products/<old-handle>` must answer `301` to the new handle.
 - [ ] Daily variant limit: if `sync_run.note` says "stopped: ... daily variant creation limit", run the same command again the next day. Updates are not limited, only the ~276 new products (~2,500 variants).
 - [ ] Every provider: last run `failed = 0` and nothing pending:
   `sqlite3 $APP/data/databases/sync.sqlite3 "select provider,mode,started_at,created,updated,failed,note from sync_run order by started_at desc limit 10"`.

@@ -217,6 +217,19 @@ test('excluded provider ids are skipped by the sync (never created)', async () =
   state.close();
 });
 
+test('a product whose handle changes is updated with redirectNewHandle; unchanged handles are not', async () => {
+  const state = openState(STATE);
+  const db = state.db;
+  const j1 = await upload(db, ['H1;Taza;1000;1;;;', 'H2;Vaso;1000;1;;;'], null);
+  await runJob(db, j1, { apply: true });
+  assert.ok(!bySku('H1').input.redirectNewHandle, 'a new product has nothing to redirect');
+  const j2 = await upload(db, ['H1;Taza grande;1000;1;;;', 'H2;Vaso;1500;1;;;'], null);
+  await runJob(db, j2, { apply: true });
+  assert.strictEqual(bySku('H1').input.redirectNewHandle, true);
+  assert.ok(!bySku('H2').input.redirectNewHandle, 'same handle, only the price changed');
+  state.close();
+});
+
 test('rollback failures are per product and leave the job retryable', async () => {
   const state = openState(STATE);
   const db = state.db;

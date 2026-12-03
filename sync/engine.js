@@ -139,6 +139,8 @@ async function runSync(adapter, opts = {}) {
         // Skip media upload when images did not change (omitting `files` leaves media intact).
         const sendFiles = action === 'create' || !row || row.images_hash !== p.imagesHash || row.status !== 'synced';
         if (!sendFiles) delete input.files;
+        // The supplier renamed the product: keep the old storefront URL working with a 301 to the new one.
+        if (action === 'update' && row && row.shopify_product_gid && row.handle && row.handle !== item.handle) input.redirectNewHandle = true;
 
         // Before overwriting an existing product, remember how to undo it (file imports).
         let prev = null;

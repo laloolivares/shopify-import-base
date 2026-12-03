@@ -68,8 +68,8 @@ The production store `0171ih-c1` was filled by the legacy importers (same SKU sc
 7. **Timers**: do **not** enable the systemd timers (section 4) until every provider has completed a full run with `failed = 0` and nothing pending. Then enable them; the nightly runs then only apply feed changes.
 
 ### Decisions that change the plan
-- **Draft products** (5 promoimport + 1 stocksur matched, 27 drafts in the store): a sync sets matched drafts ACTIVE. To keep one hidden, add its provider id to `data/exclusions.json` (commit it).
-- **Renamed products** (46: zecat 37, promoimport 7, stocksur 2): the existing product is updated in place and its **handle changes** to the new name, so the old URL stops working. Create URL redirects in Shopify (Online Store -> Navigation -> URL redirects) if those URLs matter for search or external links.
+- **Draft products** (decided: stay hidden): the 6 matched drafts (promoimport L46, U12, D11, M78, U13; stocksur C578) are already in `data/exclusions.json`, so the sync never publishes them, and the seed step skips them. For any other draft later, add its provider id to that file (commit it) or run the seed with `--exclude-drafts`.
+- **Renamed products** (decided: redirect; 46: zecat 37, promoimport 7, stocksur 2): the existing product is updated in place and its handle changes. The engine sends `redirectNewHandle: true` whenever a tracked product's handle changes, so Shopify creates the 301 from the old URL to the new one itself (no extra scope; Shopify accepted it on the dev store). It could not be seen working there (the dev storefront is password-protected), so after the `--limit 3` batch check a renamed product in production: `curl -sI https://<store>/products/<old-handle>` must answer 301. Redirects are listed in Online Store -> Navigation -> URL redirects.
 - **Products in the store but not in a feed** (about 586 from other sources, plus ~29/31/39 with our SKU prefix that are no longer in today's feed): left alone (seeding does not track them; `--include-missing` would make them subject to the 3-run archive rule).
 
 ### If something goes wrong

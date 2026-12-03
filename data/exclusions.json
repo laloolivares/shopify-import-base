@@ -647,5 +647,15 @@
     "AP1089": "retired (UNLISTED) 2026-12-02",
     "AP1091": "retired (UNLISTED) 2026-12-02",
     "PRCAT25CL": "retired (UNLISTED) 2026-12-02"
+  },
+  "promoimport": {
+    "L46": "draft in the store, kept out of the sync 2026-12-02",
+    "U12": "draft in the store, kept out of the sync 2026-12-02",
+    "D11": "draft in the store, kept out of the sync 2026-12-02",
+    "M78": "draft in the store, kept out of the sync 2026-12-02",
+    "U13": "draft in the store, kept out of the sync 2026-12-02"
+  },
+  "stocksur": {
+    "C578": "draft in the store, kept out of the sync 2026-12-02"
   }
 }

@@ -52,8 +52,19 @@ test('seeded images hash equals the engine hash of the feed item (so images are 
 });
 
 test('parseArgs validates provider and images', () => {
-  assert.deepStrictEqual(parseArgs(['--env', '.env.prod']), { env: '.env.prod', apply: false, provider: 'all', images: 'keep', includeMissing: false });
+  assert.deepStrictEqual(parseArgs(['--env', '.env.prod']), { env: '.env.prod', apply: false, provider: 'all', images: 'keep', includeMissing: false, excludeDrafts: false });
   assert.throws(() => parseArgs(['--provider', 'nope']), /--provider/);
   assert.throws(() => parseArgs(['--images', 'x']), /--images/);
   assert.throws(() => parseArgs(['--x']), /Unknown argument/);
+});
+
+test('--exclude-drafts keeps matched drafts out of the seed and lists them; already excluded items are not seeded', () => {
+  const feed = [item('01', 'pi-A1-00', 'a1'), item('02', 'pi-B2-00', 'b2'), item('03', 'pi-C3-00', 'c3')];
+  const store = [prod(1, 'a1', 'pi-A1-00', 'DRAFT'), prod(2, 'b2', 'pi-B2-00'), prod(3, 'c3', 'pi-C3-00')];
+  const { seed, report } = planSeed('promoimport', feed, store, new Map(), { excludeDrafts: true, excluded: new Set(['03']) });
+  assert.deepStrictEqual(seed.map((s) => s.providerId), ['02']);
+  assert.deepStrictEqual(report.excludedDrafts, ['01']);
+  assert.strictEqual(report.skippedExcluded, 1);
+  assert.strictEqual(report.matched, 1);
+  assert.strictEqual(planSeed('promoimport', feed, store).seed.length, 3, 'without the option drafts are seeded as before');
 });
