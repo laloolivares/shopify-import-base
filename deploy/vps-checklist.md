@@ -5,7 +5,7 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
 
 ## A. On your machine, before touching the server
 - [ ] `.env.prod` passes: `node sync/preflight.js --env .env.prod` -> "Ready to import" (3 warnings are expected: not a dev store, static token, no `write_files`).
-- [ ] Decisions taken or defaults accepted (setup.md 3b "Decisions"): matched drafts, 46 renamed URLs (redirects?), Zecat ~3% price difference.
+- [ ] Decisions taken or defaults accepted (setup.md 3b "Decisions"): matched drafts, 46 renamed URLs (redirects?). (Zecat ~3% price difference: confirmed expected, the theme shows no prices.)
 - [ ] Shopify admin -> Products -> **Export all products** (CSV), saved somewhere safe. It is the only way back to the legacy data.
 - [ ] `git status` clean and `git push` done (the exclusions and retire manifests are in git).
 - [ ] Files that are **not** in git and must be copied to the server (step C):

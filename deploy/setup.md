@@ -63,7 +63,7 @@ The production store `0171ih-c1` was filled by the legacy importers (same SKU sc
    APP_DIR=/opt/shopify-sync deploy/sync-run.sh zecat --dry-run          # expected: created = "new in feed", updated = "matched"
    APP_DIR=/opt/shopify-sync deploy/sync-run.sh zecat --limit 3          # real, 3 products
    ```
-   Compare those 3 products in the Shopify admin with their legacy export row: title, handle, **price**, tags, 9 variants and their SKUs, images, status. Zecat prices differed by ~3% on every sampled product (feed vs store): confirm that is expected *before* going further. Then `--limit 100`, then the full run.
+   Compare those 3 products in the Shopify admin with their legacy export row: title, handle, **price**, tags, 9 variants and their SKUs, images, status. Zecat prices differ by ~3% on every sampled product (feed vs store). This is expected and confirmed: the store is B2B, works by quotation and the theme does not show prices. Then `--limit 100`, then the full run.
 6. **Daily variant limit**: only *creating* variants counts (about 1,000/day on a store with 50,000+ variants and no Plus; see the section below). Updates of seeded products are not limited; the ~276 new products (~2,500 variants) are. The run stops cleanly when Shopify says so (`sync_run.note` shows how many are pending): just run again the next day until nothing is pending.
 7. **Timers**: do **not** enable the systemd timers (section 4) until every provider has completed a full run with `failed = 0` and nothing pending. Then enable them; the nightly runs then only apply feed changes.
 
