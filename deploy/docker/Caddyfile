@@ -1,0 +1,8 @@
+# Used by docker-compose.yml; DASHBOARD_DOMAIN comes from .env (point its DNS record at the server first)
+{$DASHBOARD_DOMAIN} {
+	# file imports upload a CSV/Excel plus an optional images ZIP
+	request_body {
+		max_size 220MB
+	}
+	reverse_proxy dashboard:3000
+}

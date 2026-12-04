@@ -1,0 +1,52 @@
+# Secondary deployment method (the main one is the VPS with systemd, see deploy/setup.md). Full guide: deploy/docker.md
+#   docker compose up -d --build                      # dashboard + Caddy (HTTPS)
+#   docker compose run --rm sync zecat --dry-run      # one sync run (adds --apply unless --dry-run is given)
+#   docker compose run --rm --entrypoint node sync sync/preflight.js
+# Needs a .env next to this file with the Shopify/supplier variables plus DASHBOARD_USER, DASHBOARD_PASSWORD_HASH,
+# SESSION_SECRET and DASHBOARD_DOMAIN (see deploy/docker.md). .env is never copied into the image.
+x-app: &app
+  build: .
+  image: shopify-sync:local
+  env_file: .env
+  user: "${APP_UID:-1000}:${APP_GID:-1000}"   # must own ./data on the host
+  volumes:
+    - ./data:/app/data   # same layout as the VPS: state DB, run logs, uploads, rollback media, exclusions.json
+
+services:
+  dashboard:
+    <<: *app
+    restart: unless-stopped
+    environment:
+      APP_DIR: /app
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    # not published: only Caddy reaches it
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [dashboard]
+    ports: ["80:80", "443:443"]
+    environment:
+      DASHBOARD_DOMAIN: ${DASHBOARD_DOMAIN:?set DASHBOARD_DOMAIN in .env}
+    volumes:
+      - ./deploy/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # one-off runs, not started by `up`: docker compose run --rm sync <provider> [args]
+  sync:
+    <<: *app
+    profiles: ["tools"]
+    entrypoint: ["/usr/bin/tini", "--", "/app/deploy/sync-run.sh"]
+    environment:
+      APP_DIR: /app
+      LOG_DIR: /app/data/logs
+
+volumes:
+  caddy_data:
+  caddy_config:

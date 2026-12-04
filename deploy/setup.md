@@ -2,6 +2,7 @@
 
 Target: Ubuntu 24.04, 1 vCPU, 1 GB RAM (+1 GB swap), 20 GB disk. Scheduler: systemd timers.
 Step-by-step checklist for the production go-live: `vps-checklist.md`.
+A Docker alternative (Dockerfile + docker-compose.yml) exists for reproducible deploys: `docker.md`. The VPS with systemd stays the main method.
 Before going live, validate `--apply --limit 3` against the dev store.
 
 ## 1. Server

@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env*
+node_modules
+data/*
+!data/exclusions.json
+!data/retired
+test
+deploy/systemd
+deploy/*.md
+*.log
+*.txt
+.DS_Store
