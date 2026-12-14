@@ -136,6 +136,14 @@ The client uploads a file at `/imports` in the dashboard: **upload â†’ preview â
 - **Limits** (env): `FILE_IMPORT_MAX_ROWS` (5000), `FILE_IMPORT_UPLOAD_MB` (200), `FILE_IMPORT_ZIP_MAX_MB` (1024 unzipped), `FILE_IMPORT_VENDOR` (default brand), `ROLLBACK_DAYS` (30).
 - **Reverse proxy**: raise the upload limit. nginx: `client_max_body_size 220m;`. Caddy has no limit by default (add `request_body { max_size 220MB }` to cap it).
 - **Retention**: `cleanup-data.sh` removes uploaded files after `KEEP_DAYS` (14) and rollback data after `ROLLBACK_DAYS`. Uploads live in `data/uploads/`. Before an update replaces a product's images, a copy of the old ones is kept in `data/rollback-media/<job>/` (Shopify deletes the originals), so a rollback can put them back; it is pruned with the rollback data.
+
+### Zecat images (`IMAGE_PROXY`)
+`images-cdn.zecat.cl` serves most of its images (about 64% of the sampled ones, 4,499 of Zecat's 5,155 image URLs are on that host) with the wrong `Content-Type` (`application/x-www-form-urlencoded`) although the bytes are valid webp/png/jpg. Shopify rejects them ("unsupported file type", media status FAILED; verified on the dev store). The other Zecat host (`d2xqp1jvb71b9m.cloudfront.net`) is fine and is used directly.
+- The Caddy rule in `deploy/Caddyfile.example` (and `deploy/docker/Caddyfile`) mirrors that one host under `/zimg/` and sets the type from the file extension (webp, png, jpg/jpeg; GET/HEAD only; nothing else is forwarded).
+- In the app's `.env` (not `/etc/shopify-sync.env`; the syncs read `.env`): `IMAGE_PROXY=https://<dashboard domain>/zimg`. `https://images-cdn.zecat.cl/generic_products/a.webp` becomes `<IMAGE_PROXY>/generic_products/a.webp`. Leave it empty to send the original URLs.
+- It replaces the old Supabase function (`...supabase.co/functions/v1/proxy-by-extension`), which no longer exists (404 "Requested function was not found"). An old `?url=` style value must not be used any more.
+- The domain must be live over HTTPS **before** the first Zecat apply: Shopify downloads each image from it once, when the product is created or its images change. The URL is part of the product's image hash, so set `IMAGE_PROXY` **before** the seed step; changing it later makes the next run re-send every Zecat image.
+- A dev store cannot reach a local machine, so a local run cannot use the mirror: leave `IMAGE_PROXY` empty there and expect FAILED media on the mislabeled images.
 - Manual run of a job (e.g. to debug): `node sync-fileimport.js --job <id> --dry-run --state data/databases/sync.sqlite3`.
 
 ## 5. Operations

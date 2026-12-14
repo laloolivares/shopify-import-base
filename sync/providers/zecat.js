@@ -19,7 +19,17 @@ async function download() {
   return products;
 }
 
-const proxied = (u) => process.env.IMAGE_PROXY ? `${process.env.IMAGE_PROXY}?url=${encodeURI(u)}` : u;
+// images-cdn.zecat.cl labels many images "application/x-www-form-urlencoded", which Shopify rejects ("unsupported file type").
+// IMAGE_PROXY is the base URL of our own mirror of that host that sets the right Content-Type (a Caddy rule, deploy/Caddyfile.example):
+//   https://images-cdn.zecat.cl/generic_products/a.webp  ->  <IMAGE_PROXY>/generic_products/a.webp
+// Other hosts (the cloudfront one) already answer with the right type and are used directly.
+const MIRRORED_HOST = 'images-cdn.zecat.cl';
+function proxied(u, base = process.env.IMAGE_PROXY) {
+  if (!base) return u;
+  let url; try { url = new URL(encodeURI(u)); } catch (e) { return u; }
+  if (url.host !== MIRRORED_HOST) return u;
+  return `${base.replace(/\/+$/, '')}${url.pathname}${url.search}`;
+}
 
 function transform(p) {
   const title = String(p.name).trim(); // legacy print script never set a title -> creates failed
@@ -65,4 +75,5 @@ module.exports = {
     return raw.map(transform);
   },
   transform,
+  proxied,
 };

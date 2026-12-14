@@ -1,8 +1,42 @@
 # Used by docker-compose.yml; DASHBOARD_DOMAIN comes from .env (point its DNS record at the server first)
+# Zecat's image server (images-cdn.zecat.cl) labels many images application/x-www-form-urlencoded and Shopify rejects them.
+# This mirror forwards GET/HEAD for that one host and sets the right Content-Type from the file extension.
+# Set IMAGE_PROXY=https://<this domain>/zimg in the app's .env (see deploy/setup.md).
+(zimg) {
+	uri strip_prefix /zimg
+	reverse_proxy https://images-cdn.zecat.cl {
+		header_up Host images-cdn.zecat.cl
+		header_down Content-Type {args[0]}
+	}
+}
+
 {$DASHBOARD_DOMAIN} {
 	# file imports upload a CSV/Excel plus an optional images ZIP
 	request_body {
 		max_size 220MB
 	}
-	reverse_proxy dashboard:3000
+	@zwebp {
+		method GET HEAD
+		path_regexp (?i)^/zimg/.+\.webp$
+	}
+	handle @zwebp {
+		import zimg image/webp
+	}
+	@zpng {
+		method GET HEAD
+		path_regexp (?i)^/zimg/.+\.png$
+	}
+	handle @zpng {
+		import zimg image/png
+	}
+	@zjpg {
+		method GET HEAD
+		path_regexp (?i)^/zimg/.+\.jpe?g$
+	}
+	handle @zjpg {
+		import zimg image/jpeg
+	}
+	handle {
+		reverse_proxy dashboard:3000
+	}
 }

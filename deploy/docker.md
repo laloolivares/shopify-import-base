@@ -6,7 +6,7 @@ Files: `Dockerfile`, `docker-compose.yml`, `deploy/docker/Caddyfile`, `.dockerig
 
 ## What runs
 - `dashboard`: the web dashboard (port 3000 inside the network, not published).
-- `caddy`: HTTPS in front of the dashboard, 220 MB upload limit for file imports.
+- `caddy`: HTTPS in front of the dashboard, 220 MB upload limit for file imports, and the `/zimg` mirror for Zecat's mislabeled images (set `IMAGE_PROXY=https://<DASHBOARD_DOMAIN>/zimg` in `.env`; see setup.md "Zecat images").
 - `sync`: one-off runs, never started by `up` (profile `tools`).
 
 `./data` on the host is mounted at `/app/data`, exactly like the VPS: state DB (`data/databases/`), run logs, uploads, rollback media, the token cache, and the tracked `exclusions.json`. Back it up like on the VPS.

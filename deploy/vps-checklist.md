@@ -37,7 +37,8 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
 
 ## D. Dashboard (setup.md 4b)
 - [ ] `cp $APP/deploy/systemd/shopify-dashboard.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now shopify-dashboard`.
-- [ ] Caddy: install it, copy `deploy/Caddyfile.example` to `/etc/caddy/Caddyfile` with your domain (keep the 220 MB body limit), `systemctl reload caddy`.
+- [ ] Caddy: install it, copy `deploy/Caddyfile.example` to `/etc/caddy/Caddyfile` with your domain (keep the 220 MB body limit and the `/zimg` image mirror), `systemctl reload caddy`.
+- [ ] Zecat image mirror (setup.md "Zecat images"): add `IMAGE_PROXY=https://<your domain>/zimg` to `$APP/.env` (replace the old Supabase URL; it no longer exists). Check it: `curl -sI https://<your domain>/zimg/generic_products/JockeyGorroONEVERDEFrente-1727442353.webp` must answer `200` and `content-type: image/webp`. Without it, about 64% of Zecat's image URLs fail in Shopify.
 - [ ] Open the site over HTTPS, log in, check `/` and `/categories` load (empty for now).
 
 ## E. Rollout of the existing catalog (setup.md 3b), still in tmux, timers OFF
