@@ -198,7 +198,7 @@ Next (from $APP_DIR, see deploy/vps-checklist.md):
   1. Copy the files that are not in git (from your machine):
        scp .env.prod root@<server>:$APP_DIR/.env                                  # then: chown $APP_USER:$APP_USER and chmod 600
        scp data/databases/shared.sqlite3 root@<server>:$APP_DIR/data/databases/
-       scp data/globalpromoitems/product_data.json root@<server>:$APP_DIR/data/globalpromoitems/
+       scp data/globalpromoitems/globalcatalogwoo.csv root@<server>:$APP_DIR/data/globalpromoitems/
      and in $APP_DIR/.env set IMAGE_PROXY=https://${DOMAIN:-<your domain>}/zimg
   2. cd $APP_DIR && sudo -u $APP_USER node sync/preflight.js
   3. Roll out provider by provider (checklist section E), enable the sync timers only afterwards (section F).

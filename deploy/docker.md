@@ -12,7 +12,7 @@ Files: `Dockerfile`, `docker-compose.yml`, `deploy/docker/Caddyfile`, `.dockerig
 `./data` on the host is mounted at `/app/data`, exactly like the VPS: state DB (`data/databases/`), run logs, uploads, rollback media, the token cache, and the tracked `exclusions.json`. Back it up like on the VPS.
 
 ## Set up
-1. Clone the repo on the server and put the same untracked files as the VPS in `data/` (`databases/shared.sqlite3`, `globalpromoitems/product_data.json`, see vps-checklist.md section A).
+1. Clone the repo on the server and put the same untracked files as the VPS in `data/` (`databases/shared.sqlite3`, `globalpromoitems/globalcatalogwoo.csv`, see vps-checklist.md section A).
 2. Create `.env` next to `docker-compose.yml` (`chmod 600`; it is never copied into the image). It holds the Shopify and supplier variables (as `.env.prod`) plus:
    ```
    DASHBOARD_DOMAIN=dashboard.example.com

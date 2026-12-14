@@ -1,11 +1,43 @@
-// GlobalPromoItems has no API: the feed is a local file maintained by hand.
+// GlobalPromoItems has no API: the feed is a local file maintained by hand. It is a WooCommerce product export, delivered either as
+// CSV (globalcatalogwoo.csv) or JSON (product_data.json) with the same columns. If both exist the NEWEST file is used (its name is
+// logged); set GLOBALPROMOITEMS_FEED=<path> to force one.
 const fs = require('fs');
+const path = require('path');
+const { parse: parseCsv } = require('csv-parse/sync');
 const { providerMetafields } = require('./_feed');
 const { slugify, cleanName, descriptionToHtml, buildImageFiles, buildPrintVariants, requireEnv } = require('../utils');
 const { cleanCategories } = require('../categories');
 
 const provider = 'globalpromoitems';
-const FEED_FILE = './data/globalpromoitems/product_data.json';
+const FEED_DIR = './data/globalpromoitems';
+const FEED_FILES = ['globalcatalogwoo.csv', 'product_data.json'].map((f) => path.join(FEED_DIR, f));
+const REQUIRED_COLUMNS = ['SKU', 'NAME', 'IMAGES', 'SUBCATEGORIES', 'SHORT_DESCRIPTION'];
+
+/** The feed file to read: GLOBALPROMOITEMS_FEED, else the most recently modified of the known files. */
+function feedFile() {
+  if (process.env.GLOBALPROMOITEMS_FEED) return process.env.GLOBALPROMOITEMS_FEED;
+  const found = FEED_FILES.filter((f) => fs.existsSync(f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  if (!found.length) throw new Error(`Feed file not found: put ${FEED_FILES.join(' or ')} in place`);
+  return found[0];
+}
+
+/** Reads a WooCommerce export (.csv or .json) into an array of plain objects with the column names as keys. */
+function readFeed(file) {
+  if (!fs.existsSync(file)) throw new Error(`Feed file not found: ${file}`);
+  const text = fs.readFileSync(file, 'utf8');
+  let items;
+  if (/\.csv$/i.test(file)) {
+    // BOM, quoted multi-line HTML, and the trailing comma of the export (an unnamed last column) are all expected
+    items = parseCsv(text, { columns: true, bom: true, skip_empty_lines: true, relax_column_count: true });
+    items.forEach((r) => { delete r['']; });
+  } else {
+    items = JSON.parse(text);
+  }
+  if (!Array.isArray(items) || !items.length) throw new Error(`Feed file is empty: ${file}`);
+  const missing = REQUIRED_COLUMNS.filter((c) => !(c in items[0]));
+  if (missing.length) throw new Error(`Feed file ${file} lacks the column(s): ${missing.join(', ')}`);
+  return items;
+}
 
 function transform(p) {
   const title = cleanName(p.NAME);
@@ -39,8 +71,11 @@ module.exports = {
   provider,
   async load() {
     requireEnv('SHOPIFY_LOCATION_ID');
-    if (!fs.existsSync(FEED_FILE)) throw new Error(`Feed file not found: ${FEED_FILE}`);
-    return JSON.parse(fs.readFileSync(FEED_FILE, 'utf8')).map(transform);
+    const file = feedFile();
+    console.error(`[globalpromoitems] feed: ${file}`);
+    return readFeed(file).filter((p) => String(p.SKU || '').trim()).map(transform);
   },
   transform,
+  readFeed,
+  feedFile,
 };

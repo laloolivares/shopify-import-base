@@ -11,7 +11,7 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
 - [ ] Files that are **not** in git and must be copied to the server (step C):
   - `.env.prod` (becomes `$APP/.env`, production values only; **leave `SHOPIFY_CLIENT_ID/SECRET` out**, this store refuses token renewal)
   - `data/databases/shared.sqlite3` (the 282 legacy categories, imported once)
-  - `data/globalpromoitems/product_data.json` (that provider has no API; refresh it before each run)
+  - `data/globalpromoitems/globalcatalogwoo.csv` (the WooCommerce export; `product_data.json` in the same folder also works, the newest file wins; that provider has no API, refresh the file before each run)
   - do **not** copy `shopify-import-base-v2/data` (its logs contain a plaintext token) or the dev `sync.sqlite3`.
 - [ ] A domain name for the dashboard, DNS record pointing at the VPS IP.
 
@@ -30,7 +30,7 @@ It installs the packages and Node 22, creates the user, sets the time zone, adds
 
 ## C. Code and secrets (setup.md 2)
 - [ ] `git clone <repo-url> $APP && chown -R novasync:novasync $APP`, then `sudo -u novasync bash -c 'cd $APP && npm ci --omit=dev'`.
-- [ ] Copy the files from A: `scp .env.prod root@host:$APP/.env`, `scp data/databases/shared.sqlite3 ...:$APP/data/databases/`, `scp data/globalpromoitems/product_data.json ...:$APP/data/globalpromoitems/`; then `chown novasync:novasync` them and `chmod 600 $APP/.env`.
+- [ ] Copy the files from A: `scp .env.prod root@host:$APP/.env`, `scp data/databases/shared.sqlite3 ...:$APP/data/databases/`, `scp data/globalpromoitems/globalcatalogwoo.csv ...:$APP/data/globalpromoitems/`; then `chown novasync:novasync` them and `chmod 600 $APP/.env`.
 - [ ] `mkdir -p /var/log/shopify-sync /var/backups/shopify-sync && chown novasync:novasync` both; `cp $APP/deploy/logrotate.conf /etc/logrotate.d/shopify-sync`.
 - [ ] `/etc/shopify-sync.env` (chmod 600), read by the units:
   ```
@@ -73,7 +73,7 @@ sudo -u novasync node sync/seed-from-shopify.js --apply      # writes local stat
 - [ ] `cp $APP/deploy/systemd/* /etc/systemd/system/ && systemctl daemon-reload` (the dashboard unit is already installed).
 - [ ] `for p in zecat promoimport stocksur globalpromoitems; do systemctl enable --now shopify-sync-$p.timer; done; systemctl enable --now shopify-sync-backup.timer`.
 - [ ] `systemctl list-timers 'shopify-sync*'` shows five timers (02:00, 02:30, 03:00, 03:30, backup 04:30).
-- [ ] Do not enable `shopify-sync-globalpromoitems.timer` unless someone keeps `product_data.json` fresh.
+- [ ] Do not enable `shopify-sync-globalpromoitems.timer` unless someone keeps `globalcatalogwoo.csv` fresh.
 
 ## G. Next day
 - [ ] `journalctl -u 'shopify-sync@*' -n 100` and `tail /var/log/shopify-sync/*.log`: no failures, runs finished.

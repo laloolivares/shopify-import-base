@@ -91,7 +91,8 @@ systemctl list-timers 'shopify-sync*'
 Times (server TZ): zecat 02:00, promoimport 02:30, stocksur 03:00, globalpromoitems 03:30, backup + cleanup 04:30. Skip `globalpromoitems` if you don't maintain its file: `systemctl disable --now shopify-sync-globalpromoitems.timer`.
 
 `globalpromoitems` has no API. Upload the feed before its run:
-`scp product_data.json novasync@host:/opt/shopify-sync/data/globalpromoitems/`
+`scp globalcatalogwoo.csv novasync@host:/opt/shopify-sync/data/globalpromoitems/`
+The feed is the WooCommerce export, as `globalcatalogwoo.csv` or `product_data.json` (same columns). If both are in the folder the **newest** file is used (the run log prints which); `GLOBALPROMOITEMS_FEED=<path>` forces one. A file missing the SKU/NAME/IMAGES/SUBCATEGORIES/SHORT_DESCRIPTION columns, or empty, stops the run before anything is sent. Remove the old file when you switch, so the choice is never ambiguous.
 
 ## 4b. Client dashboard (read-only)
 Web UI over `sync.sqlite3`: latest run per provider, run history, failed events, product status.
@@ -153,7 +154,7 @@ The client uploads a file at `/imports` in the dashboard: **upload â†’ preview â
 - Restore state: `systemctl stop 'shopify-sync-*.timer'`, `gunzip -c /var/backups/shopify-sync/sync-<date>.sqlite3.gz > /opt/shopify-sync/data/databases/sync.sqlite3`, delete `sync.sqlite3-wal` and `-shm`, start timers.
 - Update: `sudo -u novasync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, then a `--dry-run --limit 3` before the next scheduled run.
 - Keep the defaults `--grace-runs 3` and `--min-feed-ratio 0.5` in production; they stop a bad feed day from archiving products.
-- Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It never touches `data/databases/` or `data/globalpromoitems/product_data.json`.
+- Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It never touches `data/databases/` or the Globalpromoitems feed file in `data/globalpromoitems/`.
 
 ## Shopify's daily variant creation limit
 
