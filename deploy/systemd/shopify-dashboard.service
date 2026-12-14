@@ -4,7 +4,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-User=sync
+User=novasync
 WorkingDirectory=/opt/shopify-sync
 Environment=NODE_ENV=production
 Environment=DASHBOARD_HOST=127.0.0.1

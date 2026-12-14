@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-User=sync
+User=novasync
 Environment=APP_DIR=/opt/shopify-sync
 # Optional alerts / backups: put ALERT_WEBHOOK_URL=... in this file
 EnvironmentFile=-/etc/shopify-sync.env

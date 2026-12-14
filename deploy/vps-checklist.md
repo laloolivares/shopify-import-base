@@ -1,7 +1,7 @@
 # VPS checklist (production, in order)
 
 Details and the reasoning are in `setup.md` (section numbers below point to it). Do the steps in this order and tick them off.
-`APP=/opt/shopify-sync`; every app command runs as the `sync` user from `$APP` (`cd $APP && sudo -u sync ...`) because the scripts read `.env` from the current directory.
+`APP=/opt/shopify-sync`; every app command runs as the `novasync` user from `$APP` (`cd $APP && sudo -u novasync ...`) because the scripts read `.env` from the current directory.
 
 ## A. On your machine, before touching the server
 - [ ] `.env.prod` passes: `node sync/preflight.js --env .env.prod` -> "Ready to import" (3 warnings are expected: not a dev store, static token, no `write_files`).
@@ -15,15 +15,23 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
   - do **not** copy `shopify-import-base-v2/data` (its logs contain a plaintext token) or the dev `sync.sqlite3`.
 - [ ] A domain name for the dashboard, DNS record pointing at the VPS IP.
 
+## B-D shortcut: `deploy/install.sh`
+Steps B, C (except copying the files), and D below are automated by one script. Log in as root on the fresh server, SSH keys only, then:
+```
+git clone <repo-url> /opt/shopify-sync        # private repo: use a deploy key or a token
+/opt/shopify-sync/deploy/install.sh --domain dashboard.example.com     # --user NAME (default novasync), --timezone, --no-firewall, --no-swap, --no-caddy; DASHBOARD_USER / DASHBOARD_PASSWORD or it asks
+```
+It installs the packages and Node 22, creates the user, sets the time zone, adds swap on small servers, opens ssh/80/443 in ufw, runs `npm ci`, writes `/etc/shopify-sync.env` (dashboard login, session secret), installs the systemd units for your user, starts the dashboard, enables the daily backup timer, and sets up Caddy (HTTPS + `/zimg` mirror). It is safe to re-run, never enables the sync timers and never touches `.env`. Then continue with the file copy in C, the `IMAGE_PROXY` line (D) and sections E-G. Tested in a clean Ubuntu 24.04 container (not on a real VPS with systemd and ufw). The manual steps below remain the reference.
+
 ## B. Server (setup.md 1)
-- [ ] Ubuntu 24.04, 1 vCPU / 1 GB (+1 GB swap) / 20 GB. Create the `sync` user, SSH keys only, `ufw allow OpenSSH && ufw enable`.
+- [ ] Ubuntu 24.04, 1 vCPU / 1 GB (+1 GB swap) / 20 GB. Create the `novasync` user, SSH keys only, `ufw allow OpenSSH && ufw enable`.
 - [ ] `apt install -y git sqlite3 util-linux build-essential python3 unattended-upgrades tmux`, Node 22 (NodeSource), swap file, `timedatectl set-timezone America/Santiago` (or yours; the timers use server time).
 - [ ] `ufw allow 80 && ufw allow 443` (for Caddy, step F).
 
 ## C. Code and secrets (setup.md 2)
-- [ ] `git clone <repo-url> $APP && chown -R sync:sync $APP`, then `sudo -u sync bash -c 'cd $APP && npm ci --omit=dev'`.
-- [ ] Copy the files from A: `scp .env.prod root@host:$APP/.env`, `scp data/databases/shared.sqlite3 ...:$APP/data/databases/`, `scp data/globalpromoitems/product_data.json ...:$APP/data/globalpromoitems/`; then `chown sync:sync` them and `chmod 600 $APP/.env`.
-- [ ] `mkdir -p /var/log/shopify-sync /var/backups/shopify-sync && chown sync:sync` both; `cp $APP/deploy/logrotate.conf /etc/logrotate.d/shopify-sync`.
+- [ ] `git clone <repo-url> $APP && chown -R novasync:novasync $APP`, then `sudo -u novasync bash -c 'cd $APP && npm ci --omit=dev'`.
+- [ ] Copy the files from A: `scp .env.prod root@host:$APP/.env`, `scp data/databases/shared.sqlite3 ...:$APP/data/databases/`, `scp data/globalpromoitems/product_data.json ...:$APP/data/globalpromoitems/`; then `chown novasync:novasync` them and `chmod 600 $APP/.env`.
+- [ ] `mkdir -p /var/log/shopify-sync /var/backups/shopify-sync && chown novasync:novasync` both; `cp $APP/deploy/logrotate.conf /etc/logrotate.d/shopify-sync`.
 - [ ] `/etc/shopify-sync.env` (chmod 600), read by the units:
   ```
   SHOPIFY_STORE_DOMAIN=0171ih-c1.myshopify.com
@@ -33,7 +41,7 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
   ALERT_WEBHOOK_URL=...                    # optional: POSTed {"text": ...} when a run fails
   BACKUP_RCLONE_REMOTE=remote:bucket/path  # optional: off-server copy of the backups
   ```
-- [ ] `cd $APP && sudo -u sync node sync/preflight.js` -> Ready to import (same 3 warnings).
+- [ ] `cd $APP && sudo -u novasync node sync/preflight.js` -> Ready to import (same 3 warnings).
 
 ## D. Dashboard (setup.md 4b)
 - [ ] `cp $APP/deploy/systemd/shopify-dashboard.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now shopify-dashboard`.
@@ -44,16 +52,16 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
 ## E. Rollout of the existing catalog (setup.md 3b), still in tmux, timers OFF
 ```bash
 cd $APP
-sudo -u sync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3   # 282 rows
-sudo -u sync node sync/seed-from-shopify.js              # dry-run: compare with the expected numbers in setup.md 3b
-sudo -u sync node sync/seed-from-shopify.js --apply      # writes local state only
+sudo -u novasync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3   # 282 rows
+sudo -u novasync node sync/seed-from-shopify.js              # dry-run: compare with the expected numbers in setup.md 3b
+sudo -u novasync node sync/seed-from-shopify.js --apply      # writes local state only
 ```
 - [ ] Seed numbers match (zecat 347 matched / 68 new, promoimport 1,182 / 88, stocksur 424 / 120, globalpromoitems 3,201 / 0). Big deviations: stop and look.
 - [ ] `/categories` in the dashboard: nothing important unmapped.
 - [ ] For each provider, smallest first (zecat, stocksur, promoimport, globalpromoitems), inside `tmux`:
   ```bash
-  sudo -u sync env APP_DIR=$APP $APP/deploy/sync-run.sh zecat --dry-run      # created/updated match the seed report
-  sudo -u sync env APP_DIR=$APP $APP/deploy/sync-run.sh zecat --limit 3      # real
+  sudo -u novasync env APP_DIR=$APP $APP/deploy/sync-run.sh zecat --dry-run      # created/updated match the seed report
+  sudo -u novasync env APP_DIR=$APP $APP/deploy/sync-run.sh zecat --limit 3      # real
   ```
   Check those 3 products in Shopify admin against the legacy export: title, handle, **price**, tags, 9 variants and SKUs, images, status. Then `--limit 100`, then the full run (no `--limit`).
   After the first run that renames a product (zecat has 37, e.g. `01005000251-lapiz-golden`), check the redirect: `curl -sI https://<store>/products/<old-handle>` must answer `301` to the new handle.

@@ -1,13 +1,13 @@
 # VPS setup for the Shopify sync
 
 Target: Ubuntu 24.04, 1 vCPU, 1 GB RAM (+1 GB swap), 20 GB disk. Scheduler: systemd timers.
-Step-by-step checklist for the production go-live: `vps-checklist.md`.
+Step-by-step checklist for the production go-live: `vps-checklist.md`. Sections 1, 2 and 4b below are automated by `deploy/install.sh` (the service user defaults to `novasync`; any name works with `--user`).
 A Docker alternative (Dockerfile + docker-compose.yml) exists for reproducible deploys: `docker.md`. The VPS with systemd stays the main method.
 Before going live, validate `--apply --limit 3` against the dev store.
 
 ## 1. Server
 ```bash
-adduser --disabled-password --gecos "" sync
+adduser --disabled-password --gecos "" novasync
 # SSH keys only; firewall: SSH only
 ufw allow OpenSSH && ufw enable
 apt update && apt install -y git sqlite3 util-linux build-essential python3 unattended-upgrades
@@ -19,12 +19,12 @@ timedatectl set-timezone <your/Timezone>
 
 ## 2. Code and secrets
 ```bash
-git clone <repo-url> /opt/shopify-sync && chown -R sync:sync /opt/shopify-sync
-sudo -u sync bash -c 'cd /opt/shopify-sync && npm ci --omit=dev'
+git clone <repo-url> /opt/shopify-sync && chown -R novasync:novasync /opt/shopify-sync
+sudo -u novasync bash -c 'cd /opt/shopify-sync && npm ci --omit=dev'
 # .env with PRODUCTION values (never reuse the dev-store file here)
-sudo -u sync nano /opt/shopify-sync/.env && chmod 600 /opt/shopify-sync/.env
+sudo -u novasync nano /opt/shopify-sync/.env && chmod 600 /opt/shopify-sync/.env
 mkdir -p /var/log/shopify-sync /var/backups/shopify-sync
-chown sync:sync /var/log/shopify-sync /var/backups/shopify-sync
+chown novasync:novasync /var/log/shopify-sync /var/backups/shopify-sync
 cp /opt/shopify-sync/deploy/logrotate.conf /etc/logrotate.d/shopify-sync
 ```
 Optional `/etc/shopify-sync.env` (read by the units): `ALERT_WEBHOOK_URL=...` (POSTed `{"text": ...}` when a run fails), `BACKUP_RCLONE_REMOTE=remote:bucket/path` (off-server copy of backups).
@@ -32,7 +32,7 @@ Optional `/etc/shopify-sync.env` (read by the units): `ALERT_WEBHOOK_URL=...` (P
 ## 3. First run (by hand, inside tmux)
 A full first import can take hours under Shopify throttling.
 ```bash
-sudo -u sync tmux new -s sync
+sudo -u novasync tmux new -s sync
 APP_DIR=/opt/shopify-sync /opt/shopify-sync/deploy/sync-run.sh zecat --dry-run --limit 3   # check
 APP_DIR=/opt/shopify-sync /opt/shopify-sync/deploy/sync-run.sh zecat                       # real run (only for an EMPTY store: see 3b for the existing one)
 ```
@@ -50,13 +50,13 @@ The production store `0171ih-c1` was filled by the legacy importers (same SKU sc
 - Take a **safety export**: Shopify admin -> Products -> Export (all products, CSV). Supplier syncs have no undo (only file imports and `retire-products` do), so this is the only way back to the legacy data.
 
 ### Steps
-1. **Preflight** (read-only): `sudo -u sync node sync/preflight.js`. Must show no failures. Expected warnings: "NOT a development store" and, if a static token is used, "not renewed".
-2. **Categories**: `sudo -u sync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3` (282 rows). Then open `/categories` and check that nothing important is unmapped, or run a dry-run (`sync-run.sh <provider> --dry-run --limit 1`).
+1. **Preflight** (read-only): `sudo -u novasync node sync/preflight.js`. Must show no failures. Expected warnings: "NOT a development store" and, if a static token is used, "not renewed".
+2. **Categories**: `sudo -u novasync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3` (282 rows). Then open `/categories` and check that nothing important is unmapped, or run a dry-run (`sync-run.sh <provider> --dry-run --limit 1`).
 3. **Exclusions** are already in the repo (`data/exclusions.json`: 647 Globalpromoitems products with the old single-variant SKU scheme, archived on 2026-12-02; undo manifests in `data/retired/`). Do not delete that file: without it the sync would bring them back as new ACTIVE products.
 4. **Seed the state** (`product_sync`) from the store so existing products are updated in place:
    ```bash
-   sudo -u sync node sync/seed-from-shopify.js            # dry-run: prints a report per provider, writes nothing
-   sudo -u sync node sync/seed-from-shopify.js --apply    # writes local state only; Shopify is only read
+   sudo -u novasync node sync/seed-from-shopify.js            # dry-run: prints a report per provider, writes nothing
+   sudo -u novasync node sync/seed-from-shopify.js --apply    # writes local state only; Shopify is only read
    ```
    Expected (2026-12-02): matched by SKU / new in feed / handle changes / drafts: zecat 347 / 68 / 37 / 0, promoimport 1,182 / 88 / 7 / 5, stocksur 424 / 120 / 2 / 1, globalpromoitems 3,201 / 0 / 0 / 0. `--images keep` (default) assumes the existing images are current, so images are not re-uploaded; use `--images resend` only if you want every image replaced. Seeded rows have an empty content hash, so the first run updates every one of them.
 5. **First batch per provider** (smallest first: zecat, stocksur, promoimport, globalpromoitems):
@@ -91,12 +91,12 @@ systemctl list-timers 'shopify-sync*'
 Times (server TZ): zecat 02:00, promoimport 02:30, stocksur 03:00, globalpromoitems 03:30, backup + cleanup 04:30. Skip `globalpromoitems` if you don't maintain its file: `systemctl disable --now shopify-sync-globalpromoitems.timer`.
 
 `globalpromoitems` has no API. Upload the feed before its run:
-`scp product_data.json sync@host:/opt/shopify-sync/data/globalpromoitems/`
+`scp product_data.json novasync@host:/opt/shopify-sync/data/globalpromoitems/`
 
 ## 4b. Client dashboard (read-only)
 Web UI over `sync.sqlite3`: latest run per provider, run history, failed events, product status.
 ```bash
-cd /opt/shopify-sync && sudo -u sync npm ci --omit=dev
+cd /opt/shopify-sync && sudo -u novasync npm ci --omit=dev
 node dashboard/hash-password.js '<client password>'      # prints scrypt$... hash
 openssl rand -hex 32                                      # SESSION_SECRET
 # add to /etc/shopify-sync.env (chmod 600):
@@ -113,16 +113,16 @@ It listens on 127.0.0.1:3000 only. Put Caddy (or nginx) in front for HTTPS: see 
 Every sync turns each product's supplier categories into Shopify **tags** via the global mapping (unmapped categories add no tag; a product with no tags gets `Otros`). The client edits the mapping at `/categories`; Shopify smart collections use the rule *Product tag is equal to <label>*. Changes reach products on the next run (the tags are part of the content hash).
 ```bash
 # one-off, after the first deploy: seed the mapping from the old importers' table (safe to re-run, never overwrites)
-sudo -u sync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3
+sudo -u novasync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3
 # lists the categories to map without touching Shopify:
-sudo -u sync ./deploy/sync-run.sh zecat --dry-run --limit 1
+sudo -u novasync ./deploy/sync-run.sh zecat --dry-run --limit 1
 ```
 Heads-up: `productSet` **replaces** a product's tags, so tags added by hand in Shopify are removed on the next update of that product (same as the legacy importers).
 
 ### Testing against a development store
 1. Create the dev store (country Chile, currency CLP) and a Dev Dashboard app with scopes `write_products`, `write_inventory`, `write_files` (and `write_locations`); release it and install it on the store.
 2. Put `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `SHOPIFY_LOCATION_ID`, `SHOPIFY_API_VERSION` in `.env.dev`, then `cp .env.dev .env`. Keep production credentials only in `.env.prod` / on the VPS.
-3. **Tokens renew themselves.** With `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` set, every script and the dashboard request an Admin API token on demand (client credentials grant, ~24 h lifetime), keep it in `data/shopify-token.json` (mode 600, shared by all processes of the `sync` user, safe to delete) and renew it before it expires or when Shopify answers 401. No `SHOPIFY_STORE_TOKEN` is needed; if one is present it is only a fallback when the exchange fails. A legacy permanent token (only `SHOPIFY_STORE_TOKEN`) keeps working unchanged. `SHOPIFY_TOKEN_CACHE` overrides the cache path.
+3. **Tokens renew themselves.** With `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` set, every script and the dashboard request an Admin API token on demand (client credentials grant, ~24 h lifetime), keep it in `data/shopify-token.json` (mode 600, shared by all processes of the service user, safe to delete) and renew it before it expires or when Shopify answers 401. No `SHOPIFY_STORE_TOKEN` is needed; if one is present it is only a fallback when the exchange fails. A legacy permanent token (only `SHOPIFY_STORE_TOKEN`) keeps working unchanged. `SHOPIFY_TOKEN_CACHE` overrides the cache path.
    `node sync/get-token.js --env .env.dev` is only a manual check of the credentials (`--no-write` to not save anything). It refuses `*prod*` files unless `--allow-prod`.
 4. `node sync/preflight.js --require-dev` (read-only) checks the store, currency, token mode, API version (must be one Shopify still supports), granted scopes, location id and the `custom.product_category` metafield definition, and refuses to call a non-development store ready.
 
@@ -151,7 +151,7 @@ The client uploads a file at `/imports` in the dashboard: **upload â†’ preview â
 - Last runs: `sqlite3 /opt/shopify-sync/data/databases/sync.sqlite3 "select provider,mode,started_at,created,updated,failed,note from sync_run order by started_at desc limit 10"`.
 - Overlap: a run is skipped (logged, exit 0) if the same provider is still running.
 - Restore state: `systemctl stop 'shopify-sync-*.timer'`, `gunzip -c /var/backups/shopify-sync/sync-<date>.sqlite3.gz > /opt/shopify-sync/data/databases/sync.sqlite3`, delete `sync.sqlite3-wal` and `-shm`, start timers.
-- Update: `sudo -u sync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, then a `--dry-run --limit 3` before the next scheduled run.
+- Update: `sudo -u novasync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, then a `--dry-run --limit 3` before the next scheduled run.
 - Keep the defaults `--grace-runs 3` and `--min-feed-ratio 0.5` in production; they stop a bad feed day from archiving products.
 - Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It never touches `data/databases/` or `data/globalpromoitems/product_data.json`.
 
