@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<% const csrfField = `<input type="hidden" name="csrf" value="${csrf}">`; %>
+<p><a href="/feeds/globalpromoitems">&laquo; Catálogo GlobalPromoItems</a></p>
+<h2>Revisar <%= meta.filename || 'archivo' %></h2>
+<p><small>Subido el <%= fmtDate(meta.at) %></small></p>
+<%- include('partials/flash') %>
+
+<div class="totals">
+  <div><b><%= s.products %></b> productos en el archivo nuevo</div>
+  <% if (s.current !== null) { %>
+    <div><b><%= s.current %></b> en el archivo actual</div>
+    <div><b><%= s.added %></b> nuevos</div>
+    <div><b><%= s.changed %></b> con cambios</div>
+    <div><b><%= s.unchanged %></b> sin cambios</div>
+    <div class="<%= s.removedActive ? 'bad' : '' %>"><b><%= s.removed %></b> ya no están</div>
+  <% } %>
+</div>
+
+<% if (s.current === null) { %><p class="flash warn">No hay un catálogo activo todavía: este será el primero.</p><% } %>
+<% if (s.duplicates.length) { %><p class="flash warn"><%= s.duplicates.length %> SKU aparecen repetidos (se usa la primera fila): <%= s.duplicates.slice(0, 8).join(', ') %><%= s.duplicates.length > 8 ? '…' : '' %>.</p><% } %>
+<% if (s.withoutSku) { %><p class="flash warn"><%= s.withoutSku %> filas no tienen SKU y se ignorarán.</p><% } %>
+<% if (s.withoutImages) { %><p class="flash warn"><%= s.withoutImages %> productos no tienen imágenes.</p><% } %>
+<% if (s.withoutName) { %><p class="flash warn"><%= s.withoutName %> productos no tienen nombre.</p><% } %>
+<% if (s.excludedInFile) { %><p class="hint"><%= s.excludedInFile %> productos del archivo están en la lista de exclusiones del servidor y no se sincronizarán.</p><% } %>
+<% if (s.removed && !s.removedActive) { %><p class="hint">Los productos que ya no están corresponden a exclusiones, no se verán afectados.</p><% } %>
+
+<% if (s.removedActive) { %>
+  <p>Después de <b>3 sincronizaciones</b> sin aparecer, <b><%= s.removedActive %></b> productos que hoy están en la tienda se archivarán en Shopify.</p>
+<% } %>
+
+<form method="post" action="/feeds/globalpromoitems/confirm/<%= id %>" class="actions">
+  <%- csrfField %>
+  <% if (s.needsAck) { %>
+    <label class="flash bad"><input type="checkbox" name="ack" value="1" required>
+      Entiendo que <%= s.removedActive %> productos que ya no están en el archivo se archivarán tras 3 ejecuciones.</label>
+  <% } %>
+  <% if (demo) { %><p class="flash warn">Modo demostración: no se puede reemplazar el archivo.</p><% } %>
+  <button class="primary" type="submit">Reemplazar el catálogo</button>
+</form>
+<form method="post" action="/feeds/globalpromoitems/cancel/<%= id %>" class="actions"><%- csrfField %><button type="submit" class="secondary">Cancelar</button></form>
+<%- include('partials/foot') %>

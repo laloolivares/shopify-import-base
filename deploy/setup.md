@@ -94,6 +94,8 @@ Times (server TZ): zecat 02:00, promoimport 02:30, stocksur 03:00, globalpromoit
 `scp globalcatalogwoo.csv novasync@host:/opt/shopify-sync/data/globalpromoitems/`
 The feed is the WooCommerce export, as `globalcatalogwoo.csv` or `product_data.json` (same columns). If both are in the folder the **newest** file is used (the run log prints which); `GLOBALPROMOITEMS_FEED=<path>` forces one. A file missing the SKU/NAME/IMAGES/SUBCATEGORIES/SHORT_DESCRIPTION columns, or empty, stops the run before anything is sent. Remove the old file when you switch, so the choice is never ambiguous.
 
+**Uploading from the dashboard:** the page *Catálogo Global* (`/feeds/globalpromoitems`) replaces the file without server access: upload the CSV, review the comparison with the active file (new / changed / unchanged / no longer present, duplicates, rows without SKU or images, products already excluded), confirm. If more than 10% of the active products (minimum 10) are missing from the new file, an explicit checkbox is required, because they are archived after 3 runs without appearing. The upload does not touch Shopify; the next sync reads the file. The previous CSV is kept in `data/globalpromoitems/backups/` (last 5; to go back, copy one over `globalcatalogwoo.csv`), the history is in `data/globalpromoitems/uploads.jsonl`, pending uploads in `.staging/` are removed after 24 h. Limit: `FEED_UPLOAD_MB` (default 60). Not available when `GLOBALPROMOITEMS_FEED` pins a fixed file.
+
 ## 4b. Client dashboard (read-only)
 Web UI over `sync.sqlite3`: latest run per provider, run history, failed events, product status.
 ```bash

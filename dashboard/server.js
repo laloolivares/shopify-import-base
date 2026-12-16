@@ -7,6 +7,7 @@ const db = require('./db');
 const auth = require('./auth');
 const mapping = require('./mapping');
 const importsRouter = require('./imports');
+const feedsRouter = require('./feeds');
 const fileJobs = require('../sync/file-import/jobs');
 
 const { DASHBOARD_USER, DASHBOARD_PASSWORD_HASH, SESSION_SECRET, SHOPIFY_STORE_DOMAIN } = process.env;
@@ -123,6 +124,7 @@ app.use((req, res, next) => {
 });
 
 app.use(importsRouter.createRouter()); // /imports (upload, preview, confirm, rollback)
+app.use(feedsRouter.createRouter()); // /feeds/globalpromoitems (replace the supplier CSV)
 
 app.get('/', (req, res) => {
   res.render('overview', { providers: db.overview(), trend: db.trend(), counts: db.statusCounts(), unmapped: db.unmappedCounts() });

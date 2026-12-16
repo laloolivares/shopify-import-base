@@ -63,8 +63,8 @@ test('only the JSON present still works; no file or a wrong header fails with a 
   fs.renameSync(csvPath, csvPath + '.off');
   try { assert.strictEqual(path.basename(feedFile()), 'product_data.json'); } finally { fs.renameSync(csvPath + '.off', csvPath); }
   const bad = path.join(dir, 'bad.csv'); fs.writeFileSync(bad, 'SKU,TITLE\n1,x\n');
-  assert.throws(() => readFeed(bad), /lacks the column\(s\): NAME, IMAGES, SUBCATEGORIES, SHORT_DESCRIPTION/);
+  assert.throws(() => readFeed(bad), /faltan las columnas: NAME, IMAGES, SUBCATEGORIES, SHORT_DESCRIPTION/);
   const empty = path.join(dir, 'empty.csv'); fs.writeFileSync(empty, 'SKU,NAME\n');
-  assert.throws(() => readFeed(empty), /empty/);
+  assert.throws(() => readFeed(empty), /no tiene productos/);
   assert.throws(() => readFeed(path.join(dir, 'nope.csv')), /not found/);
 });

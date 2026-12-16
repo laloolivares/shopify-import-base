@@ -1,0 +1,54 @@
+<%- include('partials/head') %>
+<h2>Catálogo GlobalPromoItems</h2>
+<%- include('partials/flash') %>
+
+<p class="hint">
+  GlobalPromoItems no tiene API: su catálogo es el archivo CSV de WooCommerce. Aquí puedes reemplazarlo. Antes de aplicar el cambio verás una <b>comparación</b> con el archivo actual
+  (productos nuevos, modificados y que ya no están). Subir el archivo <b>no envía nada a Shopify</b>: los cambios se aplican en la próxima sincronización de GlobalPromoItems.
+  Los productos que ya no estén en el archivo se archivan en Shopify después de 3 sincronizaciones seguidas sin aparecer.
+</p>
+
+<div class="card">
+  <h3>Archivo activo</h3>
+  <% if (active.name) { %>
+    <dl>
+      <dt>Archivo</dt><dd><%= active.name %></dd>
+      <dt>Productos</dt><dd><%= active.products === null ? '—' : active.products %></dd>
+      <dt>Modificado</dt><dd><%= fmtDate(active.modified) %></dd>
+      <dt>Tamaño</dt><dd><%= active.size === null ? '—' : (active.size / 1048576).toFixed(1) + ' MB' %></dd>
+    </dl>
+    <% if (active.error) { %><p class="flash bad">No se pudo leer el archivo activo: <%= active.error %></p><% } %>
+  <% } else { %>
+    <p>Aún no hay un catálogo cargado. Sube el primer archivo para comenzar.</p>
+  <% } %>
+  <% if (active.forced) { %><p class="flash warn">El servidor usa un archivo fijo (<code>GLOBALPROMOITEMS_FEED</code>): subir uno nuevo aquí no tendrá efecto.</p><% } %>
+</div>
+
+<form method="post" action="/feeds/globalpromoitems/upload" enctype="multipart/form-data" class="dropzone card">
+  <input type="hidden" name="csrf" value="<%= csrf %>">
+  <label>Nuevo catálogo (.csv de WooCommerce)
+    <input type="file" name="file" accept=".csv" required>
+    <small>CSV en UTF-8 con las columnas <code>SKU</code>, <code>NAME</code>, <code>SHORT_DESCRIPTION</code>, <code>IMAGES</code> y <code>SUBCATEGORIES</code>. Máximo <%= maxMb %> MB.</small>
+  </label>
+  <button type="submit" class="primary">Subir y comparar</button>
+</form>
+
+<h3>Cambios recientes</h3>
+<table>
+  <thead><tr><th>Fecha</th><th>Archivo</th><th>Productos</th><th>Nuevos</th><th>Modificados</th><th>Ya no están</th></tr></thead>
+  <tbody>
+  <% history.forEach((h) => { %>
+    <tr>
+      <td><%= fmtDate(h.at) %></td>
+      <td><%= h.filename || '—' %></td>
+      <td><%= h.products ?? '—' %></td>
+      <td><%= h.added ?? '—' %></td>
+      <td><%= h.changed ?? '—' %></td>
+      <td><%= h.removed ?? '—' %></td>
+    </tr>
+  <% }) %>
+  <% if (!history.length) { %><tr><td colspan="6">Aún no se ha reemplazado el catálogo desde el panel.</td></tr><% } %>
+  </tbody>
+</table>
+<p class="hint"><small>El archivo anterior se guarda en el servidor (carpeta <code>backups</code>, últimas 5 versiones) por si hay que volver atrás.</small></p>
+<%- include('partials/foot') %>

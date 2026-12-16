@@ -11,7 +11,7 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
 - [ ] Files that are **not** in git and must be copied to the server (step C):
   - `.env.prod` (becomes `$APP/.env`, production values only; **leave `SHOPIFY_CLIENT_ID/SECRET` out**, this store refuses token renewal)
   - `data/databases/shared.sqlite3` (the 282 legacy categories, imported once)
-  - `data/globalpromoitems/globalcatalogwoo.csv` (the WooCommerce export; `product_data.json` in the same folder also works, the newest file wins; that provider has no API, refresh the file before each run)
+  - `data/globalpromoitems/globalcatalogwoo.csv` (the WooCommerce export; `product_data.json` in the same folder also works, the newest file wins; that provider has no API, refresh the file before each run, from the dashboard page *Catálogo Global* or with scp)
   - do **not** copy `shopify-import-base-v2/data` (its logs contain a plaintext token) or the dev `sync.sqlite3`.
 - [ ] A domain name for the dashboard, DNS record pointing at the VPS IP.
 

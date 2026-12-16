@@ -13,7 +13,7 @@
 <header>
   <span class="brand">Panel de importaciones</span>
   <nav aria-label="Principal">
-    <% [['/', 'Resumen'], ['/runs', 'Ejecuciones'], ['/products', 'Productos'], ['/categories', 'Categorías'], ['/imports', 'Importar archivo']].forEach((l) => { %>
+    <% [['/', 'Resumen'], ['/runs', 'Ejecuciones'], ['/products', 'Productos'], ['/categories', 'Categorías'], ['/imports', 'Importar archivo'], ['/feeds/globalpromoitems', 'Catálogo Global']].forEach((l) => { %>
       <a href="<%= l[0] %>" <%- section(l[0]) ? 'aria-current="page"' : '' %>><%= l[1] %></a>
     <% }) %>
   </nav>

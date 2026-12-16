@@ -21,22 +21,28 @@ function feedFile() {
   return found[0];
 }
 
-/** Reads a WooCommerce export (.csv or .json) into an array of plain objects with the column names as keys. */
-function readFeed(file) {
-  if (!fs.existsSync(file)) throw new Error(`Feed file not found: ${file}`);
-  const text = fs.readFileSync(file, 'utf8');
+/** Parses the text of a WooCommerce export (CSV or JSON) into plain objects keyed by column name. Throws a readable error. */
+function parseFeed(text, kind = 'csv') {
   let items;
-  if (/\.csv$/i.test(file)) {
+  if (kind === 'csv') {
     // BOM, quoted multi-line HTML, and the trailing comma of the export (an unnamed last column) are all expected
     items = parseCsv(text, { columns: true, bom: true, skip_empty_lines: true, relax_column_count: true });
     items.forEach((r) => { delete r['']; });
   } else {
     items = JSON.parse(text);
   }
-  if (!Array.isArray(items) || !items.length) throw new Error(`Feed file is empty: ${file}`);
+  if (!Array.isArray(items) || !items.length) throw new Error('el archivo no tiene productos');
   const missing = REQUIRED_COLUMNS.filter((c) => !(c in items[0]));
-  if (missing.length) throw new Error(`Feed file ${file} lacks the column(s): ${missing.join(', ')}`);
+  if (missing.length) throw new Error(`faltan las columnas: ${missing.join(', ')}`);
   return items;
+}
+
+/** Reads a WooCommerce export file (.csv or .json). */
+function readFeed(file) {
+  if (!fs.existsSync(file)) throw new Error(`Feed file not found: ${file}`);
+  try { return parseFeed(fs.readFileSync(file, 'utf8'), /\.csv$/i.test(file) ? 'csv' : 'json'); } catch (e) {
+    throw new Error(`Feed file ${file}: ${e.message}`);
+  }
 }
 
 function transform(p) {
@@ -77,5 +83,8 @@ module.exports = {
   },
   transform,
   readFeed,
+  parseFeed,
   feedFile,
+  FEED_DIR,
+  REQUIRED_COLUMNS,
 };
