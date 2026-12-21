@@ -21,7 +21,7 @@ Sync state lives in Supabase Postgres (schema `sync`) and dashboard accounts in 
 ```bash
 # Connect -> Session pooler (port 5432, works over IPv4), with the user changed to sync_app.<ref>
 DATABASE_URL=postgresql://sync_app.<ref>:<password>@<pooler-host>:5432/postgres
-DATABASE_CA_CERT=/opt/shopify-sync/data/supabase-ca.crt
+DATABASE_CA_CERT=data/supabase-ca.crt        # relative to the app folder, so the same line works locally and on the server
 SUPABASE_URL=https://<ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
@@ -53,7 +53,14 @@ gunzip -c sync-<date>.sql.gz | psql "<owner (postgres) connection string>" -v ON
 On the existing project, drop the schema first (`drop schema sync cascade;`) with the syncs stopped, then run the statements in `supabase/migrations/*_sync_role.sql` for the grants if `psql` reports them missing.
 
 ## 6. Development and tests
-Needs Docker (OrbStack) and the Supabase CLI.
+Needs Docker (OrbStack) and the Supabase CLI. Keep one env file per purpose, all ignored by git:
+
+| File | Store | Supabase |
+|---|---|---|
+| `.env`, `.env.dev` | dev store | local |
+| `.env.prod` (becomes the server's `.env`) | production | cloud |
+| `.env.admin` | | cloud URL and secret key, for `dashboard/users.js` |
+
 ```bash
 supabase start          # local database and auth; applies the migrations
 npm test                # uses throwaway schemas in the local database

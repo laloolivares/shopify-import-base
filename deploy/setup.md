@@ -3,7 +3,7 @@
 Target: Ubuntu 24.04, 1 vCPU, 1 GB RAM (+1 GB swap), 20 GB disk. Scheduler: systemd timers.
 Step-by-step checklist for the production go-live: `vps-checklist.md`. Sections 1, 2 and 4b below are automated by `deploy/install.sh` (the service user defaults to `novasync`; any name works with `--user`).
 A Docker alternative (Dockerfile + docker-compose.yml) exists for reproducible deploys: `docker.md`. The VPS with systemd stays the main method.
-Database and dashboard login are in Supabase: set the project up first (`supabase.md`).
+Database and dashboard login are in Supabase: set the project up first (`supabase.md`). The server keeps the code, supplier files, uploads, run logs and `data/exclusions.json`; it holds no database.
 Before going live, validate `--apply --limit 3` against the dev store.
 
 ## 1. Server
@@ -23,12 +23,23 @@ timedatectl set-timezone <your/Timezone>
 ```bash
 git clone <repo-url> /opt/shopify-sync && chown -R novasync:novasync /opt/shopify-sync
 sudo -u novasync bash -c 'cd /opt/shopify-sync && npm ci --omit=dev'
-# .env with PRODUCTION values (never reuse the dev-store file here)
+# .env with PRODUCTION values (never reuse the dev-store file here), including the Supabase settings below
 sudo -u novasync nano /opt/shopify-sync/.env && chmod 600 /opt/shopify-sync/.env
+# the database certificate (Supabase dashboard -> Database -> Settings -> SSL Configuration), copied from your machine
+install -d -o novasync -g novasync /opt/shopify-sync/data && install -o novasync -g novasync -m 644 supabase-ca.crt /opt/shopify-sync/data/supabase-ca.crt
 mkdir -p /var/log/shopify-sync /var/backups/shopify-sync
 chown novasync:novasync /var/log/shopify-sync /var/backups/shopify-sync
 cp /opt/shopify-sync/deploy/logrotate.conf /etc/logrotate.d/shopify-sync
 ```
+Supabase settings in `.env` (details in `supabase.md` section 2):
+```bash
+DATABASE_URL=postgresql://sync_app.<ref>:<password>@<pooler-host>:5432/postgres   # session pooler, user sync_app
+DATABASE_CA_CERT=data/supabase-ca.crt        # relative to the app folder
+SUPABASE_URL=https://<ref>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+Do **not** put `SUPABASE_SECRET_KEY` on the server: it is only for managing accounts (`supabase.md` section 3).
+
 Optional `/etc/shopify-sync.env` (read by the units): `ALERT_WEBHOOK_URL=...` (POSTed `{"text": ...}` when a run fails), `BACKUP_RCLONE_REMOTE=remote:bucket/path` (off-server copy of backups).
 
 ## 3. First run (by hand, inside tmux)
@@ -52,10 +63,10 @@ The production store `0171ih-c1` was filled by the legacy importers (same SKU sc
 - Take a **safety export**: Shopify admin -> Products -> Export (all products, CSV). Supplier syncs have no undo (only file imports and `retire-products` do), so this is the only way back to the legacy data.
 
 ### Steps
-1. **Preflight** (read-only): `sudo -u novasync node sync/preflight.js`. Must show no failures. Expected warnings: "NOT a development store" and, if a static token is used, "not renewed".
-2. **Categories**: `sudo -u novasync node sync/import-legacy-categories.js --from data/databases/shared.sqlite3` (282 rows). Then open `/categories` and check that nothing important is unmapped, or run a dry-run (`sync-run.sh <provider> --dry-run --limit 1`).
+1. **Preflight** (read-only): `sudo -u novasync node sync/preflight.js`. Must show no failures, including the database, the login service and "public sign-up is off". Expected warnings: "NOT a development store" and, if a static token is used, "not renewed".
+2. **Categories** (once per Supabase project; done for the current one on 2026-12-21): `node sync/import-legacy-categories.js --from data/databases/shared.sqlite3` (282 rows; it can run on your machine, as it writes straight to the database). Then open `/categories` and check that nothing important is unmapped, or run a dry-run (`sync-run.sh <provider> --dry-run --limit 1`).
 3. **Exclusions** are already in the repo (`data/exclusions.json`: 647 Globalpromoitems products with the old single-variant SKU scheme, archived on 2026-12-02; undo manifests in `data/retired/`). Do not delete that file: without it the sync would bring them back as new ACTIVE products.
-4. **Seed the state** (`product_sync`) from the store so existing products are updated in place:
+4. **Seed the state** (`product_sync`) from the store so existing products are updated in place. The database must hold no rows from another store (see "Testing against a development store"):
    ```bash
    sudo -u novasync node sync/seed-from-shopify.js            # dry-run: prints a report per provider, writes nothing
    sudo -u novasync node sync/seed-from-shopify.js --apply    # writes the sync state only; Shopify is only read
@@ -101,7 +112,7 @@ The feed is the WooCommerce export, as `globalcatalogwoo.csv` or `product_data.j
 ## 4b. Client dashboard
 Web UI over the sync state: latest run per provider, run history, failed events, product status. People sign in with their own Supabase account (`supabase.md` section 3).
 ```bash
-cd /opt/shopify-sync && sudo -u novasync npm ci --omit=dev
+cd /opt/shopify-sync
 openssl rand -hex 32                                      # SESSION_SECRET
 # add to /etc/shopify-sync.env (chmod 600):
 #   SESSION_SECRET=<hex>
@@ -112,10 +123,12 @@ systemctl daemon-reload && systemctl enable --now shopify-dashboard
 ```
 It listens on 127.0.0.1:3000 only. Put Caddy (or nginx) in front for HTTPS: see `deploy/Caddyfile.example`. Open 80/443 in the firewall. The dashboard writes only the category → label mapping (`/categories`), the file-import jobs (`/imports`) and the supplier CSV. An 8h session cookie keeps the client logged in, and login is limited to 5 failures per 15 min per IP.
 
+There is no sign-up page. Create each account from your own machine, with the secret key in a file that is never copied to the server: `DOTENV_PATH=.env.admin node dashboard/users.js add <email>`.
+
 ### Category → Shopify tag mapping
 Every sync turns each product's supplier categories into Shopify **tags** via the global mapping (unmapped categories add no tag; a product with no tags gets `Otros`). The client edits the mapping at `/categories`; Shopify smart collections use the rule *Product tag is equal to <label>*. Changes reach products on the next run (the tags are part of the content hash).
 ```bash
-# one-off, after the first deploy: seed the mapping from the old importers' table (safe to re-run, never overwrites)
+# one-off per Supabase project: seed the mapping from the old importers' table (safe to re-run, never overwrites)
 sudo -u novasync node sync/import-legacy-categories.js --from data/databases/shared.sqlite3
 # lists the categories to map without touching Shopify:
 sudo -u novasync ./deploy/sync-run.sh zecat --dry-run --limit 1
@@ -124,10 +137,11 @@ Heads-up: `productSet` **replaces** a product's tags, so tags added by hand in S
 
 ### Testing against a development store
 1. Create the dev store (country Chile, currency CLP) and a Dev Dashboard app with scopes `write_products`, `write_inventory`, `write_files` (and `write_locations`); release it and install it on the store.
-2. Put `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `SHOPIFY_LOCATION_ID`, `SHOPIFY_API_VERSION` in `.env.dev`, then `cp .env.dev .env`. Keep production credentials only in `.env.prod` / on the VPS.
+2. Put `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `SHOPIFY_LOCATION_ID`, `SHOPIFY_API_VERSION` in `.env.dev`, plus the **local** Supabase settings (`supabase start`, then `supabase.md` section 6), then `cp .env.dev .env`. Keep production credentials only in `.env.prod` / on the VPS.
+   **Never sync the dev store into the production database.** The sync state maps feed items to the product ids of one store; rows from the dev store would make production runs target products that do not exist there. If it happened, delete the sync rows before seeding (`truncate sync.product_sync, sync.variant_sync, sync.product_last_input, sync.sync_run, sync.sync_event;` in the SQL editor; this keeps the category mapping).
 3. **Tokens renew themselves.** With `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` set, every script and the dashboard request an Admin API token on demand (client credentials grant, ~24 h lifetime), keep it in `data/shopify-token.json` (mode 600, shared by all processes of the service user, safe to delete) and renew it before it expires or when Shopify answers 401. No `SHOPIFY_STORE_TOKEN` is needed; if one is present it is only a fallback when the exchange fails. A legacy permanent token (only `SHOPIFY_STORE_TOKEN`) keeps working unchanged. `SHOPIFY_TOKEN_CACHE` overrides the cache path.
    `node sync/get-token.js --env .env.dev` is only a manual check of the credentials (`--no-write` to not save anything). It refuses `*prod*` files unless `--allow-prod`.
-4. `node sync/preflight.js --require-dev` (read-only) checks the store, currency, token mode, API version (must be one Shopify still supports), granted scopes, location id and the `custom.product_category` metafield definition, and refuses to call a non-development store ready.
+4. `node sync/preflight.js --require-dev` (read-only) checks the store, currency, token mode, API version (must be one Shopify still supports), granted scopes, location id and the `custom.product_category` metafield definition, plus the database and login service, and refuses to call a non-development store ready.
 
 ### Importar productos desde un archivo (CSV / Excel)
 The client uploads a file at `/imports` in the dashboard: **upload → preview → confirm → result → (optional) rollback**.
@@ -135,7 +149,7 @@ The client uploads a file at `/imports` in the dashboard: **upload → preview �
 - **Images**: optional ZIP (JPG/PNG/GIF/WEBP, ≤ 20 MB each, ≤ 2,000 files, ≤ 1 GB unzipped). Images are uploaded to Shopify's own storage (`stagedUploadsCreate`); an unchanged image is never uploaded again.
 - **Additive**: a file only creates/updates the SKUs it lists; it never archives anything. **Changing a SKU creates a new product.** Products are tracked as provider `fileimport`; results appear in `/runs`.
 - **Rollback** (up to `ROLLBACK_DAYS`, default 30): created products are **archived**, updated products get their previous values and images back. A product is skipped if a later import touched it. Edits made directly in Shopify after the import are overwritten.
-- **Execution**: each step runs as a detached `node sync-fileimport.js --job <id> --dry-run|--apply|--rollback` started by the dashboard (same user and `/etc/shopify-sync.env`). Only one runs at a time; a job whose process dies is marked failed after ~2 min without heartbeat. Logs: `data/uploads/<job>/*.log`.
+- **Execution**: each step runs as a detached `node sync-fileimport.js --job <id> --dry-run|--apply|--rollback` started by the dashboard (same user and environment). Job state is in the database. Only one runs at a time; a job whose process dies is marked failed after ~2 min without heartbeat. Logs: `data/uploads/<job>/*.log`.
 - **Limits** (env): `FILE_IMPORT_MAX_ROWS` (5000), `FILE_IMPORT_UPLOAD_MB` (200), `FILE_IMPORT_ZIP_MAX_MB` (1024 unzipped), `FILE_IMPORT_VENDOR` (default brand), `ROLLBACK_DAYS` (30).
 - **Reverse proxy**: raise the upload limit. nginx: `client_max_body_size 220m;`. Caddy has no limit by default (add `request_body { max_size 220MB }` to cap it).
 - **Retention**: `cleanup-data.sh` removes uploaded files after `KEEP_DAYS` (14) and rollback data after `ROLLBACK_DAYS`. Uploads live in `data/uploads/`. Before an update replaces a product's images, a copy of the old ones is kept in `data/rollback-media/<job>/` (Shopify deletes the originals), so a rollback can put them back; it is pruned with the rollback data.
@@ -153,10 +167,12 @@ The client uploads a file at `/imports` in the dashboard: **upload → preview �
 - Status: `systemctl list-timers`, `journalctl -u 'shopify-sync@*' -n 100`, `tail /var/log/shopify-sync/zecat.log`.
 - Last runs: the dashboard (`/runs`), or in the Supabase SQL editor `select provider,mode,started_at,created,updated,failed,note from sync.sync_run order by started_at desc limit 10;`.
 - Overlap: a run is skipped (logged, exit 0) if the same provider is still running.
+- Database unreachable: the run stops and is not counted against any product; the next run continues. The dashboard shows an error until the connection is back.
+- Backups: `deploy/backup-state.sh` (daily timer) writes `sync-<date>.sql.gz` (`pg_dump` of the `sync` schema) and `exclusions-<date>.json` to `/var/backups/shopify-sync/`, kept 14 days. Accounts are covered only by Supabase's own backups (Pro plan).
 - Restore state: `systemctl stop 'shopify-sync-*.timer'`, then `supabase.md` section 5.
-- Update: `sudo -u novasync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, then a `--dry-run --limit 3` before the next scheduled run.
+- Update: if the new code adds files in `supabase/migrations/`, first run `supabase db push --remote` from your machine. Then `sudo -u novasync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, `systemctl restart shopify-dashboard`, and a `--dry-run --limit 3` before the next scheduled run.
 - Keep the defaults `--grace-runs 3` and `--min-feed-ratio 0.5` in production; they stop a bad feed day from archiving products.
-- Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It never touches `data/databases/` or the Globalpromoitems feed file in `data/globalpromoitems/`.
+- Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It also prunes old file-import data in the database, and never touches the Globalpromoitems feed file in `data/globalpromoitems/`.
 
 ## Shopify's daily variant creation limit
 
