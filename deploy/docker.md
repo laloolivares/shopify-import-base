@@ -12,12 +12,12 @@ Files: `Dockerfile`, `docker-compose.yml`, `deploy/docker/Caddyfile`, `.dockerig
 `./data` on the host is mounted at `/app/data`, exactly like the VPS: the database certificate, run logs, uploads, rollback media, the token cache, and the tracked `exclusions.json`. Back it up like on the VPS.
 
 ## Set up
-1. Clone the repo on the server and put the same untracked files as the VPS in `data/` (`supabase-ca.crt`, `databases/shared.sqlite3`, `globalpromoitems/globalcatalogwoo.csv`, see vps-checklist.md section A).
+1. Clone the repo on the server and put the same untracked files as the VPS in `data/` (`supabase-ca.crt`, `globalpromoitems/globalcatalogwoo.csv`, see vps-checklist.md section A).
 2. Create `.env` next to `docker-compose.yml` (`chmod 600`; it is never copied into the image). It holds the Shopify and supplier variables (as `.env.prod`) plus:
    ```
    DASHBOARD_DOMAIN=dashboard.example.com
    DATABASE_URL=...                 # and the other Supabase settings, supabase.md section 2
-   DATABASE_CA_CERT=/app/data/supabase-ca.crt
+   DATABASE_CA_CERT=data/supabase-ca.crt
    SESSION_SECRET=...               # long random string
    ```
 3. The container user must own `data/`: `export APP_UID=$(id -u) APP_GID=$(id -g)` (or put both in `.env`) and `chown -R $APP_UID:$APP_GID data`.

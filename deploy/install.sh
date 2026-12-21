@@ -120,10 +120,31 @@ fi
 
 step "Folders and permissions"
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"
-install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR/data" "$APP_DIR/data/databases" "$APP_DIR/data/globalpromoitems"
+install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR/data" "$APP_DIR/data/globalpromoitems"
 install -d -o "$APP_USER" -g "$APP_USER" /var/log/shopify-sync /var/backups/shopify-sync
 [ -f "$APP_DIR/.env" ] && chmod 600 "$APP_DIR/.env"
 note "$APP_DIR, /var/log/shopify-sync and /var/backups/shopify-sync belong to $APP_USER"
+
+step "App settings: $APP_DIR/.env"
+env_value() { sed -nE "s/^(export )?$1=//p" "$APP_DIR/.env" | tail -1 | tr -d "\"'\r"; }
+if [ ! -f "$APP_DIR/.env" ]; then
+  note "not there yet: copy .env.prod to it (see the end of this script), then run this script again to check it"
+else
+  problems=0
+  for k in DATABASE_URL DATABASE_CA_CERT SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+    [ -n "$(env_value "$k")" ] || { warn "$k is missing (deploy/supabase.md section 2)"; problems=1; }
+  done
+  case "$(env_value DATABASE_URL)" in *@localhost*|*@127.0.0.1*) warn "DATABASE_URL points at this machine: this looks like a development .env, not .env.prod"; problems=1 ;; esac
+  [ -z "$(env_value SUPABASE_SECRET_KEY)" ] || { warn "remove SUPABASE_SECRET_KEY: it manages accounts and does not belong on the server"; problems=1; }
+  ca="$(env_value DATABASE_CA_CERT)"
+  if [ -n "$ca" ]; then
+    case "$ca" in /*) ;; *) ca="$APP_DIR/$ca" ;; esac
+    if [ -f "$ca" ]; then chown "$APP_USER:$APP_USER" "$ca"; chmod 644 "$ca"
+    else warn "the database certificate is missing: $ca"; problems=1; fi
+  fi
+  [ "$problems" = 0 ] && note "database and login settings are present"
+fi
+[ ! -f "$APP_DIR/.env.admin" ] || warn "$APP_DIR/.env.admin holds the secret key: delete it from the server"
 
 step "Dependencies (npm ci)"
 as_user bash -c "cd '$APP_DIR' && npm ci --omit=dev --no-audit --no-fund" >/dev/null
@@ -192,12 +213,14 @@ cat <<EOF
 Done. Installed for user '$APP_USER' in $APP_DIR.
 
 Next (from $APP_DIR, see deploy/vps-checklist.md):
-  1. Copy the files that are not in git (from your machine):
-       scp .env.prod root@<server>:$APP_DIR/.env                                  # then: chown $APP_USER:$APP_USER and chmod 600
-       scp supabase-ca.crt root@<server>:$APP_DIR/data/                           # the certificate from the Supabase dashboard
+  1. Copy the files that are not in git (from your machine, in the project folder):
+       scp .env.prod root@<server>:$APP_DIR/.env
+       scp data/supabase-ca.crt root@<server>:$APP_DIR/data/
        scp data/globalpromoitems/globalcatalogwoo.csv root@<server>:$APP_DIR/data/globalpromoitems/
-     and in $APP_DIR/.env set IMAGE_PROXY=https://${DOMAIN:-<your domain>}/zimg
-     plus DATABASE_URL, DATABASE_CA_CERT, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (deploy/supabase.md)
+     (never .env.admin). Then on the server:
+       chown -R $APP_USER:$APP_USER $APP_DIR && chmod 600 $APP_DIR/.env
+     In $APP_DIR/.env set IMAGE_PROXY=https://${DOMAIN:-<your domain>}/zimg, run this script again (it checks .env and
+     starts the dashboard), and create the dashboard accounts from your machine (deploy/supabase.md section 3).
   2. cd $APP_DIR && sudo -u $APP_USER node sync/preflight.js
   3. Roll out provider by provider (checklist section E), enable the sync timers only afterwards (section F).
 EOF
