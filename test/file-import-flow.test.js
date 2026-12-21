@@ -4,13 +4,14 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { tmpDir, PNG, buildZip, fakeShopify, okFetch } = require('./helpers');
+const { useTestSchema } = require('./db-helper');
+useTestSchema();
 
 const work = tmpDir('fi-flow-');
 process.env.UPLOADS_DIR = path.join(work, 'uploads');
 process.env.ROLLBACK_MEDIA_DIR = path.join(work, 'rollback-media');
 process.env.SHOPIFY_LOCATION_ID = '77';
 process.chdir(work); // run logs go to ./data/<provider>/runs
-const STATE = path.join(work, 'sync.sqlite3');
 
 const { openState } = require('../sync/state');
 const { runSync } = require('../sync/engine');
@@ -38,50 +39,50 @@ async function runJob(db, job, { apply, backupFetch = null, client = shop }) {
   const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames, fetchImpl: okFetch,
     backupMedia: backupFetch ? createMediaBackup({ jobId: job.id, fetchImpl: backupFetch }) : null });
   return runSync(adapter, {
-    apply, quiet: true, statePath: STATE, client,
-    onRunStart: (runId) => { if (apply) jobs.updateJob(db, job.id, { run_id: runId, status: 'running' }); },
+    apply, quiet: true, client,
+    onRunStart: async (runId) => { if (apply) await jobs.updateJob(db, job.id, { run_id: runId, status: 'running' }); },
     onItem: (item) => jobs.recordItem(db, job.id, item),
-  }).then((res) => { if (apply) jobs.updateJob(db, job.id, { status: 'done', finished_at: new Date().toISOString() }); return res; });
+  }).then(async (res) => { if (apply) await jobs.updateJob(db, job.id, { status: 'done', finished_at: new Date().toISOString() }); return res; });
 }
 
 test('upload with errors: valid rows are kept, invalid ones listed with row numbers', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const job = await upload(state.db, ['A1;Taza;1990;10;;Textil;a.png', 'A2;;1990;10;;;', 'A3;Vaso;1990;10;;;nope.png'], zipFile([{ name: 'a.png', data: PNG }, { name: 'sobra.png', data: Buffer.concat([PNG, Buffer.from('2')]) }]));
   assert.strictEqual(job.rows_total, 3);
   assert.strictEqual(job.rows_valid, 1);
   assert.strictEqual(job.rows_invalid, 2);
-  assert.deepStrictEqual(jobs.listRowErrors(state.db, job.id).map((e) => e.row_number), [3, 4]);
+  assert.deepStrictEqual((await jobs.listRowErrors(state.db, job.id)).map((e) => e.row_number), [3, 4]);
   assert.match(job.warnings[0], /no se usan/);
-  state.close();
+  await state.close();
 });
 
 test('upload refuses a file missing required columns, without creating a job', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const r = await jobs.createJobFromUpload(state.db, { filename: 'x.csv', buffer: Buffer.from('sku;nombre\nA;B\n') });
   assert.strictEqual(r.ok, false);
   assert.match(r.error, /precio, stock/);
-  state.close();
+  await state.close();
 });
 
-test('stale running jobs are failed; only one job can be active', () => {
-  const state = openState(STATE);
+test('stale running jobs are failed; only one job can be active', async () => {
+  const state = openState();
   const { db } = state;
-  db.prepare("INSERT INTO import_job (id, created_at, filename, status, heartbeat_at) VALUES ('aaaaaaaaaaaaaaaa', ?, 'x', 'running', ?)").run(new Date().toISOString(), new Date().toISOString());
-  assert.strictEqual(jobs.activeJob(db).id, 'aaaaaaaaaaaaaaaa');
-  db.prepare("INSERT INTO import_job (id, created_at, filename, status) VALUES ('bbbbbbbbbbbbbbbb', ?, 'y', 'previewed')").run(new Date().toISOString());
-  assert.strictEqual(jobs.claimJob(db, 'bbbbbbbbbbbbbbbb', ['previewed'], 'queued').reason, 'busy');
-  db.prepare("UPDATE import_job SET heartbeat_at = '2000-01-01T00:00:00.000Z' WHERE id = 'aaaaaaaaaaaaaaaa'").run();
-  assert.strictEqual(jobs.activeJob(db), null);
-  assert.strictEqual(jobs.getJob(db, 'aaaaaaaaaaaaaaaa').status, 'failed');
-  assert.deepStrictEqual(jobs.claimJob(db, 'bbbbbbbbbbbbbbbb', ['previewed'], 'queued'), { ok: true });
-  state.close();
+  await db.run("INSERT INTO import_job (id, created_at, filename, status, heartbeat_at) VALUES ('aaaaaaaaaaaaaaaa', ?, 'x', 'running', ?)", [new Date().toISOString(), new Date().toISOString()]);
+  assert.strictEqual((await jobs.activeJob(db)).id, 'aaaaaaaaaaaaaaaa');
+  await db.run("INSERT INTO import_job (id, created_at, filename, status) VALUES ('bbbbbbbbbbbbbbbb', ?, 'y', 'previewed')", [new Date().toISOString()]);
+  assert.strictEqual((await jobs.claimJob(db, 'bbbbbbbbbbbbbbbb', ['previewed'], 'queued')).reason, 'busy');
+  await db.run("UPDATE import_job SET heartbeat_at = '2000-01-01T00:00:00.000Z' WHERE id = 'aaaaaaaaaaaaaaaa'");
+  assert.strictEqual((await jobs.activeJob(db)), null);
+  assert.strictEqual((await jobs.getJob(db, 'aaaaaaaaaaaaaaaa')).status, 'failed');
+  assert.deepStrictEqual((await jobs.claimJob(db, 'bbbbbbbbbbbbbbbb', ['previewed'], 'queued')), { ok: true });
+  await state.close();
 });
 
 test('full flow: preview -> apply (staged image upload) -> additive re-run -> guarded rollback', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const db = state.db;
-  db.prepare('DELETE FROM import_job').run();
-  db.prepare('DELETE FROM product_sync').run();
+  await db.run('DELETE FROM import_job');
+  await db.run('DELETE FROM product_sync');
   const img = zipFile([{ name: 'a.png', data: PNG }]);
 
   // --- job 1: three products, one with an uploaded image
@@ -97,7 +98,7 @@ test('full flow: preview -> apply (staged image upload) -> additive re-run -> gu
   const p1 = bySku('P1');
   assert.match(p1.input.files[0].originalSource, /^https:\/\/staged\.example\//, 'local image became a Shopify-hosted url');
   assert.deepStrictEqual(p1.input.tags, ['Otros'], 'unmapped category falls back to Otros');
-  assert.strictEqual(db.prepare("SELECT COUNT(*) n FROM import_job_item WHERE job_id = ? AND action = 'create'").get(j1.id).n, 3);
+  assert.strictEqual((await db.get("SELECT COUNT(*) n FROM import_job_item WHERE job_id = ? AND action = 'create'", [j1.id])).n, 3);
 
   // --- job 2: only P1 listed (price change); same ZIP -> image must not be re-uploaded; P2/P3 untouched
   const j2 = await upload(db, ['P1;Taza;1500;10;;Textil;a.png'], img);
@@ -106,12 +107,12 @@ test('full flow: preview -> apply (staged image upload) -> additive re-run -> gu
   const stagedBefore = shop.calls.filter((c) => c === 'syncStagedUploads').length;
   await runJob(db, j2, { apply: true });
   assert.strictEqual(shop.calls.filter((c) => c === 'syncStagedUploads').length, stagedBefore, 'unchanged image is not uploaded again');
-  assert.strictEqual(db.prepare("SELECT COUNT(*) n FROM product_sync WHERE status = 'synced'").get().n, 3, 'additive: nothing archived');
+  assert.strictEqual((await db.get("SELECT COUNT(*) n FROM product_sync WHERE status = 'synced'")).n, 3, 'additive: nothing archived');
   assert.ok([...shop.products.values()].every((p) => p.status !== 'ARCHIVED'));
   assert.strictEqual(bySku('P1').input.variants[0].price, '1500');
 
   // --- job 1 can no longer be undone for P1 (job 2 touched it afterwards)
-  const plan = jobs.planRollback(db, j1.id);
+  const plan = (await jobs.planRollback(db, j1.id));
   assert.deepStrictEqual(plan.skipped.map((s) => s.item.provider_product_id), ['P1']);
   assert.match(plan.skipped[0].reason, /posterior/);
   assert.deepStrictEqual(plan.toArchive.map((i) => i.provider_product_id).sort(), ['P2', 'P3']);
@@ -121,13 +122,13 @@ test('full flow: preview -> apply (staged image upload) -> additive re-run -> gu
   assert.deepStrictEqual([r2.totals.updated, r2.totals.failed, r2.remaining], [1, 0, 0]);
   const p1b = bySku('P1');
   assert.strictEqual(p1b.input.variants[0].price, '1000');
-  assert.strictEqual(db.prepare("SELECT content_hash FROM product_sync WHERE provider_product_id = 'P1'").get().content_hash, db.prepare("SELECT prev_content_hash h FROM import_job_item WHERE job_id = ?").get(j2.id).h);
+  assert.strictEqual((await db.get("SELECT content_hash FROM product_sync WHERE provider_product_id = 'P1'")).content_hash, (await db.get("SELECT prev_content_hash h FROM import_job_item WHERE job_id = ?", [j2.id])).h);
 
   // --- now job 1 is the latest again: undo archives the three created products; running it twice is harmless
   const r1 = await runRollback({ state, client: shop, jobId: j1.id });
   assert.deepStrictEqual([r1.totals.archived, r1.totals.failed, r1.remaining], [3, 0, 0]);
   assert.ok([...shop.products.values()].every((p) => p.status === 'ARCHIVED'));
-  assert.strictEqual(db.prepare("SELECT status FROM product_sync WHERE provider_product_id = 'P2'").get().status, 'archived');
+  assert.strictEqual((await db.get("SELECT status FROM product_sync WHERE provider_product_id = 'P2'")).status, 'archived');
   const again = await runRollback({ state, client: shop, jobId: j1.id });
   assert.deepStrictEqual([again.totals.archived, again.totals.updated], [0, 0]);
 
@@ -136,11 +137,11 @@ test('full flow: preview -> apply (staged image upload) -> additive re-run -> gu
   const prev3 = await runJob(db, j3, { apply: true });
   assert.strictEqual(prev3.totals.updated, 1);
   assert.strictEqual(bySku('P2').status, 'ACTIVE');
-  state.close();
+  await state.close();
 });
 
 test('updating images snapshots the current media so rollback restores them', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const db = state.db;
   const a = await upload(db, ['Q1;Jarro;1000;10;;;https://x.cl/old.jpg'], null);
   await runJob(db, a, { apply: true });
@@ -148,27 +149,27 @@ test('updating images snapshots the current media so rollback restores them', as
   await runJob(db, b, { apply: true });
   const q1 = () => bySku('Q1');
   assert.match(q1().media[0].url, /new\.jpg$/);
-  const item = db.prepare('SELECT prev_media_json FROM import_job_item WHERE job_id = ?').get(b.id);
+  const item = await db.get('SELECT prev_media_json FROM import_job_item WHERE job_id = ?', [b.id]);
   assert.match(JSON.parse(item.prev_media_json)[0].url, /old\.jpg$/);
   await runRollback({ state, client: shop, jobId: b.id });
   assert.match(q1().media[0].url, /old\.jpg$/);
-  state.close();
+  await state.close();
 });
 
 test('replaced images are copied first, because Shopify deletes the old files; rollback re-uploads the copy', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const db = state.db;
   const a = await upload(db, ['Q2;Vaso;1000;10;;;https://x.cl/old2.jpg'], null);
   await runJob(db, a, { apply: true });
   const png = async () => ({ ok: true, status: 200, arrayBuffer: async () => PNG });
   const b = await upload(db, ['Q2;Vaso;1000;10;;;https://x.cl/new2.jpg'], null);
   await runJob(db, b, { apply: true, backupFetch: png });
-  const saved = JSON.parse(db.prepare('SELECT prev_media_json FROM import_job_item WHERE job_id = ?').get(b.id).prev_media_json)[0];
+  const saved = JSON.parse((await db.get('SELECT prev_media_json FROM import_job_item WHERE job_id = ?', [b.id])).prev_media_json)[0];
   assert.match(saved.sha256, /^[0-9a-f]{64}$/);
   assert.ok(fs.existsSync(path.join(rollbackMediaDir(b.id), `${saved.sha256}.${saved.ext}`)));
   await runRollback({ state, client: shop, jobId: b.id, fetchImpl: okFetch });
   assert.match(bySku('Q2').media[0].url, /old2\.png$/, 'restored (original file name kept) from our copy via a staged upload, not the dead CDN url');
-  state.close();
+  await state.close();
 });
 
 test('a failed image download does not block the update; rollback then reports the images as unavailable', async () => {
@@ -179,7 +180,7 @@ test('a failed image download does not block the update; rollback then reports t
 });
 
 test('the daily variant creation limit stops the run cleanly: nothing is marked failed and the rest stays pending', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const db = state.db;
   const j = await upload(db, ['V1;A;1000;1;;;', 'V2;B;1000;1;;;', 'V3;C;1000;1;;;'], null);
   let sets = 0;
@@ -196,16 +197,16 @@ test('the daily variant creation limit stops the run cleanly: nothing is marked 
   assert.strictEqual(r.totals.failed, 0);
   assert.match(r.note, /daily variant creation limit.*2 product\(s\) still pending/);
   assert.ok(bySku('V1') && !bySku('V2') && !bySku('V3'));
-  assert.strictEqual(state.loadProvider('fileimport').has('V2'), false, 'the stopped product is not recorded as failed');
+  assert.strictEqual((await state.loadProvider('fileimport')).has('V2'), false, 'the stopped product is not recorded as failed');
   // tomorrow: the same file picks up where it stopped
   const j2 = await upload(db, ['V1;A;1000;1;;;', 'V2;B;1000;1;;;', 'V3;C;1000;1;;;'], null);
   const r2 = await runJob(db, j2, { apply: true });
   assert.deepStrictEqual([r2.totals.created, r2.totals.unchanged, r2.totals.failed], [2, 1, 0]);
-  state.close();
+  await state.close();
 });
 
 test('excluded provider ids are skipped by the sync (never created)', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const db = state.db;
   process.env.EXCLUSIONS_FILE = path.join(work, 'excl.json');
   fs.writeFileSync(process.env.EXCLUSIONS_FILE, JSON.stringify({ fileimport: { X2: 'test' } }));
@@ -214,11 +215,11 @@ test('excluded provider ids are skipped by the sync (never created)', async () =
   delete process.env.EXCLUSIONS_FILE;
   assert.strictEqual(r.totals.created, 1);
   assert.ok(bySku('X1') && !bySku('X2'));
-  state.close();
+  await state.close();
 });
 
 test('a product whose handle changes is updated with redirectNewHandle; unchanged handles are not', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const db = state.db;
   const j1 = await upload(db, ['H1;Taza;1000;1;;;', 'H2;Vaso;1000;1;;;'], null);
   await runJob(db, j1, { apply: true });
@@ -227,11 +228,11 @@ test('a product whose handle changes is updated with redirectNewHandle; unchange
   await runJob(db, j2, { apply: true });
   assert.strictEqual(bySku('H1').input.redirectNewHandle, true);
   assert.ok(!bySku('H2').input.redirectNewHandle, 'same handle, only the price changed');
-  state.close();
+  await state.close();
 });
 
 test('rollback failures are per product and leave the job retryable', async () => {
-  const state = openState(STATE);
+  const state = openState();
   const db = state.db;
   const j = await upload(db, ['R1;Uno;1;1;;;', 'R2;Dos;1;1;;;'], null);
   await runJob(db, j, { apply: true });
@@ -240,7 +241,7 @@ test('rollback failures are per product and leave the job retryable', async () =
   assert.deepStrictEqual([r.totals.archived, r.totals.failed, r.remaining], [1, 1, 1]);
   const retry = await runRollback({ state, client: shop, jobId: j.id });
   assert.deepStrictEqual([retry.totals.archived, retry.remaining], [1, 0]);
-  state.close();
+  await state.close();
 });
 
 test('canRollbackJob: only applied jobs inside the retention window', () => {

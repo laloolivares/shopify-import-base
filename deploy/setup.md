@@ -3,6 +3,7 @@
 Target: Ubuntu 24.04, 1 vCPU, 1 GB RAM (+1 GB swap), 20 GB disk. Scheduler: systemd timers.
 Step-by-step checklist for the production go-live: `vps-checklist.md`. Sections 1, 2 and 4b below are automated by `deploy/install.sh` (the service user defaults to `novasync`; any name works with `--user`).
 A Docker alternative (Dockerfile + docker-compose.yml) exists for reproducible deploys: `docker.md`. The VPS with systemd stays the main method.
+Database and dashboard login are in Supabase: set the project up first (`supabase.md`).
 Before going live, validate `--apply --limit 3` against the dev store.
 
 ## 1. Server
@@ -10,7 +11,8 @@ Before going live, validate `--apply --limit 3` against the dev store.
 adduser --disabled-password --gecos "" novasync
 # SSH keys only; firewall: SSH only
 ufw allow OpenSSH && ufw enable
-apt update && apt install -y git sqlite3 util-linux build-essential python3 unattended-upgrades
+apt update && apt install -y git util-linux unattended-upgrades postgresql-common
+/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y && apt install -y postgresql-client-17   # pg_dump for backups
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt install -y nodejs
 fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
 echo '/swapfile none swap sw 0 0' >> /etc/fstab
@@ -51,12 +53,12 @@ The production store `0171ih-c1` was filled by the legacy importers (same SKU sc
 
 ### Steps
 1. **Preflight** (read-only): `sudo -u novasync node sync/preflight.js`. Must show no failures. Expected warnings: "NOT a development store" and, if a static token is used, "not renewed".
-2. **Categories**: `sudo -u novasync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3` (282 rows). Then open `/categories` and check that nothing important is unmapped, or run a dry-run (`sync-run.sh <provider> --dry-run --limit 1`).
+2. **Categories**: `sudo -u novasync node sync/import-legacy-categories.js --from data/databases/shared.sqlite3` (282 rows). Then open `/categories` and check that nothing important is unmapped, or run a dry-run (`sync-run.sh <provider> --dry-run --limit 1`).
 3. **Exclusions** are already in the repo (`data/exclusions.json`: 647 Globalpromoitems products with the old single-variant SKU scheme, archived on 2026-12-02; undo manifests in `data/retired/`). Do not delete that file: without it the sync would bring them back as new ACTIVE products.
 4. **Seed the state** (`product_sync`) from the store so existing products are updated in place:
    ```bash
    sudo -u novasync node sync/seed-from-shopify.js            # dry-run: prints a report per provider, writes nothing
-   sudo -u novasync node sync/seed-from-shopify.js --apply    # writes local state only; Shopify is only read
+   sudo -u novasync node sync/seed-from-shopify.js --apply    # writes the sync state only; Shopify is only read
    ```
    Expected (2026-12-02): matched by SKU / new in feed / handle changes / drafts: zecat 347 / 68 / 37 / 0, promoimport 1,182 / 88 / 7 / 5, stocksur 424 / 120 / 2 / 1, globalpromoitems 3,201 / 0 / 0 / 0. `--images keep` (default) assumes the existing images are current, so images are not re-uploaded; use `--images resend` only if you want every image replaced. Seeded rows have an empty content hash, so the first run updates every one of them.
 5. **First batch per provider** (smallest first: zecat, stocksur, promoimport, globalpromoitems):
@@ -76,7 +78,7 @@ The production store `0171ih-c1` was filled by the legacy importers (same SKU sc
 ### If something goes wrong
 - Stop: `systemctl stop 'shopify-sync-*.timer'`; a run in progress can be interrupted (state is saved per product).
 - Archived-by-retirement products: `node sync/retire-products.js --restore data/retired/<manifest>.json --apply`.
-- Wrongly seeded state: stop, restore `sync.sqlite3` from the backup, or delete the `product_sync` rows of that provider and seed again.
+- Wrongly seeded state: stop, restore the backup (`supabase.md` section 5), or delete the `product_sync` rows of that provider and seed again.
 - Product data itself: re-import from the safety export taken in "Before anything".
 
 ## 4. Schedule
@@ -96,27 +98,25 @@ The feed is the WooCommerce export, as `globalcatalogwoo.csv` or `product_data.j
 
 **Uploading from the dashboard:** the page *Catálogo Global* (`/feeds/globalpromoitems`) replaces the file without server access: upload the CSV, review the comparison with the active file (new / changed / unchanged / no longer present, duplicates, rows without SKU or images, products already excluded), confirm. If more than 10% of the active products (minimum 10) are missing from the new file, an explicit checkbox is required, because they are archived after 3 runs without appearing. The upload does not touch Shopify; the next sync reads the file. The previous CSV is kept in `data/globalpromoitems/backups/` (last 5; to go back, copy one over `globalcatalogwoo.csv`), the history is in `data/globalpromoitems/uploads.jsonl`, pending uploads in `.staging/` are removed after 24 h. Limit: `FEED_UPLOAD_MB` (default 60). Not available when `GLOBALPROMOITEMS_FEED` pins a fixed file.
 
-## 4b. Client dashboard (read-only)
-Web UI over `sync.sqlite3`: latest run per provider, run history, failed events, product status.
+## 4b. Client dashboard
+Web UI over the sync state: latest run per provider, run history, failed events, product status. People sign in with their own Supabase account (`supabase.md` section 3).
 ```bash
 cd /opt/shopify-sync && sudo -u novasync npm ci --omit=dev
-node dashboard/hash-password.js '<client password>'      # prints scrypt$... hash
 openssl rand -hex 32                                      # SESSION_SECRET
 # add to /etc/shopify-sync.env (chmod 600):
-#   DASHBOARD_USER=client
-#   DASHBOARD_PASSWORD_HASH='scrypt$...'      (quote it: it contains $)
 #   SESSION_SECRET=<hex>
 #   SHOPIFY_STORE_DOMAIN=<store>.myshopify.com   (for product links)
+# DATABASE_URL, DATABASE_CA_CERT, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are in the app's .env (supabase.md section 2)
 cp deploy/systemd/shopify-dashboard.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now shopify-dashboard
 ```
-It listens on 127.0.0.1:3000 only. Put Caddy (or nginx) in front for HTTPS: see `deploy/Caddyfile.example`. Open 80/443 in the firewall. The dashboard writes only the category → label mapping (`/categories`) and the file-import jobs (`/imports`); runs, events and products are read through a read-only connection. An 8h session cookie keeps the client logged in, and login is limited to 5 failures per 15 min per IP. Note: systemd sees `$` in `EnvironmentFile` values as plain text, but double-check the hash survives with `systemctl show shopify-dashboard -p Environment` if login fails.
+It listens on 127.0.0.1:3000 only. Put Caddy (or nginx) in front for HTTPS: see `deploy/Caddyfile.example`. Open 80/443 in the firewall. The dashboard writes only the category → label mapping (`/categories`), the file-import jobs (`/imports`) and the supplier CSV. An 8h session cookie keeps the client logged in, and login is limited to 5 failures per 15 min per IP.
 
 ### Category → Shopify tag mapping
 Every sync turns each product's supplier categories into Shopify **tags** via the global mapping (unmapped categories add no tag; a product with no tags gets `Otros`). The client edits the mapping at `/categories`; Shopify smart collections use the rule *Product tag is equal to <label>*. Changes reach products on the next run (the tags are part of the content hash).
 ```bash
 # one-off, after the first deploy: seed the mapping from the old importers' table (safe to re-run, never overwrites)
-sudo -u novasync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3
+sudo -u novasync node sync/import-legacy-categories.js --from data/databases/shared.sqlite3
 # lists the categories to map without touching Shopify:
 sudo -u novasync ./deploy/sync-run.sh zecat --dry-run --limit 1
 ```
@@ -147,13 +147,13 @@ The client uploads a file at `/imports` in the dashboard: **upload → preview �
 - It replaces the old Supabase function (`...supabase.co/functions/v1/proxy-by-extension`), which no longer exists (404 "Requested function was not found"). An old `?url=` style value must not be used any more.
 - The domain must be live over HTTPS **before** the first Zecat apply: Shopify downloads each image from it once, when the product is created or its images change. The URL is part of the product's image hash, so set `IMAGE_PROXY` **before** the seed step; changing it later makes the next run re-send every Zecat image.
 - A dev store cannot reach a local machine, so a local run cannot use the mirror: leave `IMAGE_PROXY` empty there and expect FAILED media on the mislabeled images.
-- Manual run of a job (e.g. to debug): `node sync-fileimport.js --job <id> --dry-run --state data/databases/sync.sqlite3`.
+- Manual run of a job (e.g. to debug): `node sync-fileimport.js --job <id> --dry-run`.
 
 ## 5. Operations
 - Status: `systemctl list-timers`, `journalctl -u 'shopify-sync@*' -n 100`, `tail /var/log/shopify-sync/zecat.log`.
-- Last runs: `sqlite3 /opt/shopify-sync/data/databases/sync.sqlite3 "select provider,mode,started_at,created,updated,failed,note from sync_run order by started_at desc limit 10"`.
+- Last runs: the dashboard (`/runs`), or in the Supabase SQL editor `select provider,mode,started_at,created,updated,failed,note from sync.sync_run order by started_at desc limit 10;`.
 - Overlap: a run is skipped (logged, exit 0) if the same provider is still running.
-- Restore state: `systemctl stop 'shopify-sync-*.timer'`, `gunzip -c /var/backups/shopify-sync/sync-<date>.sqlite3.gz > /opt/shopify-sync/data/databases/sync.sqlite3`, delete `sync.sqlite3-wal` and `-shm`, start timers.
+- Restore state: `systemctl stop 'shopify-sync-*.timer'`, then `supabase.md` section 5.
 - Update: `sudo -u novasync bash -c 'cd /opt/shopify-sync && git pull && npm ci --omit=dev'`, then a `--dry-run --limit 3` before the next scheduled run.
 - Keep the defaults `--grace-runs 3` and `--min-feed-ratio 0.5` in production; they stop a bad feed day from archiving products.
 - Retention: `cleanup-data.sh` deletes dated feed folders and run logs older than 14 days (`KEEP_DAYS`). It never touches `data/databases/` or the Globalpromoitems feed file in `data/globalpromoitems/`.

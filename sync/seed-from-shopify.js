@@ -4,7 +4,7 @@
 // duplicates. Matching is by SKU: the first variant SKU of the feed item (e.g. zct-01005000251-00) is looked up in the store.
 //
 //   node sync/seed-from-shopify.js --env .env.prod                      # dry-run: report only, nothing is written
-//   node sync/seed-from-shopify.js --env .env.prod --apply              # write product_sync rows into SYNC_DB
+//   node sync/seed-from-shopify.js --env .env.prod --apply              # write product_sync rows into the database (DATABASE_URL)
 //   options: --provider zecat|promoimport|stocksur|globalpromoitems|all (default all)
 //            --images keep|resend   keep (default): images are assumed current, they are not re-uploaded on the first run
 //                                   resend: the first run re-sends every product's images
@@ -12,7 +12,7 @@
 //                                   so the sync never publishes them; they are not seeded
 //            --include-missing      also track store products with our SKU prefix that are NOT in the feed today
 //                                   (they then follow the grace-run archive rules; by default they are left alone)
-// Reads Shopify (read-only). The only thing ever written is the local sqlite state. Existing state rows are never changed.
+// Reads Shopify (read-only). The only thing ever written is the sync state. Existing state rows are never changed.
 const path = require('path');
 const { hashes } = require('./engine');
 const exclusions = require('./exclusions');
@@ -117,14 +117,14 @@ async function main() {
   const { openState } = require('./state');
   const client = createShopifyClient({ maxRetries: 2 });
   const state = openState();
-  console.log(`Store: ${process.env.SHOPIFY_STORE_DOMAIN}   State DB: ${state.db.name}   Mode: ${o.apply ? 'APPLY (writes local state)' : 'dry-run (nothing is written)'}   Images: ${o.images}`);
+  console.log(`Store: ${process.env.SHOPIFY_STORE_DOMAIN}   Database schema: ${state.db.schema}   Mode: ${o.apply ? 'APPLY (writes local state)' : 'dry-run (nothing is written)'}   Images: ${o.images}`);
   const store = await fetchStoreProducts(client);
   console.log(`Read ${store.length} products from the store.\n`);
 
   let written = 0, excluded = 0;
   for (const name of o.provider === 'all' ? Object.keys(PROVIDERS) : [o.provider]) {
     const feed = await require(`./providers/${name}`).load({ refresh: false });
-    const known = state.loadProvider(name);
+    const known = await state.loadProvider(name);
     const { seed, report } = planSeed(name, feed, store, known, { includeMissing: o.includeMissing, excluded: exclusions.load(name), excludeDrafts: o.excludeDrafts });
     console.log(`== ${name}: feed ${report.feed}, matched to a store product ${report.matched}, new, not in store at all ${report.notInStore}, already tracked ${report.alreadyTracked}`);
     if (report.handleOnly.length) {
@@ -141,18 +141,18 @@ async function main() {
     if (report.ambiguous.length) console.log(`   ! ${report.ambiguous.length} feed item(s) match several store products and were skipped: ${report.ambiguous.slice(0, 3).map((a) => `${a.providerId} (${a.handles.join(' | ')})`).join('; ')}`);
     console.log(`   store products with our SKU prefix that are not in today's feed: ${report.storeNotInFeed}${o.includeMissing ? ` (${report.includedNotInFeed} will be tracked)` : ' (left alone; use --include-missing to track them)'}`);
     if (o.apply) {
-      state.db.transaction(() => {
+      await state.db.tx(async (tx) => {
         for (const s of seed) {
           // content hash stays empty on purpose: the first run updates every seeded product
-          state.recordSynced(name, s.providerId, { handle: s.storeHandle, gid: s.gid, contentHash: null,
-            imagesHash: o.images === 'keep' ? s.imagesHash : null, status: s.status });
-          written++;
+          await state.recordSynced(name, s.providerId, { handle: s.storeHandle, gid: s.gid, contentHash: null,
+            imagesHash: o.images === 'keep' ? s.imagesHash : null, status: s.status }, tx);
         }
-      })();
+      });
+      written += seed.length;
     }
   }
   console.log(o.apply ? `\nWrote ${written} product_sync row(s)${excluded ? ` and added ${excluded} draft(s) to the exclusions file` : ''}.` : '\nDry-run: nothing was written. Re-run with --apply to seed the state.');
-  state.close();
+  await state.close();
 }
 
 if (require.main === module) main().catch((e) => { console.error(e.message.replace(/shp[a-z]+_[A-Za-z0-9]+/g, '[token]')); process.exit(1); });

@@ -11,10 +11,10 @@
   <form method="post" action="/login" class="card">
     <div>
       <h1>Panel de importaciones</h1>
-      <small>Ingresa con tu usuario para continuar.</small>
+      <small>Ingresa con tu correo para continuar.</small>
     </div>
     <% if (error) { %><p class="flash bad" role="alert"><%= error %></p><% } %>
-    <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
+    <label>Correo <input name="email" type="email" autocomplete="username" required autofocus></label>
     <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
     <button type="submit" class="primary">Ingresar</button>
   </form>

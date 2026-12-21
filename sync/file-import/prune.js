@@ -4,12 +4,11 @@
 // Job rows themselves are kept as history. Rollback never depends on the local files.
 const fs = require('fs');
 const path = require('path');
+require('dotenv').config();
 const { openState } = require('../state');
 const jobs = require('./jobs');
 
 const keepDays = parseInt(process.env.KEEP_DAYS, 10) || 14;
-const state = openState(process.env.SYNC_DB || undefined);
-jobs.pruneOld(state.db, { keepDays, rollbackDays: jobs.ROLLBACK_DAYS });
 // leftovers of interrupted uploads
 const tmp = path.join(jobs.UPLOADS_ROOT, '_tmp');
 if (fs.existsSync(tmp)) {
@@ -18,4 +17,12 @@ if (fs.existsSync(tmp)) {
     if (Date.now() - fs.statSync(p).mtimeMs > 86400000) fs.rmSync(p, { recursive: true, force: true });
   }
 }
-state.close();
+async function main() {
+  const state = openState();
+  try {
+    await jobs.pruneOld(state.db, { keepDays, rollbackDays: jobs.ROLLBACK_DAYS });
+  } finally {
+    await state.close();
+  }
+}
+main().catch((e) => { console.error(e.message); process.exit(1); });

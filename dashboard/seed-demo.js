@@ -1,13 +1,16 @@
-// Fills a SEPARATE demo DB with fake data for previewing the dashboard.
-// Usage: node dashboard/seed-demo.js [file]   (default data/databases/demo.sqlite3)
-// Then:  SYNC_DB=<file> DASHBOARD_USER=demo DASHBOARD_PASSWORD_HASH="$(node dashboard/hash-password.js demo)" SESSION_SECRET=x node dashboard/server.js
+// Fills a SEPARATE demo schema with fake data for previewing the dashboard. Local database only.
+// Usage: node dashboard/seed-demo.js [schema]   (default "demo")
+// Then:  DB_SCHEMA=demo DASHBOARD_DEMO=1 npm run dashboard
+require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
-const { openState } = require('../sync/state');
+const { openDb } = require('../sync/pg');
 
-const file = process.argv[2] || path.join('data', 'databases', 'demo.sqlite3');
-if (/sync\.sqlite3$/.test(file)) { console.error('Refusing to seed the real DB'); process.exit(1); }
-for (const suffix of ['', '-wal', '-shm']) fs.rmSync(file + suffix, { force: true });
+const schema = process.argv[2] || 'demo';
+if (schema === 'sync') { console.error('Refusing to seed the real schema'); process.exit(1); }
+if (!['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL || 'postgres://unset').hostname)) {
+  console.error('The demo data only goes into a local database'); process.exit(1);
+}
 
 // deterministic PRNG so the preview is the same every time
 let seed = 42;
@@ -39,8 +42,9 @@ const categoryPool = {
   globalpromoitems: ['Bebidas', 'Oficina', 'Tecnología', 'Verano', 'Kits', 'Premium'],
 };
 
-const s = openState(file);
-const db = s.db;
+const writes = []; // [sql, params], run at the end
+const statement = (sql) => ({ run: (...args) => writes.push([sql, args.length === 1 && typeof args[0] === 'object' && args[0] !== null ? args[0] : args]) });
+const db = { prepare: statement, transaction: (fn) => fn };
 const insRun = db.prepare(`INSERT INTO sync_run (run_id, provider, mode, started_at, finished_at, created, updated, unchanged, archived, deleted, failed, note)
   VALUES (@run_id, @provider, @mode, @started_at, @finished_at, @created, @updated, @unchanged, @archived, @deleted, @failed, @note)`);
 const insEvent = db.prepare('INSERT INTO sync_event (run_id, provider_product_id, action, ok, error, cost, ts) VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -135,5 +139,19 @@ db.transaction(() => {
   insJob.run({ id: 'a1b2c3d4e5f60000', created_at: iso(6), filename: 'prueba-inicial.csv', status: 'rolled_back', rows_total: 8, rows_valid: 8, rows_invalid: 0, pc: 8, pu: 0, pn: 0, pm: 0, zip: 0,
     warnings: '[]', run_id: 'fileimport-demo-apply-0', rb: 'fileimport-demo-rollback-0', finished_at: iso(5, 11, 5), done: 8, total: 8 });
 })();
-s.close();
-console.log(`Demo DB written to ${file}`);
+async function main() {
+  const pg = openDb({ schema });
+  try {
+    const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261221000000_sync_schema.sql'), 'utf8')
+      .replace('create schema if not exists sync;', `drop schema if exists ${schema} cascade; create schema ${schema};`)
+      .replace('set local search_path to sync;', `set local search_path to ${schema};`);
+    await pg.tx(async (tx) => {
+      await tx.run(sql);
+      for (const [text, params] of writes) await tx.run(text, params);
+    });
+  } finally {
+    await pg.close();
+  }
+  console.log(`Demo data written to schema "${schema}"`);
+}
+main().catch((e) => { console.error(e.message); process.exit(1); });

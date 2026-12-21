@@ -1,36 +1,59 @@
-// One-off: copies the legacy category_mapping table (data/databases/shared.sqlite3) into category_map
-// of the sync DB. Existing rows in category_map are never overwritten (safe to re-run).
-//   node sync/import-legacy-categories.js [--legacy <file>] [--state <file>]
+// One-off: copies category decisions from an old SQLite file into category_map in Postgres.
+// Reads either the previous state DB (table category_map) or the legacy shared.sqlite3 (category_mapping).
+// Existing rows are never overwritten (safe to re-run).
+//   node sync/import-legacy-categories.js [--from <sqlite file>]     default: data/databases/sync.sqlite3
+require('dotenv').config();
 const path = require('path');
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
 const { openState } = require('./state');
-
-const arg = (name, def) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : def; };
-const legacyFile = arg('--legacy', path.join('data', 'databases', 'shared.sqlite3'));
-const stateFile = arg('--state', undefined);
 
 // legacy provider key -> current adapter name
 const PROVIDER = { globalproduct: 'globalpromoitems' };
 // legacy placeholder values meaning "no label"
 const IGNORE = new Set(['no_match', 'not_found', '']);
 
-const legacy = new Database(legacyFile, { readonly: true, fileMustExist: true });
-const rows = legacy.prepare('SELECT provider, category_name, mapped_name FROM category_mapping').all();
-legacy.close();
-
-const state = openState(stateFile);
-const ins = state.db.prepare(`INSERT OR IGNORE INTO category_map (provider, category_name, label, ignored, updated_at)
-  VALUES (?, ?, ?, ?, ?)`);
-const ts = new Date().toISOString();
-let added = 0;
-state.db.transaction(() => {
-  for (const r of rows) {
-    const name = String(r.category_name || '').replace(/\s+/g, ' ').trim();
-    if (!name) continue;
-    const label = String(r.mapped_name || '').trim();
-    const ignored = IGNORE.has(label) ? 1 : 0;
-    added += ins.run(PROVIDER[r.provider] || r.provider, name, ignored ? null : label, ignored, ts).changes;
+function readDecisions(file) {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const has = (t) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
+    if (has('category_map')) return db.prepare('SELECT provider, category_name, label, ignored FROM category_map').all();
+    return db.prepare('SELECT provider, category_name, mapped_name FROM category_mapping').all().map((r) => {
+      const label = String(r.mapped_name || '').trim();
+      const ignored = IGNORE.has(label) ? 1 : 0;
+      return { provider: r.provider, category_name: r.category_name, label: ignored ? null : label, ignored };
+    });
+  } finally {
+    db.close();
   }
-})();
-state.close();
-console.log(`Legacy rows: ${rows.length}, newly imported: ${added}`);
+}
+
+async function importDecisions(state, rows) {
+  const ts = new Date().toISOString();
+  return state.db.tx(async (tx) => {
+    let added = 0;
+    for (const r of rows) {
+      const name = String(r.category_name || '').replace(/\s+/g, ' ').trim();
+      if (!name) continue;
+      added += (await tx.run(`INSERT INTO category_map (provider, category_name, label, ignored, updated_at)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT (provider, category_name) DO NOTHING`,
+      [PROVIDER[r.provider] || r.provider, name, r.label, r.ignored ? 1 : 0, ts])).changes;
+    }
+    return added;
+  });
+}
+
+async function main() {
+  const i = process.argv.indexOf('--from');
+  const file = i > -1 ? process.argv[i + 1] : path.join('data', 'databases', 'sync.sqlite3');
+  const rows = readDecisions(file);
+  const state = openState();
+  try {
+    console.log(`Rows in ${file}: ${rows.length}, newly imported: ${await importDecisions(state, rows)}`);
+  } finally {
+    await state.close();
+  }
+}
+
+if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
+
+module.exports = { readDecisions, importDecisions };

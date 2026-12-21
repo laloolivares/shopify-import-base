@@ -10,13 +10,14 @@ const importsRouter = require('./imports');
 const feedsRouter = require('./feeds');
 const fileJobs = require('../sync/file-import/jobs');
 
-const { DASHBOARD_USER, DASHBOARD_PASSWORD_HASH, SESSION_SECRET, SHOPIFY_STORE_DOMAIN } = process.env;
+const { SESSION_SECRET, SHOPIFY_STORE_DOMAIN } = process.env;
 const PORT = parseInt(process.env.DASHBOARD_PORT, 10) || 3000;
 const HOST = process.env.DASHBOARD_HOST || '127.0.0.1';
 const isProd = process.env.NODE_ENV === 'production';
 
-if (!DASHBOARD_USER || !DASHBOARD_PASSWORD_HASH || !SESSION_SECRET) {
-  console.error('Missing DASHBOARD_USER, DASHBOARD_PASSWORD_HASH or SESSION_SECRET');
+const missingEnv = ['SESSION_SECRET', 'DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'].filter((k) => !process.env[k]);
+if (missingEnv.length) {
+  console.error(`Missing ${missingEnv.join(', ')}`);
   process.exit(1);
 }
 
@@ -93,16 +94,20 @@ app.locals.adminUrl = (gid) => {
 
 // --- auth routes
 app.get('/login', (req, res) => res.render('login', { error: null }));
-app.post('/login', (req, res) => {
+app.post('/login', async (req, res) => {
   const ip = req.ip;
   if (auth.isLimited(ip)) return res.status(429).render('login', { error: 'Demasiados intentos. Inténtalo de nuevo más tarde.' });
-  const { username = '', password = '' } = req.body;
-  // Evaluate both so timing doesn't reveal which was wrong.
-  const userOk = auth.safeEqual(username, DASHBOARD_USER);
-  const passOk = auth.verifyPassword(String(password), DASHBOARD_PASSWORD_HASH);
-  if (userOk && passOk) {
+  const { email = '', password = '' } = req.body || {};
+  let result;
+  try {
+    result = await auth.signIn(String(email).trim(), String(password));
+  } catch (e) {
+    console.error(e.message);
+    return res.status(503).render('login', { error: 'No se pudo verificar el acceso. Inténtalo de nuevo.' });
+  }
+  if (result.user) {
     auth.clearFails(ip);
-    req.session = { user: DASHBOARD_USER };
+    req.session = { user: result.user };
     return res.redirect('/');
   }
   auth.recordFail(ip);
@@ -126,12 +131,13 @@ app.use((req, res, next) => {
 app.use(importsRouter.createRouter()); // /imports (upload, preview, confirm, rollback)
 app.use(feedsRouter.createRouter()); // /feeds/globalpromoitems (replace the supplier CSV)
 
-app.get('/', (req, res) => {
-  res.render('overview', { providers: db.overview(), trend: db.trend(), counts: db.statusCounts(), unmapped: db.unmappedCounts() });
+app.get('/', async (req, res) => {
+  const [providers, trend, counts, unmapped] = await Promise.all([db.overview(), db.trend(), db.statusCounts(), db.unmappedCounts()]);
+  res.render('overview', { providers, trend, counts, unmapped });
 });
 
-app.get('/categories', (req, res) => {
-  const providers = db.categoryProviders();
+app.get('/categories', async (req, res) => {
+  const providers = await db.categoryProviders();
   const provider = providers.includes(req.query.provider) ? req.query.provider : providers[0];
   const show = ['unmapped', 'mapped', 'ignored', 'all'].includes(req.query.show) ? req.query.show : 'unmapped';
   const search = String(req.query.search || '').slice(0, 100);
@@ -139,48 +145,46 @@ app.get('/categories', (req, res) => {
   req.session.flash = null;
   res.render('categories', {
     providers, provider, show, search, flash, maxLabel: mapping.MAX_LABEL,
-    data: provider ? db.categories({ provider, show, search, page: req.query.page }) : { rows: [], total: 0, page: 1, pages: 1 },
-    unmapped: db.unmappedCounts(), labels: db.labels(),
+    data: provider ? await db.categories({ provider, show, search, page: req.query.page }) : { rows: [], total: 0, page: 1, pages: 1 },
+    unmapped: await db.unmappedCounts(), labels: await db.labels(),
   });
 });
 
-app.post('/categories/save', (req, res) => {
+app.post('/categories/save', async (req, res) => {
   const b = req.body;
   if (!auth.safeEqual(b.csrf || '', req.session.csrf)) return res.status(403).render('error', { message: 'Token de formulario inválido. Recarga la página e inténtalo de nuevo.' });
-  const err = mapping.save({ provider: String(b.provider || ''), categoryName: String(b.category_name || ''), label: b.label, ignore: b.action === 'ignore' });
+  const err = await mapping.save({ provider: String(b.provider || ''), categoryName: String(b.category_name || ''), label: b.label, ignore: b.action === 'ignore' });
   req.session.flash = err ? { error: err } : { ok: 'Guardado. Se aplicará a los productos en la próxima sincronización.' };
   const qs = new URLSearchParams({ provider: String(b.provider || ''), show: String(b.show || ''), search: String(b.search || ''), page: String(b.page || '1') });
   res.redirect(`/categories?${qs}`);
 });
 
-app.get('/runs', (req, res) => {
+app.get('/runs', async (req, res) => {
   const { provider = '', mode = '', page } = req.query;
-  res.render('runs', { data: db.runs({ provider, mode, page }), provider, mode, providers: db.overview().map((p) => p.provider) });
+  res.render('runs', { data: await db.runs({ provider, mode, page }), provider, mode, providers: (await db.overview()).map((p) => p.provider) });
 });
 
-app.get('/runs/:id', (req, res) => {
-  const run = db.run(req.params.id);
+app.get('/runs/:id', async (req, res) => {
+  const run = await db.run(req.params.id);
   if (!run) return res.status(404).render('error', { message: 'Ejecución no encontrada' });
   const { all, action = '', page } = req.query;
   const failedOnly = all !== '1';
-  res.render('run', { run, failedOnly, action, ev: db.events(run.run_id, { failedOnly, action, page }) });
+  res.render('run', { run, failedOnly, action, ev: await db.events(run.run_id, { failedOnly, action, page }) });
 });
 
-app.get('/products', (req, res) => {
+app.get('/products', async (req, res) => {
   const { provider = '', status = '', search = '', page } = req.query;
   res.render('products', {
-    data: db.products({ provider, status, search, page }), provider, status, search,
-    providers: db.overview().map((p) => p.provider),
+    data: await db.products({ provider, status, search, page }), provider, status, search,
+    providers: (await db.overview()).map((p) => p.provider),
   });
 });
 
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   console.error(err);
-  const missing = err && /unable to open database|does not exist/i.test(err.message);
-  res.status(500).render('error', { message: missing ? 'Aún no hay datos de importación.' : 'Error interno' });
+  res.status(500).render('error', { message: err && err.isDatabaseError ? 'No se pudo consultar la base de datos. Inténtalo de nuevo.' : 'Error interno' });
 });
 
-mapping.init();
-fileJobs.failStaleJobs(mapping.handle()); // jobs whose process died while the dashboard was down
-// creates the schema if the sync has never run, so the read-only connection can open it
+// jobs whose process died while the dashboard was down
+fileJobs.failStaleJobs(mapping.handle()).catch((e) => console.error(`database not reachable: ${e.message}`));
 app.listen(PORT, HOST, () => console.log(`dashboard on http://${HOST}:${PORT}`));

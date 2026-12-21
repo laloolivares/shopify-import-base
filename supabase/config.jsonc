@@ -1,0 +1,22 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Local development and tests only: database, auth and the API gateway. Everything else is off.
+  // The cloud project is configured in the Supabase dashboard (see deploy/supabase.md).
+  "project_id": "shopify-import-base",
+  "api": { "enabled": true, "port": 54321, "schemas": ["public"] },
+  "db": { "port": 54322, "shadow_port": 54320, "major_version": 17, "seed": { "enabled": false } },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    // accounts are created by an operator (dashboard/users.js), never by sign-up
+    "enable_signup": false,
+    "minimum_password_length": 10,
+    "email": { "enabled": true, "enable_confirmations": false }
+  },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

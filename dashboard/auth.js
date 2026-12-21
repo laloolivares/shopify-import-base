@@ -1,19 +1,19 @@
-// Single-user login. DASHBOARD_PASSWORD_HASH format: scrypt$<saltHex>$<hashHex>
-// Generate with: node dashboard/hash-password.js '<password>'
+// Login against Supabase Auth (email + password). Accounts are created with dashboard/users.js; sign-up is off.
+// Only the user's id and email go into the cookie session, never Supabase tokens.
 const crypto = require('crypto');
+const { createClient } = require('@supabase/supabase-js');
 
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16);
-  const hash = crypto.scryptSync(password, salt, 64);
-  return `scrypt$${salt.toString('hex')}$${hash.toString('hex')}`;
+/** A fresh client per call: supabase-js remembers the signed-in session, which must not be shared between requests. */
+function supabase(key) {
+  return createClient(process.env.SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 }
 
-function verifyPassword(password, stored) {
-  const [scheme, saltHex, hashHex] = String(stored || '').split('$');
-  if (scheme !== 'scrypt' || !saltHex || !hashHex) return false;
-  const expected = Buffer.from(hashHex, 'hex');
-  const actual = crypto.scryptSync(password, Buffer.from(saltHex, 'hex'), expected.length);
-  return crypto.timingSafeEqual(actual, expected);
+/** @returns {{user: {id, email}} | {rejected: true}}  throws when the auth service cannot be asked. */
+async function signIn(email, password) {
+  const { data, error } = await supabase(process.env.SUPABASE_PUBLISHABLE_KEY).auth.signInWithPassword({ email, password });
+  if (!error) return { user: { id: data.user.id, email: data.user.email } };
+  if (error.status === 400) return { rejected: true }; // wrong email or password, banned or unconfirmed user
+  throw new Error(`auth service: ${error.status || ''} ${error.message}`);
 }
 
 function safeEqual(a, b) {
@@ -45,4 +45,4 @@ function requireAuth(req, res, next) {
   return res.redirect('/login');
 }
 
-module.exports = { hashPassword, verifyPassword, safeEqual, isLimited, recordFail, clearFails, requireAuth };
+module.exports = { supabase, signIn, safeEqual, isLimited, recordFail, clearFails, requireAuth };

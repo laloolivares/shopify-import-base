@@ -47,18 +47,19 @@ function spawnJob(jobId, mode) {
   const dir = jobs.jobDir(jobId);
   fs.mkdirSync(dir, { recursive: true });
   const out = fs.openSync(path.join(dir, `${mode}.log`), 'a');
-  const child = spawn(process.execPath, [path.join(ROOT, 'sync-fileimport.js'), '--job', jobId, `--${mode}`, '--state', mapping.DB_FILE], {
+  const child = spawn(process.execPath, [path.join(ROOT, 'sync-fileimport.js'), '--job', jobId, `--${mode}`], {
     cwd: ROOT, detached: true, stdio: ['ignore', out, out], env: process.env,
   });
-  const fail = (msg) => {
+  const fail = async (msg) => {
     const db = mapping.handle();
-    const j = jobs.getJob(db, jobId);
+    const j = await jobs.getJob(db, jobId);
     if (j && jobs.ACTIVE.includes(j.status)) {
-      jobs.updateJob(db, jobId, { status: mode === 'rollback' ? 'rollback_partial' : 'failed', error: msg, finished_at: new Date().toISOString() });
+      await jobs.updateJob(db, jobId, { status: mode === 'rollback' ? 'rollback_partial' : 'failed', error: msg, finished_at: new Date().toISOString() });
     }
   };
-  child.on('error', (e) => fail(`No se pudo iniciar el proceso: ${e.message}`));
-  child.on('exit', (code) => { if (code) fail('El proceso terminó con un error. Revisa los registros del servidor.'); });
+  const report = (msg) => fail(msg).catch((e) => console.error(e.message));
+  child.on('error', (e) => report(`No se pudo iniciar el proceso: ${e.message}`));
+  child.on('exit', (code) => { if (code) report('El proceso terminó con un error. Revisa los registros del servidor.'); });
   child.unref();
   fs.closeSync(out);
 }
@@ -66,8 +67,8 @@ function spawnJob(jobId, mode) {
 function createRouter() {
   const router = express.Router();
   const flash = (req, f) => { req.session.flash = f; };
-  const withJob = (req, res, next) => {
-    const job = jobs.getJob(mapping.handle(), req.params.id);
+  const withJob = async (req, res, next) => {
+    const job = await jobs.getJob(mapping.handle(), req.params.id);
     if (!job) return res.status(404).render('error', { message: 'Importación no encontrada' });
     req.job = job;
     next();
@@ -75,10 +76,10 @@ function createRouter() {
   const csrfOk = (req) => auth.safeEqual((req.body && req.body.csrf) || '', req.session.csrf);
   const takeFlash = (req) => { const f = req.session.flash || null; req.session.flash = null; return f; };
 
-  router.get('/imports', (req, res) => {
+  router.get('/imports', async (req, res) => {
     const db = mapping.handle();
-    jobs.failStaleJobs(db);
-    const list = jobs.listJobs(db);
+    await jobs.failStaleJobs(db);
+    const list = await jobs.listJobs(db);
     res.render('imports', { jobs: list, STATUS, flash: takeFlash(req), refresh: list.some((j) => jobs.ACTIVE.includes(j.status)), maxUploadMb: MAX_UPLOAD_MB });
   });
 
@@ -120,75 +121,75 @@ function createRouter() {
       const db = mapping.handle();
       const r = await jobs.createJobFromUpload(db, { filename: dataFile.originalname, buffer, zipPath });
       if (!r.ok) { flash(req, { error: r.error }); return res.redirect('/imports'); }
-      startPreview(req, db, r.job.id);
+      await startPreview(req, db, r.job.id);
       res.redirect(`/imports/${r.job.id}`);
     } catch (e) { next(e); } finally { cleanupUploaded(req); }
   });
 
-  function startPreview(req, db, id) {
-    const c = jobs.claimJob(db, id, ['uploaded'], 'previewing');
+  async function startPreview(req, db, id) {
+    const c = await jobs.claimJob(db, id, ['uploaded'], 'previewing');
     if (c.ok) spawnJob(id, 'dry-run');
     else if (c.reason === 'busy') flash(req, { error: 'Hay otra importación en curso. Genera la vista previa cuando termine.' });
   }
 
-  router.get('/imports/:id', withJob, (req, res) => {
+  router.get('/imports/:id', withJob, async (req, res) => {
     const db = mapping.handle();
-    jobs.failStaleJobs(db);
-    const job = jobs.getJob(db, req.params.id);
-    const total = jobs.countRowErrors(db, job.id);
+    await jobs.failStaleJobs(db);
+    const job = await jobs.getJob(db, req.params.id);
+    const total = await jobs.countRowErrors(db, job.id);
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const data = { page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), total };
-    const rollbackPlan = jobs.canRollbackJob(job) ? jobs.planRollback(db, job.id) : null;
+    const rollbackPlan = jobs.canRollbackJob(job) ? await jobs.planRollback(db, job.id) : null;
     res.render('import', {
-      job, STATUS, flash: takeFlash(req), data, errors: jobs.listRowErrors(db, job.id, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+      job, STATUS, flash: takeFlash(req), data, errors: await jobs.listRowErrors(db, job.id, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
       refresh: jobs.ACTIVE.includes(job.status), canRollback: !!rollbackPlan && rollbackPlan.toArchive.length + rollbackPlan.toRestore.length > 0,
       rollbackUntil: jobs.rollbackDeadline(job),
     });
   });
 
-  router.get('/imports/:id/errors.csv', withJob, (req, res) => {
+  router.get('/imports/:id/errors.csv', withJob, async (req, res) => {
     const db = mapping.handle();
     res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="errores-${req.job.id}.csv"` })
-      .send(buildErrorsCsv(jobs.listRowErrors(db, req.job.id, { limit: 100000 })));
+      .send(buildErrorsCsv(await jobs.listRowErrors(db, req.job.id, { limit: 100000 })));
   });
 
-  router.post('/imports/:id/preview', withJob, (req, res) => {
+  router.post('/imports/:id/preview', withJob, async (req, res) => {
     if (!csrfOk(req)) return res.status(403).render('error', { message: 'Token de formulario inválido. Recarga la página e inténtalo de nuevo.' });
-    startPreview(req, mapping.handle(), req.job.id);
+    await startPreview(req, mapping.handle(), req.job.id);
     res.redirect(`/imports/${req.job.id}`);
   });
 
-  router.post('/imports/:id/confirm', withJob, (req, res) => {
+  router.post('/imports/:id/confirm', withJob, async (req, res) => {
     if (!csrfOk(req)) return res.status(403).render('error', { message: 'Token de formulario inválido. Recarga la página e inténtalo de nuevo.' });
     if (DEMO) { flash(req, { error: DEMO_MSG }); return res.redirect(`/imports/${req.job.id}`); }
     const db = mapping.handle();
     if (req.job.rows_valid < 1) { flash(req, { error: 'No hay filas válidas para importar.' }); return res.redirect(`/imports/${req.job.id}`); }
-    const c = jobs.claimJob(db, req.job.id, ['previewed'], 'queued');
+    const c = await jobs.claimJob(db, req.job.id, ['previewed'], 'queued');
     if (c.ok) spawnJob(req.job.id, 'apply');
     else flash(req, { error: c.reason === 'busy' ? 'Hay otra importación en curso. Inténtalo cuando termine.' : 'Esta importación ya no se puede confirmar.' });
     res.redirect(`/imports/${req.job.id}`);
   });
 
-  router.post('/imports/:id/cancel', withJob, (req, res) => {
+  router.post('/imports/:id/cancel', withJob, async (req, res) => {
     if (!csrfOk(req)) return res.status(403).render('error', { message: 'Token de formulario inválido. Recarga la página e inténtalo de nuevo.' });
     const db = mapping.handle();
-    const r = db.prepare("UPDATE import_job SET status = 'cancelled', finished_at = ? WHERE id = ? AND status IN ('uploaded','previewed')").run(new Date().toISOString(), req.job.id);
+    const r = await db.run("UPDATE import_job SET status = 'cancelled', finished_at = ? WHERE id = ? AND status IN ('uploaded','previewed')", [new Date().toISOString(), req.job.id]);
     if (r.changes) fs.rmSync(jobs.jobDir(req.job.id), { recursive: true, force: true });
     res.redirect(`/imports/${req.job.id}`);
   });
 
-  router.get('/imports/:id/rollback', withJob, (req, res) => {
+  router.get('/imports/:id/rollback', withJob, async (req, res) => {
     const db = mapping.handle();
     if (!jobs.canRollbackJob(req.job)) { flash(req, { error: 'Esta importación ya no se puede revertir.' }); return res.redirect(`/imports/${req.job.id}`); }
-    res.render('import-rollback', { job: req.job, plan: jobs.planRollback(db, req.job.id), flash: takeFlash(req), rollbackUntil: jobs.rollbackDeadline(req.job) });
+    res.render('import-rollback', { job: req.job, plan: await jobs.planRollback(db, req.job.id), flash: takeFlash(req), rollbackUntil: jobs.rollbackDeadline(req.job) });
   });
 
-  router.post('/imports/:id/rollback', withJob, (req, res) => {
+  router.post('/imports/:id/rollback', withJob, async (req, res) => {
     if (!csrfOk(req)) return res.status(403).render('error', { message: 'Token de formulario inválido. Recarga la página e inténtalo de nuevo.' });
     if (DEMO) { flash(req, { error: DEMO_MSG }); return res.redirect(`/imports/${req.job.id}`); }
     const db = mapping.handle();
     if (!jobs.canRollbackJob(req.job)) { flash(req, { error: 'Esta importación ya no se puede revertir.' }); return res.redirect(`/imports/${req.job.id}`); }
-    const c = jobs.claimJob(db, req.job.id, ['done', 'failed', 'rollback_partial'], 'rolling_back');
+    const c = await jobs.claimJob(db, req.job.id, ['done', 'failed', 'rollback_partial'], 'rolling_back');
     if (c.ok) spawnJob(req.job.id, 'rollback');
     else flash(req, { error: c.reason === 'busy' ? 'Hay otra importación en curso. Inténtalo cuando termine.' : 'Esta importación ya no se puede revertir.' });
     res.redirect(`/imports/${req.job.id}`);

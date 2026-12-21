@@ -35,22 +35,25 @@ function hashes(input) {
 async function runSync(adapter, opts = {}) {
   const {
     apply = false, refresh = false, graceRuns = 3, hardDelete = false,
-    minFeedRatio = 0.5, limit = Infinity, only = null, quiet = false, verbose = false, statePath,
+    minFeedRatio = 0.5, limit = Infinity, only = null, quiet = false, verbose = false, stateOptions,
     onRunStart = null, onProgress = null, onItem = null, // optional callbacks (file imports)
   } = opts;
   const provider = adapter.provider;
   const runId = `${timestampForFile()}-${crypto.randomBytes(3).toString('hex')}`;
   const log = createRunLogger(provider, runId, { quiet, verbose });
-  const state = openState(statePath);
+  const state = openState(stateOptions); // { url, schema }, defaults from the environment
   const totals = { created: 0, updated: 0, unchanged: 0, archived: 0, deleted: 0, failed: 0 };
   let note = null;
   let unmapped = [];
 
-  state.startRun(runId, provider, apply ? 'apply' : 'dry-run');
-  if (onRunStart) onRunStart(runId);
   log.info('run_start', { runId, mode: apply ? 'apply' : 'dry-run' });
 
+  let started = false;
   try {
+    await state.startRun(runId, provider, apply ? 'apply' : 'dry-run');
+    started = true;
+    if (onRunStart) await onRunStart(runId);
+
     // 1. feed ------------------------------------------------------------
     let feed = await adapter.load({ refresh });
     if (!Array.isArray(feed) || feed.length === 0) throw new Error('Provider feed is empty; aborting (nothing changed).');
@@ -76,9 +79,9 @@ async function runSync(adapter, opts = {}) {
 
     // Provider categories -> Shopify tags (global mapping edited in the dashboard).
     // Must happen before hashing so mapping changes propagate as product updates.
-    const cats = applyCategories(feed, state.loadCategoryMap(provider));
+    const cats = applyCategories(feed, await state.loadCategoryMap(provider));
     // Full feed only (merge for partial/additive sources); feeds the dashboard's mapping page.
-    if (!only) state.recordCategoriesSeen(provider, cats.seen, { merge: !!adapter.additive });
+    if (!only) await state.recordCategoriesSeen(provider, cats.seen, { merge: !!adapter.additive });
     unmapped = [...cats.unmapped];
     if (cats.unmapped.size) {
       log.warn('unmapped_categories', { count: cats.unmapped.size, sample: [...cats.unmapped.keys()].slice(0, 10) });
@@ -86,7 +89,7 @@ async function runSync(adapter, opts = {}) {
     if (only) feed = feed.filter((f) => f.providerId === only);
 
     // 2. classify ----------------------------------------------------------
-    const known = state.loadProvider(provider);
+    const known = await state.loadProvider(provider);
     const plan = [];
     for (const item of feed) {
       const row = known.get(item.providerId);
@@ -118,11 +121,11 @@ async function runSync(adapter, opts = {}) {
     const toProcess = Math.min(limit, plan.filter((p) => p.action !== 'unchanged').length);
 
     let limitHit = null;
+    if (apply) await state.touchSeen(provider, plan.filter((p) => p.action === 'unchanged').map((p) => p.item.providerId));
     for (const p of plan) {
       const { item, row, action } = p;
       if (action === 'unchanged') {
         totals.unchanged++;
-        if (apply) state.touchSeen(provider, item.providerId);
         continue;
       }
       if (processed >= limit) continue;
@@ -146,7 +149,7 @@ async function runSync(adapter, opts = {}) {
         let prev = null;
         if (adapter.keepSnapshots && action === 'update' && row && row.shopify_product_gid) {
           prev = {
-            input: state.getLastInput(provider, item.providerId),
+            input: await state.getLastInput(provider, item.providerId),
             media: null,
             contentHash: row.content_hash, imagesHash: row.images_hash, status: row.status,
           };
@@ -174,37 +177,38 @@ async function runSync(adapter, opts = {}) {
           throw new Error('userErrors: ' + JSON.stringify(result.userErrors));
         }
         const product = result.product;
-        state.recordVariants(provider, product.id, product.variants.nodes);
+        await state.recordVariants(provider, product.id, product.variants.nodes);
         // Persist images_hash only if files were actually sent, otherwise keep the old one.
-        state.recordSynced(provider, item.providerId, {
+        await state.recordSynced(provider, item.providerId, {
           handle: product.handle || item.handle, gid: product.id, contentHash: p.contentHash,
           imagesHash: sendFiles ? p.imagesHash : row.images_hash,
         });
         if (adapter.keepSnapshots) {
           const { files, ...withoutFiles } = item.input;
-          state.saveLastInput(provider, item.providerId, withoutFiles);
-          if (onItem) onItem({ providerId: item.providerId, action, gid: product.id, prev });
+          await state.saveLastInput(provider, item.providerId, withoutFiles);
+          if (onItem) await onItem({ providerId: item.providerId, action, gid: product.id, prev });
         }
         const failedMedia = (product.media ? product.media.nodes : []).filter((m) => m.status === 'FAILED').length;
         totals[action === 'create' ? 'created' : 'updated']++;
-        state.event(runId, item.providerId, action, true, null, cost && cost.actualQueryCost);
+        await state.event(runId, item.providerId, action, true, null, cost && cost.actualQueryCost);
         log.info(action, { providerId: item.providerId, handle: item.handle, gid: product.id,
           cost: cost && cost.actualQueryCost, mediaFailed: failedMedia || undefined });
       } catch (err) {
+        if (err.isDatabaseError) throw err; // not the product's fault: stop the run
         if (isVariantLimit(err)) {
           // Not this product's fault and not worth retrying today: leave it (and everything after it) pending for the next run.
           limitHit = { providerId: item.providerId, pending: toProcess - processed + 1 };
-          state.event(runId, item.providerId, action, false, 'Daily variant creation limit reached');
+          await state.event(runId, item.providerId, action, false, 'Daily variant creation limit reached');
           log.warn('variant_limit', { providerId: item.providerId, handle: item.handle, pending: limitHit.pending,
             message: 'Shopify daily variant creation limit reached; stopping. Run again after it resets (24 h).' });
           break;
         }
         totals.failed++;
-        state.recordFailed(provider, item.providerId, item.handle, err.message);
-        state.event(runId, item.providerId, action, false, err.message);
+        await state.recordFailed(provider, item.providerId, item.handle, err.message);
+        await state.event(runId, item.providerId, action, false, err.message);
         log.error('failed', { providerId: item.providerId, handle: item.handle, action, message: err.message });
       }
-      if (onProgress) onProgress({ done: processed, total: toProcess });
+      if (onProgress) await onProgress({ done: processed, total: toProcess });
     }
 
     if (limitHit) note = `stopped: Shopify daily variant creation limit reached; ${limitHit.pending} product(s) still pending, run again after 24 h`;
@@ -220,7 +224,7 @@ async function runSync(adapter, opts = {}) {
           if (due) totals[hardDelete ? 'deleted' : 'archived']++;
           continue;
         }
-        state.setMissing(provider, r.provider_product_id, nextCount);
+        await state.setMissing(provider, r.provider_product_id, nextCount);
         if (!due) {
           log.info('missing', { providerId: r.provider_product_id, handle: r.handle, missingRuns: nextCount, graceRuns });
           continue;
@@ -236,13 +240,14 @@ async function runSync(adapter, opts = {}) {
               if (data.productUpdate.userErrors.length) throw new Error(JSON.stringify(data.productUpdate.userErrors));
             }
           }
-          state.setStatus(provider, r.provider_product_id, hardDelete ? 'deleted' : 'archived');
+          await state.setStatus(provider, r.provider_product_id, hardDelete ? 'deleted' : 'archived');
           totals[hardDelete ? 'deleted' : 'archived']++;
-          state.event(runId, r.provider_product_id, hardDelete ? 'delete' : 'archive', true);
+          await state.event(runId, r.provider_product_id, hardDelete ? 'delete' : 'archive', true);
           log.info(hardDelete ? 'delete' : 'archive', { providerId: r.provider_product_id, handle: r.handle });
         } catch (err) {
+          if (err.isDatabaseError) throw err;
           totals.failed++;
-          state.event(runId, r.provider_product_id, 'remove', false, err.message);
+          await state.event(runId, r.provider_product_id, 'remove', false, err.message);
           log.error('remove_failed', { providerId: r.provider_product_id, handle: r.handle, message: err.message });
         }
       }
@@ -255,8 +260,9 @@ async function runSync(adapter, opts = {}) {
     note = `aborted: ${err.message}`;
     throw err;
   } finally {
-    state.finishRun(runId, totals, note);
-    state.close();
+    // must not hide the original error when the database itself is what failed
+    if (started) await state.finishRun(runId, totals, note).catch((e) => log.error('run_not_closed', { message: e.message }));
+    await state.close();
   }
 }
 

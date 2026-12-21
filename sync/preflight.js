@@ -117,6 +117,34 @@ async function runPreflight(client, env, { requireDev = false, exchange = exchan
   return results.map(({ extra, ...r }) => r);
 }
 
+/** Database schema and login service (the sync needs the first, the dashboard both). */
+async function checkSupabase(env) {
+  const results = [];
+  let db;
+  try {
+    db = require('./pg').openDb({ url: env.DATABASE_URL, schema: env.DB_SCHEMA || 'sync' });
+    const { n } = await db.get('SELECT COUNT(*) AS n FROM product_sync');
+    results.push({ status: 'ok', name: 'Database', detail: `reachable, ${n} tracked product(s)` });
+  } catch (e) {
+    results.push({ status: 'fail', name: 'Database', detail: e.message });
+  } finally {
+    if (db) await db.close();
+  }
+  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+    return [...results, { status: 'fail', name: 'Login service', detail: 'SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is not set.' }];
+  }
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const settings = await res.json();
+    results.push(settings.disable_signup ? { status: 'ok', name: 'Login service', detail: 'reachable, public sign-up is off' }
+      : { status: 'fail', name: 'Login service', detail: 'public sign-up is ON: anyone could create a dashboard account. Turn it off (deploy/supabase.md).' });
+  } catch (e) {
+    results.push({ status: 'fail', name: 'Login service', detail: `not reachable: ${e.message}` });
+  }
+  return results;
+}
+
 function parseArgs(argv) {
   const o = { env: undefined, requireDev: false };
   for (let i = 0; i < argv.length; i++) {
@@ -132,7 +160,7 @@ async function main() {
   require('dotenv').config({ path: o.env ? path.resolve(o.env) : undefined });
   const { createShopifyClient } = require('./client');
   const client = createShopifyClient({ maxRetries: 1 }); // throws a clear message if env vars are missing
-  const results = await runPreflight(client, process.env, { requireDev: o.requireDev });
+  const results = [...await runPreflight(client, process.env, { requireDev: o.requireDev }), ...await checkSupabase(process.env)];
   const icon = { ok: '✓', warn: '!', fail: '✗' };
   console.log(`Preflight for ${process.env.SHOPIFY_STORE_DOMAIN} (${o.env || '.env'})\n`);
   for (const r of results) console.log(`  ${icon[r.status]} ${r.name}: ${r.detail}`);
@@ -144,4 +172,4 @@ async function main() {
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
 
-module.exports = { runPreflight, parseArgs, REQUIRED_SCOPES, OPTIONAL_SCOPES };
+module.exports = { runPreflight, checkSupabase, parseArgs, REQUIRED_SCOPES, OPTIONAL_SCOPES };

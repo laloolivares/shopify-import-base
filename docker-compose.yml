@@ -2,7 +2,7 @@
 #   docker compose up -d --build                      # dashboard + Caddy (HTTPS)
 #   docker compose run --rm sync zecat --dry-run      # one sync run (adds --apply unless --dry-run is given)
 #   docker compose run --rm --entrypoint node sync sync/preflight.js
-# Needs a .env next to this file with the Shopify/supplier variables plus DASHBOARD_USER, DASHBOARD_PASSWORD_HASH,
+# Needs a .env next to this file with the Shopify/supplier variables plus the Supabase settings (deploy/supabase.md),
 # SESSION_SECRET and DASHBOARD_DOMAIN (see deploy/docker.md). .env is never copied into the image.
 x-app: &app
   build: .
@@ -10,7 +10,7 @@ x-app: &app
   env_file: .env
   user: "${APP_UID:-1000}:${APP_GID:-1000}"   # must own ./data on the host
   volumes:
-    - ./data:/app/data   # same layout as the VPS: state DB, run logs, uploads, rollback media, exclusions.json
+    - ./data:/app/data   # same layout as the VPS: run logs, uploads, rollback media, exclusions.json, database certificate
 
 services:
   dashboard:

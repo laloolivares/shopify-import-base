@@ -6,7 +6,7 @@
 #
 # What it does (safe to re-run; it never overwrites an existing /etc/shopify-sync.env, .env or Caddyfile without a backup):
 #   packages, Node 22, the service user, timezone, swap (small servers), firewall, npm ci, log/backup folders, logrotate,
-#   /etc/shopify-sync.env (dashboard login + session secret), systemd units rendered for your user and path,
+#   /etc/shopify-sync.env (session secret), systemd units rendered for your user and path,
 #   the dashboard service, the daily backup timer, and Caddy (HTTPS + the /zimg image mirror) when --domain is given.
 # What it does NOT do: copy .env / data files, run any sync, or enable the sync timers (do those by hand: vps-checklist.md E/F).
 #
@@ -17,7 +17,7 @@
 #   --no-firewall      do not touch ufw
 #   --no-swap          do not create a swap file
 #   --no-caddy         do not install Caddy even if --domain is given
-# Dashboard login, read from the environment or asked for: DASHBOARD_USER (default: client), DASHBOARD_PASSWORD.
+# The database and the dashboard accounts live in Supabase (deploy/supabase.md); DATABASE_URL and the keys go in the app's .env.
 set -euo pipefail
 
 APP_USER="${APP_USER:-novasync}"
@@ -25,7 +25,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="${APP_DIR:-$(dirname "$SCRIPT_DIR")}"
 DOMAIN="${DOMAIN:-}"
 TIMEZONE="${TIMEZONE:-America/Santiago}"
-DASHBOARD_USER="${DASHBOARD_USER:-client}"
 DO_FIREWALL=1; DO_SWAP=1; DO_CADDY=1
 ENV_FILE=/etc/shopify-sync.env
 
@@ -64,11 +63,21 @@ as_user() { # run a command as the service user with a throw-away HOME (the user
 step "Packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq git sqlite3 util-linux build-essential python3 curl ca-certificates gnupg openssl tmux unattended-upgrades >/dev/null
+apt-get install -y -qq git util-linux curl ca-certificates gnupg openssl tmux unattended-upgrades postgresql-common >/dev/null
 note "ok"
 
+step "PostgreSQL client (backups)"
+# pg_dump must not be older than the Supabase server (17); Ubuntu 24.04 ships 16
+if command -v /usr/lib/postgresql/17/bin/pg_dump >/dev/null; then
+  note "already installed"
+else
+  /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+  apt-get install -y -qq postgresql-client-17 >/dev/null
+  note "installed: $(pg_dump --version)"
+fi
+
 step "Node.js 22"
-if command -v node >/dev/null && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]; then
+if command -v node >/dev/null && node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)'; then
   note "already installed: $(node -v)"
 else
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null
@@ -128,31 +137,19 @@ step "Dashboard settings: $ENV_FILE"
 if [ -f "$ENV_FILE" ]; then
   note "already exists: left untouched"
 else
-  pw="${DASHBOARD_PASSWORD:-}"
-  if [ -z "$pw" ] && [ -t 0 ]; then
-    read -rsp "    Dashboard password for user '$DASHBOARD_USER' (empty = set it later): " pw; echo
-  fi
   store=""
   [ -f "$APP_DIR/.env" ] && store=$(sed -n 's/^SHOPIFY_STORE_DOMAIN=//p' "$APP_DIR/.env" | head -1 | tr -d '"'"'")
   (umask 077
   {
     echo "# Read by the systemd units (dashboard, syncs, backup). chmod 600."
-    if [ -n "$pw" ]; then
-      echo "DASHBOARD_USER=$DASHBOARD_USER"
-      echo "DASHBOARD_PASSWORD_HASH='$(as_user node "$APP_DIR/dashboard/hash-password.js" "$pw")'"
-    else
-      echo "#DASHBOARD_USER=$DASHBOARD_USER"
-      echo "#DASHBOARD_PASSWORD_HASH='scrypt\$...'   # node dashboard/hash-password.js '<password>'"
-    fi
     echo "SESSION_SECRET=$(openssl rand -hex 32)"
     if [ -n "$store" ]; then echo "SHOPIFY_STORE_DOMAIN=$store"; else echo "#SHOPIFY_STORE_DOMAIN=<store>.myshopify.com   # for product links in the dashboard"; fi
     echo "#ALERT_WEBHOOK_URL="
     echo "#BACKUP_RCLONE_REMOTE="
   } > "$ENV_FILE")
   chmod 600 "$ENV_FILE"
-  if [ -n "$pw" ]; then note "created, with the dashboard login"; else warn "created WITHOUT a dashboard password: edit it, then 'systemctl enable --now shopify-dashboard'"; fi
+  note "created"
 fi
-unset pw
 
 step "systemd units"
 unit_dir=/etc/systemd/system; mkdir -p "$unit_dir"
@@ -162,8 +159,8 @@ done
 note "installed in $unit_dir for user $APP_USER, path $APP_DIR"
 if [ "$HAVE_SYSTEMD" = 1 ]; then
   systemctl daemon-reload
-  if grep -q '^DASHBOARD_PASSWORD_HASH=' "$ENV_FILE"; then systemctl enable --now shopify-dashboard >/dev/null 2>&1 && note "dashboard started on 127.0.0.1:3000" || warn "the dashboard did not start: journalctl -u shopify-dashboard"
-  else warn "dashboard not started (no password set yet)"; fi
+  if grep -q '^DATABASE_URL=' "$APP_DIR/.env" 2>/dev/null; then systemctl enable --now shopify-dashboard >/dev/null 2>&1 && note "dashboard started on 127.0.0.1:3000" || warn "the dashboard did not start: journalctl -u shopify-dashboard"
+  else systemctl enable shopify-dashboard >/dev/null 2>&1; warn "dashboard not started: add .env (with DATABASE_URL), then 'systemctl start shopify-dashboard'"; fi
   systemctl enable --now shopify-sync-backup.timer >/dev/null 2>&1 && note "daily backup timer enabled (04:30)"
   note "the sync timers are NOT enabled: do that only after the first full runs (vps-checklist.md F)"
 else
@@ -197,9 +194,10 @@ Done. Installed for user '$APP_USER' in $APP_DIR.
 Next (from $APP_DIR, see deploy/vps-checklist.md):
   1. Copy the files that are not in git (from your machine):
        scp .env.prod root@<server>:$APP_DIR/.env                                  # then: chown $APP_USER:$APP_USER and chmod 600
-       scp data/databases/shared.sqlite3 root@<server>:$APP_DIR/data/databases/
+       scp supabase-ca.crt root@<server>:$APP_DIR/data/                           # the certificate from the Supabase dashboard
        scp data/globalpromoitems/globalcatalogwoo.csv root@<server>:$APP_DIR/data/globalpromoitems/
      and in $APP_DIR/.env set IMAGE_PROXY=https://${DOMAIN:-<your domain>}/zimg
+     plus DATABASE_URL, DATABASE_CA_CERT, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (deploy/supabase.md)
   2. cd $APP_DIR && sudo -u $APP_USER node sync/preflight.js
   3. Roll out provider by provider (checklist section E), enable the sync timers only afterwards (section F).
 EOF

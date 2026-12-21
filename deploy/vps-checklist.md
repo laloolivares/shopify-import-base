@@ -4,28 +4,30 @@ Details and the reasoning are in `setup.md` (section numbers below point to it).
 `APP=/opt/shopify-sync`; every app command runs as the `novasync` user from `$APP` (`cd $APP && sudo -u novasync ...`) because the scripts read `.env` from the current directory.
 
 ## A. On your machine, before touching the server
+- [ ] Supabase project set up (`supabase.md` sections 1 and 3): tables pushed, sign-up off, `sync_app` password set, certificate downloaded, at least one dashboard account created.
 - [ ] `.env.prod` passes: `node sync/preflight.js --env .env.prod` -> "Ready to import" (3 warnings are expected: not a dev store, static token, no `write_files`).
 - [x] Decisions taken (setup.md 3b "Decisions"): the 6 matched drafts stay hidden (excluded); the 46 renamed products get automatic redirects; the Zecat ~3% price difference is expected (the theme shows no prices); `write_files` is added when the customer makes you an administrator (only needed for ZIP image uploads).
 - [ ] Shopify admin -> Products -> **Export all products** (CSV), saved somewhere safe. It is the only way back to the legacy data.
 - [ ] `git status` clean and `git push` done (the exclusions and retire manifests are in git).
 - [ ] Files that are **not** in git and must be copied to the server (step C):
-  - `.env.prod` (becomes `$APP/.env`, production values only; **leave `SHOPIFY_CLIENT_ID/SECRET` out**, this store refuses token renewal)
+  - `.env.prod` (becomes `$APP/.env`, production values only, including the four Supabase settings of `supabase.md` section 2; **leave `SHOPIFY_CLIENT_ID/SECRET` out**, this store refuses token renewal)
   - `data/databases/shared.sqlite3` (the 282 legacy categories, imported once)
   - `data/globalpromoitems/globalcatalogwoo.csv` (the WooCommerce export; `product_data.json` in the same folder also works, the newest file wins; that provider has no API, refresh the file before each run, from the dashboard page *Catálogo Global* or with scp)
-  - do **not** copy `shopify-import-base-v2/data` (its logs contain a plaintext token) or the dev `sync.sqlite3`.
+  - the Supabase SSL certificate (`$APP/data/supabase-ca.crt`)
+  - do **not** copy `shopify-import-base-v2/data` (its logs contain a plaintext token).
 - [ ] A domain name for the dashboard, DNS record pointing at the VPS IP.
 
 ## B-D shortcut: `deploy/install.sh`
 Steps B, C (except copying the files), and D below are automated by one script. Log in as root on the fresh server, SSH keys only, then:
 ```
 git clone <repo-url> /opt/shopify-sync        # private repo: use a deploy key or a token
-/opt/shopify-sync/deploy/install.sh --domain dashboard.example.com     # --user NAME (default novasync), --timezone, --no-firewall, --no-swap, --no-caddy; DASHBOARD_USER / DASHBOARD_PASSWORD or it asks
+/opt/shopify-sync/deploy/install.sh --domain dashboard.example.com     # --user NAME (default novasync), --timezone, --no-firewall, --no-swap, --no-caddy
 ```
-It installs the packages and Node 22, creates the user, sets the time zone, adds swap on small servers, opens ssh/80/443 in ufw, runs `npm ci`, writes `/etc/shopify-sync.env` (dashboard login, session secret), installs the systemd units for your user, starts the dashboard, enables the daily backup timer, and sets up Caddy (HTTPS + `/zimg` mirror). It is safe to re-run, never enables the sync timers and never touches `.env`. Then continue with the file copy in C, the `IMAGE_PROXY` line (D) and sections E-G. Tested in a clean Ubuntu 24.04 container (not on a real VPS with systemd and ufw). The manual steps below remain the reference.
+It installs the packages, `pg_dump` 17 and Node 22, creates the user, sets the time zone, adds swap on small servers, opens ssh/80/443 in ufw, runs `npm ci`, writes `/etc/shopify-sync.env` (session secret), installs the systemd units for your user, starts the dashboard if `.env` is already there, enables the daily backup timer, and sets up Caddy (HTTPS + `/zimg` mirror). It is safe to re-run, never enables the sync timers and never touches `.env`. Then continue with the file copy in C, the `IMAGE_PROXY` line (D) and sections E-G. Tested in a clean Ubuntu 24.04 container (not on a real VPS with systemd and ufw). The manual steps below remain the reference.
 
 ## B. Server (setup.md 1)
 - [ ] Ubuntu 24.04, 1 vCPU / 1 GB (+1 GB swap) / 20 GB. Create the `novasync` user, SSH keys only, `ufw allow OpenSSH && ufw enable`.
-- [ ] `apt install -y git sqlite3 util-linux build-essential python3 unattended-upgrades tmux`, Node 22 (NodeSource), swap file, `timedatectl set-timezone America/Santiago` (or yours; the timers use server time).
+- [ ] `apt install -y git util-linux unattended-upgrades tmux`, `postgresql-client-17` (setup.md 1), Node 22 (NodeSource), swap file, `timedatectl set-timezone America/Santiago` (or yours; the timers use server time).
 - [ ] `ufw allow 80 && ufw allow 443` (for Caddy, step F).
 
 ## C. Code and secrets (setup.md 2)
@@ -35,8 +37,6 @@ It installs the packages and Node 22, creates the user, sets the time zone, adds
 - [ ] `/etc/shopify-sync.env` (chmod 600), read by the units:
   ```
   SHOPIFY_STORE_DOMAIN=0171ih-c1.myshopify.com
-  DASHBOARD_USER=client
-  DASHBOARD_PASSWORD_HASH='scrypt$...'     # node dashboard/hash-password.js '<password>'  (keep the quotes)
   SESSION_SECRET=<openssl rand -hex 32>
   ALERT_WEBHOOK_URL=...                    # optional: POSTed {"text": ...} when a run fails
   BACKUP_RCLONE_REMOTE=remote:bucket/path  # optional: off-server copy of the backups
@@ -52,9 +52,9 @@ It installs the packages and Node 22, creates the user, sets the time zone, adds
 ## E. Rollout of the existing catalog (setup.md 3b), still in tmux, timers OFF
 ```bash
 cd $APP
-sudo -u novasync node sync/import-legacy-categories.js --legacy data/databases/shared.sqlite3   # 282 rows
+sudo -u novasync node sync/import-legacy-categories.js --from data/databases/shared.sqlite3   # 282 rows
 sudo -u novasync node sync/seed-from-shopify.js              # dry-run: compare with the expected numbers in setup.md 3b
-sudo -u novasync node sync/seed-from-shopify.js --apply      # writes local state only
+sudo -u novasync node sync/seed-from-shopify.js --apply      # writes the sync state only
 ```
 - [ ] Seed numbers match (zecat 347 matched / 68 new, promoimport 1,182 / 88, stocksur 424 / 120, globalpromoitems 3,201 / 0). Big deviations: stop and look.
 - [ ] `/categories` in the dashboard: nothing important unmapped.
@@ -67,7 +67,7 @@ sudo -u novasync node sync/seed-from-shopify.js --apply      # writes local stat
   After the first run that renames a product (zecat has 37, e.g. `01005000251-lapiz-golden`), check the redirect: `curl -sI https://<store>/products/<old-handle>` must answer `301` to the new handle.
 - [ ] Daily variant limit: if `sync_run.note` says "stopped: ... daily variant creation limit", run the same command again the next day. Updates are not limited, only the ~276 new products (~2,500 variants).
 - [ ] Every provider: last run `failed = 0` and nothing pending:
-  `sqlite3 $APP/data/databases/sync.sqlite3 "select provider,mode,started_at,created,updated,failed,note from sync_run order by started_at desc limit 10"`.
+  check `/runs` in the dashboard.
 
 ## F. Turn on the schedule (setup.md 4) - only after E is finished
 - [ ] `cp $APP/deploy/systemd/* /etc/systemd/system/ && systemctl daemon-reload` (the dashboard unit is already installed).
@@ -77,12 +77,12 @@ sudo -u novasync node sync/seed-from-shopify.js --apply      # writes local stat
 
 ## G. Next day
 - [ ] `journalctl -u 'shopify-sync@*' -n 100` and `tail /var/log/shopify-sync/*.log`: no failures, runs finished.
-- [ ] A backup file exists in `/var/backups/shopify-sync/`; test the restore recipe once (setup.md 5).
-- [ ] Dashboard shows the runs; give the client the URL and login.
+- [ ] A backup file exists in `/var/backups/shopify-sync/`; test the restore recipe once (supabase.md 5).
+- [ ] Dashboard shows the runs; give the client the URL; create their account with `dashboard/users.js` (supabase.md 3).
 - [ ] Keep `--grace-runs 3` and `--min-feed-ratio 0.5` (defaults): they protect against a bad feed day.
 
 ## If something goes wrong
 - Stop everything: `systemctl stop 'shopify-sync-*.timer'` (a running sync can be interrupted; state is saved per product).
 - Undo a retirement: `node sync/retire-products.js --restore data/retired/<manifest>.json --apply`.
-- Bad seed for one provider: stop, restore `sync.sqlite3` from the backup (or delete that provider's `product_sync` rows) and seed again.
+- Bad seed for one provider: stop, delete that provider's `product_sync` rows (or restore the backup, supabase.md 5) and seed again.
 - Product data: re-import from the CSV export taken in A.
