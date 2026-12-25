@@ -6,6 +6,7 @@
 // Never prints the token. Makes only read queries; nothing is created or changed.
 const path = require('path');
 const { tokenMode, exchangeToken } = require('./shopify-token');
+const { openDb } = require('./pg');
 
 const REQUIRED_SCOPES = ['write_products', 'write_inventory'];
 // write_files is only needed to upload image *files* (the ZIP of the dashboard's file import). Provider syncs send image URLs
@@ -122,7 +123,7 @@ async function checkSupabase(env) {
   const results = [];
   let db;
   try {
-    db = require('./pg').openDb({ url: env.DATABASE_URL, schema: env.DB_SCHEMA || 'sync' });
+    db = openDb({ url: env.DATABASE_URL });
     const { n } = await db.get('SELECT COUNT(*) AS n FROM product_sync');
     results.push({ status: 'ok', name: 'Database', detail: `reachable, ${n} tracked product(s)` });
   } catch (e) {
@@ -172,4 +173,4 @@ async function main() {
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
 
-module.exports = { runPreflight, checkSupabase, parseArgs, REQUIRED_SCOPES, OPTIONAL_SCOPES };
+module.exports = { runPreflight, parseArgs, REQUIRED_SCOPES, OPTIONAL_SCOPES };

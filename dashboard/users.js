@@ -6,22 +6,26 @@
 require('dotenv').config({ path: process.env.DOTENV_PATH || undefined });
 const readline = require('readline');
 const { supabase } = require('./auth');
+const { requireEnv } = require('../sync/utils');
 
 const MIN_LENGTH = 10;
 
 function admin() {
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY');
+  requireEnv('SUPABASE_URL', 'SUPABASE_SECRET_KEY');
   return supabase(process.env.SUPABASE_SECRET_KEY).auth.admin;
 }
 const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
-async function findUser(api, email) {
+async function allUsers(api) {
+  const all = [];
   for (let page = 1; ; page++) {
     const { users } = unwrap(await api.listUsers({ page, perPage: 200 }));
-    const user = users.find((u) => (u.email || '').toLowerCase() === email.toLowerCase());
-    if (user || users.length < 200) return user || null;
+    all.push(...users);
+    if (users.length < 200) return all;
   }
 }
+
+const findUser = async (api, email) => (await allUsers(api)).find((u) => (u.email || '').toLowerCase() === email.toLowerCase()) || null;
 
 /** Reads a password without echoing it. Piped input (scripts) is read as one line. */
 function askPassword(prompt) {
@@ -36,8 +40,7 @@ function askPassword(prompt) {
 async function run(command, email, password) {
   const api = admin();
   if (command === 'list') {
-    const { users } = unwrap(await api.listUsers({ perPage: 200 }));
-    return users.map((u) => u.email).join('\n') || 'No users.';
+    return (await allUsers(api)).map((u) => u.email).join('\n') || 'No users.';
   }
   if (!email) throw new Error('Pass an email address');
   const user = await findUser(api, email);

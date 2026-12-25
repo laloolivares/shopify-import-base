@@ -8,6 +8,7 @@ const printTypesArray = ['Sin impresión', '1 Color', '2 Colores', '3 Colores', 
 const MAX_MEDIA = 250; // Shopify limit of media per product
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const now = () => new Date().toISOString();
 
 /** JSON.stringify with sorted keys so equal objects always hash equally. */
 function stableStringify(value) {
@@ -110,7 +111,7 @@ function ensureDir(dir) {
 }
 
 module.exports = {
-  PRINT_OPTION_NAME, printTypesArray, MAX_MEDIA, sleep, stableStringify, sha256, cleanName,
+  PRINT_OPTION_NAME, printTypesArray, MAX_MEDIA, sleep, now, stableStringify, sha256, cleanName,
   stripNonPrintableAndNormalize, descriptionToHtml, normalizeInternationalURL, buildImageFiles,
   buildPrintVariants, requireEnv, timestampForFile, todayStr, ensureDir, slugify,
 };

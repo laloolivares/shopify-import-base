@@ -1,5 +1,6 @@
 // State store in Postgres (Supabase). Tables: supabase/migrations/.
 const { openDb } = require('./pg');
+const { now } = require('./utils');
 
 const SQL = {
   all: 'SELECT * FROM product_sync WHERE provider = ?',
@@ -49,8 +50,6 @@ const SQL = {
     ON CONFLICT(provider, provider_product_id) DO UPDATE SET input_json = excluded.input_json, updated_at = excluded.updated_at`,
 };
 
-const now = () => new Date().toISOString();
-
 /** @param opts { url, schema } — defaults: DATABASE_URL, DB_SCHEMA or "sync" */
 function openState(opts) {
   const db = openDb(opts);
@@ -65,8 +64,7 @@ function openState(opts) {
       db.run(SQL.markFailed, { provider, provider_product_id: providerId, handle, now: now(), last_error: String(error).slice(0, 2000) }),
     // one statement for any number of products: the database is remote
     touchSeen: async (provider, providerIds) => {
-      const ids = [].concat(providerIds);
-      if (ids.length) await db.run(SQL.touchSeen, [now(), provider, ids]);
+      if (providerIds.length) await db.run(SQL.touchSeen, [now(), provider, providerIds]);
     },
     setMissing: (provider, providerId, count) => db.run(SQL.setMissing, [count, provider, providerId]),
     setStatus: (provider, providerId, status) => db.run(SQL.setStatus, [status, now(), provider, providerId]),

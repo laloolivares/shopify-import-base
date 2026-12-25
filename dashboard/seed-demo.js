@@ -2,13 +2,11 @@
 // Usage: node dashboard/seed-demo.js [schema]   (default "demo")
 // Then:  DB_SCHEMA=demo DASHBOARD_DEMO=1 npm run dashboard
 require('dotenv').config();
-const fs = require('fs');
-const path = require('path');
-const { openDb } = require('../sync/pg');
+const { openDb, isLocalUrl, migrationSql } = require('../sync/pg');
 
 const schema = process.argv[2] || 'demo';
 if (schema === 'sync') { console.error('Refusing to seed the real schema'); process.exit(1); }
-if (!['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL || 'postgres://unset').hostname)) {
+if (!process.env.DATABASE_URL || !isLocalUrl(process.env.DATABASE_URL)) {
   console.error('The demo data only goes into a local database'); process.exit(1);
 }
 
@@ -142,11 +140,9 @@ db.transaction(() => {
 async function main() {
   const pg = openDb({ schema });
   try {
-    const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261221000000_sync_schema.sql'), 'utf8')
-      .replace('create schema if not exists sync;', `drop schema if exists ${schema} cascade; create schema ${schema};`)
-      .replace('set local search_path to sync;', `set local search_path to ${schema};`);
     await pg.tx(async (tx) => {
-      await tx.run(sql);
+      await tx.run(`drop schema if exists ${schema} cascade`);
+      await tx.run(migrationSql(schema));
       for (const [text, params] of writes) await tx.run(text, params);
     });
   } finally {

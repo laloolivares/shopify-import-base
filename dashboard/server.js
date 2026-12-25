@@ -98,16 +98,16 @@ app.post('/login', async (req, res) => {
   const ip = req.ip;
   if (auth.isLimited(ip)) return res.status(429).render('login', { error: 'Demasiados intentos. Inténtalo de nuevo más tarde.' });
   const { email = '', password = '' } = req.body || {};
-  let result;
+  let user;
   try {
-    result = await auth.signIn(String(email).trim(), String(password));
+    user = await auth.signIn(String(email).trim(), String(password));
   } catch (e) {
     console.error(e.message);
     return res.status(503).render('login', { error: 'No se pudo verificar el acceso. Inténtalo de nuevo.' });
   }
-  if (result.user) {
+  if (user) {
     auth.clearFails(ip);
-    req.session = { user: result.user };
+    req.session = { user };
     return res.redirect('/');
   }
   auth.recordFail(ip);
@@ -143,10 +143,13 @@ app.get('/categories', async (req, res) => {
   const search = String(req.query.search || '').slice(0, 100);
   const flash = req.session.flash || null;
   req.session.flash = null;
+  const [data, unmapped, labels] = await Promise.all([
+    provider ? db.categories({ provider, show, search, page: req.query.page }) : { rows: [], total: 0, page: 1, pages: 1 },
+    db.unmappedCounts(), db.labels(),
+  ]);
   res.render('categories', {
     providers, provider, show, search, flash, maxLabel: mapping.MAX_LABEL,
-    data: provider ? await db.categories({ provider, show, search, page: req.query.page }) : { rows: [], total: 0, page: 1, pages: 1 },
-    unmapped: await db.unmappedCounts(), labels: await db.labels(),
+    data, unmapped, labels,
   });
 });
 
@@ -161,7 +164,7 @@ app.post('/categories/save', async (req, res) => {
 
 app.get('/runs', async (req, res) => {
   const { provider = '', mode = '', page } = req.query;
-  res.render('runs', { data: await db.runs({ provider, mode, page }), provider, mode, providers: (await db.overview()).map((p) => p.provider) });
+  res.render('runs', { data: await db.runs({ provider, mode, page }), provider, mode, providers: await db.providerNames() });
 });
 
 app.get('/runs/:id', async (req, res) => {
@@ -176,7 +179,7 @@ app.get('/products', async (req, res) => {
   const { provider = '', status = '', search = '', page } = req.query;
   res.render('products', {
     data: await db.products({ provider, status, search, page }), provider, status, search,
-    providers: (await db.overview()).map((p) => p.provider),
+    providers: await db.providerNames(),
   });
 });
 

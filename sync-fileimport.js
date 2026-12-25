@@ -54,7 +54,7 @@ async function main() {
     const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames, backupMedia: createMediaBackup({ jobId: job.id }) });
     const apply = opts.mode === 'apply';
     const result = await runSync(adapter, {
-      apply, quiet: true,
+      apply, quiet: true, state,
       onRunStart: (runId) => jobs.updateJob(db, job.id, apply ? { run_id: runId, status: 'running' } : {}),
       onProgress: ({ done, total }) => jobs.updateJob(db, job.id, { progress_done: done, progress_total: total, heartbeat_at: new Date().toISOString() }),
       onItem: (item) => jobs.recordItem(db, job.id, item),

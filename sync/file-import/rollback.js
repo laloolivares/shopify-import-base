@@ -64,22 +64,21 @@ async function runRollback({ state, client, jobId, log = () => {}, fetchImpl }) 
   const totals = { created: 0, updated: 0, unchanged: 0, archived: 0, deleted: 0, failed: 0 };
   await state.startRun(runId, PROVIDER, 'rollback');
   await jobs.updateJob(db, jobId, { rollback_run_id: runId });
-  const done = (error, id) => db.run('UPDATE import_job_item SET rolled_back = 1, rollback_error = ? WHERE job_id = ? AND provider_product_id = ?', [error, jobId, id]);
-  const failItem = (error, id) => db.run('UPDATE import_job_item SET rollback_error = ? WHERE job_id = ? AND provider_product_id = ?', [error, jobId, id]);
+  const mark = (rolledBack, error, id) => db.run('UPDATE import_job_item SET rolled_back = ?, rollback_error = ? WHERE job_id = ? AND provider_product_id = ?', [rolledBack, error, jobId, id]);
   let note = null;
   try {
     for (const it of plan.toArchive) {
       try {
         await archiveProduct(client, it.shopify_gid);
         await state.setStatus(PROVIDER, it.provider_product_id, 'archived');
-        await done(null, it.provider_product_id);
+        await mark(1, null, it.provider_product_id);
         totals.archived++;
         await state.event(runId, it.provider_product_id, 'rollback_archive', true);
         log('rollback_archive', { providerId: it.provider_product_id });
       } catch (err) {
         if (err.isDatabaseError) throw err;
         totals.failed++;
-        await failItem(err.message.slice(0, 500), it.provider_product_id);
+        await mark(0, err.message.slice(0, 500), it.provider_product_id);
         await state.event(runId, it.provider_product_id, 'rollback_archive', false, err.message);
       }
       await jobs.heartbeat(db, jobId);
@@ -87,14 +86,14 @@ async function runRollback({ state, client, jobId, log = () => {}, fetchImpl }) 
     for (const it of plan.toRestore) {
       try {
         const { imagesRestored } = await restoreProduct(client, state, it, fetchImpl);
-        await done(imagesRestored ? null : 'Valores restaurados; las imágenes anteriores no estaban disponibles.', it.provider_product_id);
+        await mark(1, imagesRestored ? null : 'Valores restaurados; las imágenes anteriores no estaban disponibles.', it.provider_product_id);
         totals.updated++;
         await state.event(runId, it.provider_product_id, 'rollback_restore', true);
         log('rollback_restore', { providerId: it.provider_product_id, imagesRestored });
       } catch (err) {
         if (err.isDatabaseError) throw err;
         totals.failed++;
-        await failItem(err.message.slice(0, 500), it.provider_product_id);
+        await mark(0, err.message.slice(0, 500), it.provider_product_id);
         await state.event(runId, it.provider_product_id, 'rollback_restore', false, err.message);
       }
       await jobs.heartbeat(db, jobId);

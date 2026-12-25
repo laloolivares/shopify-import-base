@@ -51,15 +51,16 @@ function spawnJob(jobId, mode) {
     cwd: ROOT, detached: true, stdio: ['ignore', out, out], env: process.env,
   });
   const fail = async (msg) => {
-    const db = mapping.handle();
-    const j = await jobs.getJob(db, jobId);
-    if (j && jobs.ACTIVE.includes(j.status)) {
-      await jobs.updateJob(db, jobId, { status: mode === 'rollback' ? 'rollback_partial' : 'failed', error: msg, finished_at: new Date().toISOString() });
-    }
+    try {
+      const db = mapping.handle();
+      const j = await jobs.getJob(db, jobId);
+      if (j && jobs.ACTIVE.includes(j.status)) {
+        await jobs.updateJob(db, jobId, { status: mode === 'rollback' ? 'rollback_partial' : 'failed', error: msg, finished_at: new Date().toISOString() });
+      }
+    } catch (e) { console.error(e.message); }
   };
-  const report = (msg) => fail(msg).catch((e) => console.error(e.message));
-  child.on('error', (e) => report(`No se pudo iniciar el proceso: ${e.message}`));
-  child.on('exit', (code) => { if (code) report('El proceso terminó con un error. Revisa los registros del servidor.'); });
+  child.on('error', (e) => fail(`No se pudo iniciar el proceso: ${e.message}`));
+  child.on('exit', (code) => { if (code) fail('El proceso terminó con un error. Revisa los registros del servidor.'); });
   child.unref();
   fs.closeSync(out);
 }
@@ -136,12 +137,15 @@ function createRouter() {
     const db = mapping.handle();
     await jobs.failStaleJobs(db);
     const job = await jobs.getJob(db, req.params.id);
-    const total = await jobs.countRowErrors(db, job.id);
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const [total, errors, rollbackPlan] = await Promise.all([
+      jobs.countRowErrors(db, job.id),
+      jobs.listRowErrors(db, job.id, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+      jobs.canRollbackJob(job) ? jobs.planRollback(db, job.id) : null,
+    ]);
     const data = { page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), total };
-    const rollbackPlan = jobs.canRollbackJob(job) ? await jobs.planRollback(db, job.id) : null;
     res.render('import', {
-      job, STATUS, flash: takeFlash(req), data, errors: await jobs.listRowErrors(db, job.id, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+      job, STATUS, flash: takeFlash(req), data, errors,
       refresh: jobs.ACTIVE.includes(job.status), canRollback: !!rollbackPlan && rollbackPlan.toArchive.length + rollbackPlan.toRestore.length > 0,
       rollbackUntil: jobs.rollbackDeadline(job),
     });

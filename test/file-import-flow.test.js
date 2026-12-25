@@ -38,11 +38,13 @@ async function runJob(db, job, { apply, backupFetch = null, client = shop }) {
   const { rows, imagesDir, imageNames } = jobs.loadJobRows(job.id);
   const adapter = createAdapter({ rows, imagesDir: job.has_images_zip ? imagesDir : null, imageNames, fetchImpl: okFetch,
     backupMedia: backupFetch ? createMediaBackup({ jobId: job.id, fetchImpl: backupFetch }) : null });
-  return runSync(adapter, {
+  const res = await runSync(adapter, {
     apply, quiet: true, client,
     onRunStart: async (runId) => { if (apply) await jobs.updateJob(db, job.id, { run_id: runId, status: 'running' }); },
     onItem: (item) => jobs.recordItem(db, job.id, item),
-  }).then(async (res) => { if (apply) await jobs.updateJob(db, job.id, { status: 'done', finished_at: new Date().toISOString() }); return res; });
+  });
+  if (apply) await jobs.updateJob(db, job.id, { status: 'done', finished_at: new Date().toISOString() });
+  return res;
 }
 
 test('upload with errors: valid rows are kept, invalid ones listed with row numbers', async () => {

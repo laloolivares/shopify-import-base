@@ -30,18 +30,18 @@ function hashes(input) {
 
 /**
  * @param adapter  provider adapter (see contract above)
- * @param opts     { apply, refresh, graceRuns, hardDelete, minFeedRatio, limit, only, quiet, statePath }
+ * @param opts     { apply, refresh, graceRuns, hardDelete, minFeedRatio, limit, only, quiet, state, stateOptions }
  */
 async function runSync(adapter, opts = {}) {
   const {
     apply = false, refresh = false, graceRuns = 3, hardDelete = false,
-    minFeedRatio = 0.5, limit = Infinity, only = null, quiet = false, verbose = false, stateOptions,
+    minFeedRatio = 0.5, limit = Infinity, only = null, quiet = false, verbose = false, state: sharedState, stateOptions,
     onRunStart = null, onProgress = null, onItem = null, // optional callbacks (file imports)
   } = opts;
   const provider = adapter.provider;
   const runId = `${timestampForFile()}-${crypto.randomBytes(3).toString('hex')}`;
   const log = createRunLogger(provider, runId, { quiet, verbose });
-  const state = openState(stateOptions); // { url, schema }, defaults from the environment
+  const state = sharedState || openState(stateOptions); // an open state is reused (and left open); else { url, schema }, defaults from the environment
   const totals = { created: 0, updated: 0, unchanged: 0, archived: 0, deleted: 0, failed: 0 };
   let note = null;
   let unmapped = [];
@@ -262,7 +262,7 @@ async function runSync(adapter, opts = {}) {
   } finally {
     // must not hide the original error when the database itself is what failed
     if (started) await state.finishRun(runId, totals, note).catch((e) => log.error('run_not_closed', { message: e.message }));
-    await state.close();
+    if (!sharedState) await state.close();
   }
 }
 

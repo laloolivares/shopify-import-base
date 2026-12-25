@@ -6,6 +6,7 @@ const path = require('path');
 const { parseDataFile } = require('./parse');
 const { validateRows } = require('./validate');
 const { extractImages } = require('./zip');
+const { now } = require('../utils');
 
 const UPLOADS_ROOT = process.env.UPLOADS_DIR || path.join(__dirname, '..', '..', 'data', 'uploads');
 const ROLLBACK_DAYS = parseInt(process.env.ROLLBACK_DAYS, 10) || 30;
@@ -13,7 +14,6 @@ const STALE_MS = 2 * 60 * 1000; // a running job whose heartbeat is older than t
 const ACTIVE = ['previewing', 'queued', 'running', 'rolling_back'];
 const JOB_ID_RE = /^[a-f0-9]{16}$/;
 
-const now = () => new Date().toISOString();
 const newJobId = () => crypto.randomBytes(8).toString('hex');
 const jobDir = (id) => {
   if (!JOB_ID_RE.test(id)) throw new Error('invalid job id');
@@ -53,9 +53,11 @@ async function failStaleJobs(db) {
 }
 
 /** Only one preview/import/rollback at a time (they share Shopify's rate limit). */
+const activeRow = async (db) => (await db.get(`SELECT * FROM import_job WHERE status IN (${activeList}) LIMIT 1`, ACTIVE)) || null;
+
 async function activeJob(db) {
   await failStaleJobs(db);
-  return (await db.get(`SELECT * FROM import_job WHERE status IN (${activeList}) LIMIT 1`, ACTIVE)) || null;
+  return activeRow(db);
 }
 
 /** Atomically moves a job from one of `from` statuses to `to`, only if no other job is active. */
@@ -64,7 +66,7 @@ async function claimJob(db, id, from, to) {
   return db.tx(async (tx) => {
     // Postgres runs writers concurrently: without this lock two claims could both see "nothing active"
     await tx.run('SELECT pg_advisory_xact_lock(hashtext(?))', [`claimJob:${db.schema}`]);
-    const other = await tx.get(`SELECT * FROM import_job WHERE status IN (${activeList}) LIMIT 1`, ACTIVE);
+    const other = await activeRow(tx);
     if (other && other.id !== id) return { ok: false, reason: 'busy', other };
     const res = await tx.run(`UPDATE import_job SET status = ?, heartbeat_at = ?, error = NULL WHERE id = ? AND status IN (${from.map(() => '?').join(',')})`,
       [to, now(), id, ...from]);

@@ -8,11 +8,11 @@ function supabase(key) {
   return createClient(process.env.SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 }
 
-/** @returns {{user: {id, email}} | {rejected: true}}  throws when the auth service cannot be asked. */
+/** @returns {{id, email} | null}  null = wrong credentials; throws when the auth service cannot be asked. */
 async function signIn(email, password) {
   const { data, error } = await supabase(process.env.SUPABASE_PUBLISHABLE_KEY).auth.signInWithPassword({ email, password });
-  if (!error) return { user: { id: data.user.id, email: data.user.email } };
-  if (error.status === 400) return { rejected: true }; // wrong email or password, banned or unconfirmed user
+  if (!error) return { id: data.user.id, email: data.user.email };
+  if (error.status === 400) return null; // wrong email or password, banned or unconfirmed user
   throw new Error(`auth service: ${error.status || ''} ${error.message}`);
 }
 

@@ -3,6 +3,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const { execFileSync, spawn } = require('child_process');
 const path = require('path');
+const { sleep } = require('../sync/utils');
 const { useTestSchema } = require('./db-helper');
 useTestSchema();
 
@@ -33,7 +34,7 @@ before(async () => {
   });
   for (let i = 0; i < 50; i++) {
     if (await fetch(`${BASE}/healthz`).then((r) => r.ok, () => false)) return;
-    await new Promise((r) => setTimeout(r, 100));
+    await sleep(100);
   }
   throw new Error('dashboard did not start');
 });
